@@ -1,0 +1,273 @@
+export interface Page {
+  id: number;
+  slug: string;
+  title: string;
+  content: string;
+  meta_title?: string;
+  meta_description?: string;
+  featured_services?: string;
+  featured_doctors?: string;
+  company_name?: string;
+  logo_icon?: string;
+  created_at?: string;
+  updated_at?: string;
+}
+
+export interface Product {
+  id: number;
+  name: string;
+  slug: string;
+  description?: string;
+  image_url?: string;
+  tokopedia_url?: string;
+  meta_title?: string;
+  meta_description?: string;
+  price?: string;
+  stock_status?: string;
+  publish_portal?: boolean;
+  created_at?: string;
+  updated_at?: string;
+}
+
+export interface Navigation {
+  id: number;
+  label: string;
+  url: string;
+  order: number;
+  created_at?: string;
+  updated_at?: string;
+}
+
+export interface Service {
+  id: number;
+  name: string;
+  slug: string;
+  description?: string;
+  icon?: string;
+  is_wide?: boolean | number;
+  image_url?: string;
+  equipments?: string;
+  created_at?: string;
+  updated_at?: string;
+}
+
+export interface Doctor {
+  id: number;
+  name: string;
+  specialty: string;
+  rating?: number | string;
+  reviews?: number;
+  availability?: string;
+  avatar?: string;
+  created_at?: string;
+  updated_at?: string;
+}
+
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api";
+
+// Helper for standard JSON fetching
+async function apiFetch<T>(endpoint: string, options?: RequestInit): Promise<T> {
+  const url = `${API_BASE_URL}${endpoint}`;
+  
+  let authHeader: Record<string, string> = {};
+  if (typeof window !== "undefined") {
+    const token = localStorage.getItem("admin_token");
+    if (token) {
+      authHeader["Authorization"] = `Bearer ${token}`;
+    }
+  }
+
+  const res = await fetch(url, {
+    ...options,
+    cache: "no-store",
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+      ...authHeader,
+      ...(options?.headers || {}),
+    },
+  });
+
+  if (!res.ok) {
+    if (res.status === 401 && typeof window !== "undefined") {
+      localStorage.removeItem("admin_token");
+      localStorage.removeItem("admin_user");
+      window.location.href = "/admin/login";
+    }
+    throw new Error(`API error ${res.status}: ${res.statusText}`);
+  }
+
+  const json = await res.json();
+  return json.data as T;
+}
+
+// ==========================================
+// Public API Operations (Direct DB)
+// ==========================================
+
+export async function fetchPublicPage(slug: string): Promise<Page> {
+  return await apiFetch<Page>(`/pages/${slug}`);
+}
+
+export async function fetchPublicProducts(): Promise<Product[]> {
+  return await apiFetch<Product[]>("/products");
+}
+
+export async function fetchPublicNavigations(): Promise<Navigation[]> {
+  return await apiFetch<Navigation[]>("/navigations");
+}
+
+export async function fetchPublicServices(): Promise<Service[]> {
+  return await apiFetch<Service[]>("/services");
+}
+
+export async function fetchPublicDoctors(): Promise<Doctor[]> {
+  return await apiFetch<Doctor[]>("/doctors");
+}
+
+// ==========================================
+// Admin Operations (Direct DB)
+// ==========================================
+
+export async function fetchAdminPages(): Promise<Page[]> {
+  return await apiFetch<Page[]>("/admin/pages");
+}
+
+export async function fetchAdminPage(id: number | string): Promise<Page> {
+  return await apiFetch<Page>(`/admin/pages/${id}`);
+}
+
+export async function updateAdminPage(id: number | string, data: Partial<Page>): Promise<Page> {
+  return await apiFetch<Page>(`/admin/pages/${id}`, {
+    method: "PUT",
+    body: JSON.stringify(data),
+  });
+}
+
+export async function createAdminPage(data: Partial<Page>): Promise<Page> {
+  return await apiFetch<Page>("/admin/pages", {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
+}
+
+export async function deleteAdminPage(id: number | string): Promise<void> {
+  await apiFetch<void>(`/admin/pages/${id}`, {
+    method: "DELETE",
+  });
+}
+
+export async function fetchAdminProducts(): Promise<Product[]> {
+  return await apiFetch<Product[]>("/admin/products");
+}
+
+export async function fetchAdminProduct(id: number | string): Promise<Product> {
+  return await apiFetch<Product>(`/admin/products/${id}`);
+}
+
+export async function updateAdminProduct(id: number | string, data: Partial<Product>): Promise<Product> {
+  return await apiFetch<Product>(`/admin/products/${id}`, {
+    method: "PUT",
+    body: JSON.stringify(data),
+  });
+}
+
+export async function createAdminProduct(data: Partial<Product>): Promise<Product> {
+  return await apiFetch<Product>("/admin/products", {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
+}
+
+export async function deleteAdminProduct(id: number | string): Promise<void> {
+  await apiFetch<void>(`/admin/products/${id}`, {
+    method: "DELETE",
+  });
+}
+
+// Navigations Admin
+export async function fetchAdminNavigations(): Promise<Navigation[]> {
+  return await apiFetch<Navigation[]>("/admin/navigations");
+}
+
+export async function fetchAdminNavigation(id: number | string): Promise<Navigation> {
+  return await apiFetch<Navigation>(`/admin/navigations/${id}`);
+}
+
+export async function createAdminNavigation(data: Partial<Navigation>): Promise<Navigation> {
+  return await apiFetch<Navigation>("/admin/navigations", {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
+}
+
+export async function updateAdminNavigation(id: number | string, data: Partial<Navigation>): Promise<Navigation> {
+  return await apiFetch<Navigation>(`/admin/navigations/${id}`, {
+    method: "PUT",
+    body: JSON.stringify(data),
+  });
+}
+
+export async function deleteAdminNavigation(id: number | string): Promise<void> {
+  await apiFetch<void>(`/admin/navigations/${id}`, {
+    method: "DELETE",
+  });
+}
+
+// Services Admin
+export async function fetchAdminServices(): Promise<Service[]> {
+  return await apiFetch<Service[]>("/admin/services");
+}
+
+export async function fetchAdminService(id: number | string): Promise<Service> {
+  return await apiFetch<Service>(`/admin/services/${id}`);
+}
+
+export async function createAdminService(data: Partial<Service>): Promise<Service> {
+  return await apiFetch<Service>("/admin/services", {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
+}
+
+export async function updateAdminService(id: number | string, data: Partial<Service>): Promise<Service> {
+  return await apiFetch<Service>(`/admin/services/${id}`, {
+    method: "PUT",
+    body: JSON.stringify(data),
+  });
+}
+
+export async function deleteAdminService(id: number | string): Promise<void> {
+  await apiFetch<void>(`/admin/services/${id}`, {
+    method: "DELETE",
+  });
+}
+
+// Doctors Admin
+export async function fetchAdminDoctors(): Promise<Doctor[]> {
+  return await apiFetch<Doctor[]>("/admin/doctors");
+}
+
+export async function fetchAdminDoctor(id: number | string): Promise<Doctor> {
+  return await apiFetch<Doctor>(`/admin/doctors/${id}`);
+}
+
+export async function createAdminDoctor(data: Partial<Doctor>): Promise<Doctor> {
+  return await apiFetch<Doctor>("/admin/doctors", {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
+}
+
+export async function updateAdminDoctor(id: number | string, data: Partial<Doctor>): Promise<Doctor> {
+  return await apiFetch<Doctor>(`/admin/doctors/${id}`, {
+    method: "PUT",
+    body: JSON.stringify(data),
+  });
+}
+
+export async function deleteAdminDoctor(id: number | string): Promise<void> {
+  await apiFetch<void>(`/admin/doctors/${id}`, {
+    method: "DELETE",
+  });
+}

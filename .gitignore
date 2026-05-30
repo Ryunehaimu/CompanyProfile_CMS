@@ -1,0 +1,70 @@
+# =========================================================================
+# Root Git Ignore for CMS Project (Laravel Backend & Next.js Frontend)
+# =========================================================================
+
+# -------------------------------------------------------------------------
+# OS / System Files
+# -------------------------------------------------------------------------
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+
+# -------------------------------------------------------------------------
+# IDE / Editor Files
+# -------------------------------------------------------------------------
+.vscode/
+!.vscode/extensions.json
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+*.patch
+*.diff
+
+# -------------------------------------------------------------------------
+# Backend (Laravel) Exclusions
+# -------------------------------------------------------------------------
+/backend/vendor/
+/backend/node_modules/
+/backend/public/storage
+/backend/public/build
+/backend/storage/*.key
+/backend/storage/framework/cache/data/*
+/backend/storage/framework/sessions/*
+/backend/storage/framework/testing/*
+/backend/storage/framework/views/*
+/backend/bootstrap/cache/*
+/backend/.env
+/backend/.env.backup
+/backend/.env.production
+/backend/.phpunit.result.cache
+/backend/auth.json
+/backend/npm-debug.log
+/backend/yarn-error.log
+
+# -------------------------------------------------------------------------
+# Frontend (Next.js) Exclusions
+# -------------------------------------------------------------------------
+/frontend/node_modules/
+/frontend/.next/
+/frontend/out/
+/frontend/build/
+/frontend/.env
+/frontend/.env.local
+/frontend/.env.development.local
+/frontend/.env.test.local
+/frontend/.env.production.local
+/frontend/npm-debug.log*
+/frontend/yarn-debug.log*
+/frontend/yarn-error.log*
+/frontend/pnpm-debug.log*
+/frontend/lerna-debug.log*
+/frontend/.vercel
+/frontend/*.tsbuildinfo

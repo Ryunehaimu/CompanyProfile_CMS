@@ -1,0 +1,53 @@
+<?php
+
+use App\Http\Controllers\Api\PublicController;
+use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\Admin\PageController as AdminPageController;
+use App\Http\Controllers\Api\Admin\ProductController as AdminProductController;
+use App\Http\Controllers\Api\Admin\NavigationController as AdminNavigationController;
+use App\Http\Controllers\Api\Admin\ServiceController as AdminServiceController;
+use App\Http\Controllers\Api\Admin\DoctorController as AdminDoctorController;
+use Illuminate\Support\Facades\Route;
+
+/*
+|--------------------------------------------------------------------------
+| API Routes
+|--------------------------------------------------------------------------
+|
+| Here is where you can register API routes for your application. These
+| routes are loaded by the RouteServiceProvider and all of them will
+| be assigned to the "api" middleware group. Make something great!
+|
+*/
+
+// ==========================================
+// Public API Endpoints
+// ==========================================
+Route::get('/pages/{slug}', [PublicController::class, 'getPage']);
+Route::get('/products', [PublicController::class, 'getProducts']);
+Route::get('/navigations', [PublicController::class, 'getNavigations']);
+Route::get('/services', [PublicController::class, 'getServices']);
+Route::get('/doctors', [PublicController::class, 'getDoctors']);
+Route::post('/login', [AuthController::class, 'login']);
+
+// ==========================================
+// Protected CMS API Endpoints (Admin)
+// ==========================================
+Route::middleware('auth:sanctum')->prefix('admin')->group(function () {
+    Route::post('/logout', [AuthController::class, 'logout']);
+    
+    // Page CRUD
+    Route::apiResource('pages', AdminPageController::class);
+    
+    // Product CRUD
+    Route::apiResource('products', AdminProductController::class);
+
+    // Navigation CRUD
+    Route::apiResource('navigations', AdminNavigationController::class);
+
+    // Service CRUD
+    Route::apiResource('services', AdminServiceController::class);
+
+    // Doctor CRUD
+    Route::apiResource('doctors', AdminDoctorController::class);
+});
