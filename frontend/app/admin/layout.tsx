@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, FileText, LayoutDashboard, Layers, LogOut, Settings, ShoppingBag, User } from "lucide-react";
+import { ArrowLeft, FileText, LayoutDashboard, Layers, LogOut, Settings, ShoppingBag, User, Megaphone, MessageSquare, HelpCircle } from "lucide-react";
 
 export default function AdminLayout({
   children,
@@ -121,6 +121,45 @@ export default function AdminLayout({
             >
               <User className="w-4 h-4 shrink-0" />
               Doctors
+            </Link>
+
+            {/* Banners Link */}
+            <Link
+              href="/admin/banners"
+              className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${
+                pathname.startsWith("/admin/banners")
+                  ? "text-teal-700 bg-teal-50"
+                  : "text-slate-500 hover:text-slate-800 hover:bg-slate-50"
+              }`}
+            >
+              <Megaphone className="w-4 h-4 shrink-0" />
+              Promo Banners
+            </Link>
+
+            {/* Testimonials Link */}
+            <Link
+              href="/admin/testimonials"
+              className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${
+                pathname.startsWith("/admin/testimonials")
+                  ? "text-teal-700 bg-teal-50"
+                  : "text-slate-500 hover:text-slate-800 hover:bg-slate-50"
+              }`}
+            >
+              <MessageSquare className="w-4 h-4 shrink-0" />
+              Testimonials
+            </Link>
+
+            {/* FAQs Link */}
+            <Link
+              href="/admin/faqs"
+              className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${
+                pathname.startsWith("/admin/faqs")
+                  ? "text-teal-700 bg-teal-50"
+                  : "text-slate-500 hover:text-slate-800 hover:bg-slate-50"
+              }`}
+            >
+              <HelpCircle className="w-4 h-4 shrink-0" />
+              FAQs
             </Link>
 
             {/* Navigations Link */}

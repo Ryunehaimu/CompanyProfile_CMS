@@ -23,6 +23,7 @@ export interface Product {
   meta_title?: string;
   meta_description?: string;
   price?: string;
+  category?: string;
   stock_status?: string;
   publish_portal?: boolean;
   created_at?: string;
@@ -38,6 +39,13 @@ export interface Navigation {
   updated_at?: string;
 }
 
+export interface ServicePackage {
+  name: string;
+  price: string;
+  description: string;
+  features: string[];
+}
+
 export interface Service {
   id: number;
   name: string;
@@ -47,6 +55,45 @@ export interface Service {
   is_wide?: boolean | number;
   image_url?: string;
   equipments?: string;
+  packages?: ServicePackage[];
+  created_at?: string;
+  updated_at?: string;
+}
+
+export interface PromoBanner {
+  id: number;
+  title: string;
+  subtitle?: string;
+  price: string;
+  original_price?: string;
+  badge?: string;
+  description?: string;
+  benefits?: string[];
+  gradient?: string;
+  icon?: string;
+  button_text?: string;
+  image_url?: string;
+  created_at?: string;
+  updated_at?: string;
+}
+
+export interface Testimonial {
+  id: number;
+  name: string;
+  role?: string;
+  rating: number;
+  content: string;
+  badge?: string;
+  created_at?: string;
+  updated_at?: string;
+}
+
+export interface Faq {
+  id: number;
+  question: string;
+  answer: string;
+  page_slug: string;
+  order: number;
   created_at?: string;
   updated_at?: string;
 }
@@ -123,6 +170,18 @@ export async function fetchPublicServices(): Promise<Service[]> {
 
 export async function fetchPublicDoctors(): Promise<Doctor[]> {
   return await apiFetch<Doctor[]>("/doctors");
+}
+
+export async function fetchPublicPromoBanners(): Promise<PromoBanner[]> {
+  return await apiFetch<PromoBanner[]>("/promo-banners");
+}
+
+export async function fetchPublicTestimonials(): Promise<Testimonial[]> {
+  return await apiFetch<Testimonial[]>("/testimonials");
+}
+
+export async function fetchPublicFaqs(pageSlug: string = "services"): Promise<Faq[]> {
+  return await apiFetch<Faq[]>(`/faqs?page_slug=${pageSlug}`);
 }
 
 // ==========================================
@@ -268,6 +327,81 @@ export async function updateAdminDoctor(id: number | string, data: Partial<Docto
 
 export async function deleteAdminDoctor(id: number | string): Promise<void> {
   await apiFetch<void>(`/admin/doctors/${id}`, {
+    method: "DELETE",
+  });
+}
+
+// Banners Admin
+export async function fetchAdminPromoBanners(): Promise<PromoBanner[]> {
+  return await apiFetch<PromoBanner[]>("/admin/promo-banners");
+}
+export async function fetchAdminPromoBanner(id: number | string): Promise<PromoBanner> {
+  return await apiFetch<PromoBanner>(`/admin/promo-banners/${id}`);
+}
+export async function createAdminPromoBanner(data: Partial<PromoBanner>): Promise<PromoBanner> {
+  return await apiFetch<PromoBanner>("/admin/promo-banners", {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
+}
+export async function updateAdminPromoBanner(id: number | string, data: Partial<PromoBanner>): Promise<PromoBanner> {
+  return await apiFetch<PromoBanner>(`/admin/promo-banners/${id}`, {
+    method: "PUT",
+    body: JSON.stringify(data),
+  });
+}
+export async function deleteAdminPromoBanner(id: number | string): Promise<void> {
+  await apiFetch<void>(`/admin/promo-banners/${id}`, {
+    method: "DELETE",
+  });
+}
+
+// Testimonials Admin
+export async function fetchAdminTestimonials(): Promise<Testimonial[]> {
+  return await apiFetch<Testimonial[]>("/admin/testimonials");
+}
+export async function fetchAdminTestimonial(id: number | string): Promise<Testimonial> {
+  return await apiFetch<Testimonial>(`/admin/testimonials/${id}`);
+}
+export async function createAdminTestimonial(data: Partial<Testimonial>): Promise<Testimonial> {
+  return await apiFetch<Testimonial>("/admin/testimonials", {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
+}
+export async function updateAdminTestimonial(id: number | string, data: Partial<Testimonial>): Promise<Testimonial> {
+  return await apiFetch<Testimonial>(`/admin/testimonials/${id}`, {
+    method: "PUT",
+    body: JSON.stringify(data),
+  });
+}
+export async function deleteAdminTestimonial(id: number | string): Promise<void> {
+  await apiFetch<void>(`/admin/testimonials/${id}`, {
+    method: "DELETE",
+  });
+}
+
+// FAQs Admin
+export async function fetchAdminFaqs(): Promise<Faq[]> {
+  return await apiFetch<Faq[]>("/admin/faqs");
+}
+export async function fetchAdminFaq(id: number | string): Promise<Faq> {
+  return await apiFetch<Faq>(`/admin/faqs/${id}`);
+}
+export async function createAdminFaq(data: Partial<Faq>): Promise<Faq> {
+  return await apiFetch<Faq>("/admin/faqs", {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
+}
+export async function updateAdminFaq(id: number | string, data: Partial<Faq>): Promise<Faq> {
+  return await apiFetch<Faq>(`/admin/faqs/${id}`, {
+    method: "PUT",
+    body: JSON.stringify(data),
+  });
+}
+export async function deleteAdminFaq(id: number | string): Promise<void> {
+  await apiFetch<void>(`/admin/faqs/${id}`, {
     method: "DELETE",
   });
 }

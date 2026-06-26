@@ -42,6 +42,7 @@ class ProductController extends Controller
             'meta_title' => 'nullable|string|max:255',
             'meta_description' => 'nullable|string|max:500',
             'price' => 'nullable|string|max:255',
+            'category' => 'nullable|string|max:255',
             'stock_status' => 'nullable|string|max:255',
             'publish_portal' => 'nullable|boolean',
         ]);
@@ -110,6 +111,7 @@ class ProductController extends Controller
             'meta_title' => 'nullable|string|max:255',
             'meta_description' => 'nullable|string|max:500',
             'price' => 'nullable|string|max:255',
+            'category' => 'nullable|string|max:255',
             'stock_status' => 'nullable|string|max:255',
             'publish_portal' => 'nullable|boolean',
         ]);

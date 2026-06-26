@@ -2,7 +2,7 @@
 
 import { useRef, useState, useEffect } from "react";
 import { Service } from "@/lib/api";
-import { ChevronLeft, ChevronRight, Heart, Beaker, Shield, Stethoscope, Layers } from "lucide-react";
+import { ChevronLeft, ChevronRight, Heart, Beaker, Shield, Stethoscope, Layers, Sparkles } from "lucide-react";
 import Link from "next/link";
 
 interface ServicesSliderProps {
@@ -15,7 +15,8 @@ const ICON_MAP: Record<string, any> = {
   Beaker: Beaker,
   Shield: Shield,
   Stethoscope: Stethoscope,
-  Layers: Layers
+  Layers: Layers,
+  Sparkles: Sparkles
 };
 
 export default function ServicesSlider({ services, isPublicRoute = false }: ServicesSliderProps) {
@@ -125,9 +126,9 @@ export default function ServicesSlider({ services, isPublicRoute = false }: Serv
                 </div>
               ) : (
                 <div className="pt-4 mt-4 border-t border-slate-100/70 flex items-center justify-between text-xs font-bold text-teal-700">
-                  <span>Explore Specialties</span>
+                  <span>Explore Wards</span>
                   <Link 
-                    href="/services" 
+                    href={`/services/${service.slug}`} 
                     className="inline-flex text-xs font-bold text-teal-700 hover:text-teal-900 transition-colors"
                   >
                     Learn more →

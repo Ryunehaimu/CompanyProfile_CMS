@@ -22,6 +22,17 @@ class Service extends Model
         'is_wide',
         'image_url',
         'equipments',
+        'packages',
+    ];
+
+    /**
+     * The attributes that should be cast.
+     *
+     * @var array<string, string>
+     */
+    protected $casts = [
+        'packages' => 'array',
+        'is_wide' => 'boolean',
     ];
 
     /**

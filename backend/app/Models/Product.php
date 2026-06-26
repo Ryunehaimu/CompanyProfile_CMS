@@ -23,6 +23,7 @@ class Product extends Model
         'meta_title',
         'meta_description',
         'price',
+        'category',
         'stock_status',
         'publish_portal',
     ];

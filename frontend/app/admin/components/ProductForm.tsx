@@ -11,6 +11,9 @@ interface ProductFormData {
   description: string;
   image_url: string;
   tokopedia_url: string;
+  price: string;
+  category: string;
+  stock_status: string;
   meta_title: string;
   meta_description: string;
   publish_portal: boolean;
@@ -41,6 +44,9 @@ export default function ProductForm({ initialProduct }: ProductFormProps) {
       description: initialProduct?.description || "",
       image_url: initialProduct?.image_url || "",
       tokopedia_url: initialProduct?.tokopedia_url || "",
+      price: initialProduct?.price || "",
+      category: initialProduct?.category || "PEREDA NYERI",
+      stock_status: initialProduct?.stock_status || "Tersedia",
       meta_title: initialProduct?.meta_title || "",
       meta_description: initialProduct?.meta_description || "",
       publish_portal: initialProduct ? (initialProduct.publish_portal !== false) : true,
@@ -279,11 +285,63 @@ export default function ProductForm({ initialProduct }: ProductFormProps) {
             </div>
           </div>
 
-          {/* Fulfillment Details card */}
+          {/* Pricing, Inventory & Fulfillment card */}
           <div className="p-6 bg-white border border-slate-200 rounded-2xl shadow-sm space-y-5">
             <h3 className="font-outfit font-extrabold text-lg text-slate-800 border-b border-slate-100 pb-3">
-              Fulfillment Details
+              Pricing, Inventory &amp; Fulfillment
             </h3>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {/* Price */}
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold text-slate-600 uppercase tracking-wider block">
+                  Product Price
+                </label>
+                <input
+                  type="text"
+                  {...register("price", {
+                    required: "Product price is required.",
+                  })}
+                  className="w-full px-4 py-3 rounded-xl border border-slate-200 hover:border-slate-300 focus:border-teal-500 focus:ring-1 focus:ring-teal-500/20 text-slate-850 font-semibold outline-none text-sm"
+                  placeholder="e.g. Rp 35.000"
+                />
+                {errors.price && (
+                  <span className="text-xs text-red-500 font-semibold flex items-center gap-1 mt-1">
+                    <AlertCircle className="w-3.5 h-3.5" />
+                    {errors.price.message}
+                  </span>
+                )}
+              </div>
+
+              {/* Stock Status */}
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold text-slate-600 uppercase tracking-wider block">
+                  Stock Status
+                </label>
+                <select
+                  {...register("stock_status")}
+                  className="w-full px-4 py-3 rounded-xl border border-slate-200 hover:border-slate-300 focus:border-teal-500 focus:ring-1 focus:ring-teal-500/20 text-slate-850 font-semibold outline-none text-sm bg-white"
+                >
+                  <option value="Tersedia">Tersedia</option>
+                  <option value="Stok Menipis">Stok Menipis</option>
+                </select>
+              </div>
+            </div>
+
+            {/* Category */}
+            <div className="space-y-1.5">
+              <label className="text-xs font-bold text-slate-600 uppercase tracking-wider block">
+                Product Category
+              </label>
+              <select
+                {...register("category")}
+                className="w-full px-4 py-3 rounded-xl border border-slate-200 hover:border-slate-300 focus:border-teal-500 focus:ring-1 focus:ring-teal-500/20 text-slate-850 font-semibold outline-none text-sm bg-white"
+              >
+                <option value="PEREDA NYERI">Pereda Nyeri</option>
+                <option value="BATUK & PILEK">Batuk &amp; Pilek</option>
+                <option value="SUPLEMEN KESEHATAN">Suplemen Kesehatan</option>
+              </select>
+            </div>
 
             {/* Tokopedia URL */}
             <div className="space-y-1.5">

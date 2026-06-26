@@ -7,6 +7,9 @@ use App\Http\Controllers\Api\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Api\Admin\NavigationController as AdminNavigationController;
 use App\Http\Controllers\Api\Admin\ServiceController as AdminServiceController;
 use App\Http\Controllers\Api\Admin\DoctorController as AdminDoctorController;
+use App\Http\Controllers\Api\Admin\PromoBannerController as AdminPromoBannerController;
+use App\Http\Controllers\Api\Admin\TestimonialController as AdminTestimonialController;
+use App\Http\Controllers\Api\Admin\FaqController as AdminFaqController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -28,6 +31,9 @@ Route::get('/products', [PublicController::class, 'getProducts']);
 Route::get('/navigations', [PublicController::class, 'getNavigations']);
 Route::get('/services', [PublicController::class, 'getServices']);
 Route::get('/doctors', [PublicController::class, 'getDoctors']);
+Route::get('/promo-banners', [PublicController::class, 'getPromoBanners']);
+Route::get('/testimonials', [PublicController::class, 'getTestimonials']);
+Route::get('/faqs', [PublicController::class, 'getFaqs']);
 Route::post('/login', [AuthController::class, 'login']);
 
 // ==========================================
@@ -50,4 +56,13 @@ Route::middleware('auth:sanctum')->prefix('admin')->group(function () {
 
     // Doctor CRUD
     Route::apiResource('doctors', AdminDoctorController::class);
+
+    // Promo Banner CRUD
+    Route::apiResource('promo-banners', AdminPromoBannerController::class);
+
+    // Testimonial CRUD
+    Route::apiResource('testimonials', AdminTestimonialController::class);
+
+    // FAQ CRUD
+    Route::apiResource('faqs', AdminFaqController::class);
 });

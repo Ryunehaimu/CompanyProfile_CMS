@@ -18,6 +18,9 @@ return new class extends Migration
             $table->text('description')->nullable();
             $table->string('image_url')->nullable();
             $table->string('tokopedia_url')->nullable();
+            $table->string('price')->nullable();
+            $table->string('category')->nullable();
+            $table->string('stock_status')->default('Tersedia');
             $table->string('meta_title')->nullable();
             $table->string('meta_description')->nullable();
             $table->timestamps();

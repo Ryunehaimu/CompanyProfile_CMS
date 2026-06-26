@@ -27,7 +27,33 @@ export default function AdminServicesPage() {
   const [formIsWide, setFormIsWide] = useState(false);
   const [formImageUrl, setFormImageUrl] = useState("");
   const [formEquipments, setFormEquipments] = useState("");
+  const [formPackages, setFormPackages] = useState<any[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // New package builder states
+  const [pkgName, setPkgName] = useState("");
+  const [pkgPrice, setPkgPrice] = useState("");
+  const [pkgDesc, setPkgDesc] = useState("");
+  const [pkgFeatures, setPkgFeatures] = useState("");
+
+  const addPackage = () => {
+    if (!pkgName || !pkgPrice) return;
+    const newPkg = {
+      name: pkgName,
+      price: pkgPrice,
+      description: pkgDesc,
+      features: pkgFeatures.split(",").map(f => f.trim()).filter(Boolean)
+    };
+    setFormPackages([...formPackages, newPkg]);
+    setPkgName("");
+    setPkgPrice("");
+    setPkgDesc("");
+    setPkgFeatures("");
+  };
+
+  const removePackage = (index: number) => {
+    setFormPackages(formPackages.filter((_, i) => i !== index));
+  };
 
   useEffect(() => {
     loadServices();
@@ -54,6 +80,7 @@ export default function AdminServicesPage() {
     setFormIsWide(service.is_wide === 1 || service.is_wide === true);
     setFormImageUrl(service.image_url || "");
     setFormEquipments(service.equipments || "");
+    setFormPackages(service.packages || []);
     setErrorMsg("");
   };
 
@@ -70,6 +97,7 @@ export default function AdminServicesPage() {
     setFormIsWide(false);
     setFormImageUrl("");
     setFormEquipments("");
+    setFormPackages([]);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -90,7 +118,8 @@ export default function AdminServicesPage() {
       icon: formIcon,
       is_wide: formIsWide ? 1 : 0,
       image_url: formImageUrl,
-      equipments: formEquipments
+      equipments: formEquipments,
+      packages: formPackages
     };
 
     try {
@@ -228,6 +257,78 @@ export default function AdminServicesPage() {
                 rows={2}
                 className="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:border-teal-500 focus:ring-1 focus:ring-teal-500/20 text-slate-800 font-normal outline-none text-xs leading-relaxed"
               />
+            </div>
+
+            {/* Packages Manager Widget */}
+            <div className="space-y-3 border-t border-slate-100 pt-4">
+              <label className="text-xs font-bold text-slate-700 uppercase tracking-wider block">Service Packages</label>
+              
+              {/* Existing Packages List */}
+              {formPackages.length > 0 && (
+                <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
+                  {formPackages.map((pkg, idx) => (
+                    <div key={idx} className="p-3 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-between gap-3 text-xs">
+                      <div>
+                        <span className="font-bold text-slate-850 block">{pkg.name} ({pkg.price})</span>
+                        <p className="text-[10px] text-slate-500 line-clamp-1">{pkg.description}</p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => removePackage(idx)}
+                        className="text-red-500 hover:text-red-750 font-bold hover:bg-red-50 p-1.5 rounded-lg transition-colors shrink-0"
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {/* Add New Package Builder Form Fields */}
+              <div className="p-4 bg-teal-50/30 border border-teal-150 rounded-xl space-y-3 text-xs">
+                <span className="font-bold text-teal-800 uppercase text-[10px] block">Build Package</span>
+                
+                <div className="grid grid-cols-2 gap-2">
+                  <input
+                    type="text"
+                    value={pkgName}
+                    onChange={e => setPkgName(e.target.value)}
+                    placeholder="Package Name"
+                    className="w-full px-2.5 py-2 rounded-lg border border-slate-200 focus:border-teal-500 focus:ring-1 focus:ring-teal-500/20 outline-none font-semibold text-xs"
+                  />
+                  <input
+                    type="text"
+                    value={pkgPrice}
+                    onChange={e => setPkgPrice(e.target.value)}
+                    placeholder="e.g. Rp 150.000"
+                    className="w-full px-2.5 py-2 rounded-lg border border-slate-200 focus:border-teal-500 focus:ring-1 focus:ring-teal-500/20 outline-none font-semibold text-xs"
+                  />
+                </div>
+
+                <textarea
+                  value={pkgDesc}
+                  onChange={e => setPkgDesc(e.target.value)}
+                  placeholder="Short Description"
+                  rows={2}
+                  className="w-full px-2.5 py-2 rounded-lg border border-slate-200 focus:border-teal-500 focus:ring-1 focus:ring-teal-500/20 outline-none text-xs leading-relaxed"
+                />
+
+                <input
+                  type="text"
+                  value={pkgFeatures}
+                  onChange={e => setPkgFeatures(e.target.value)}
+                  placeholder="Features (comma-separated list)"
+                  className="w-full px-2.5 py-2 rounded-lg border border-slate-200 focus:border-teal-500 focus:ring-1 focus:ring-teal-500/20 outline-none text-xs"
+                />
+
+                <button
+                  type="button"
+                  onClick={addPackage}
+                  className="w-full py-2 bg-teal-700 hover:bg-teal-850 text-white font-bold rounded-lg transition-colors text-xs"
+                >
+                  Add Package to List
+                </button>
+              </div>
             </div>
 
             {/* Icon Picker */}
