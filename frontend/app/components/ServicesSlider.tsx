@@ -2,7 +2,7 @@
 
 import { useRef, useState, useEffect } from "react";
 import { Service } from "@/lib/api";
-import { ChevronLeft, ChevronRight, Heart, Beaker, Shield, Stethoscope, Layers, Sparkles } from "lucide-react";
+import { Heart, Beaker, Shield, Stethoscope, Layers, Sparkles, ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
 
 interface ServicesSliderProps {
@@ -18,6 +18,8 @@ const ICON_MAP: Record<string, any> = {
   Layers: Layers,
   Sparkles: Sparkles
 };
+
+const DEFAULT_IMAGE = "https://images.unsplash.com/photo-1584515979956-d9f6e5d09982?q=80&w=800&auto=format&fit=crop";
 
 export default function ServicesSlider({ services, isPublicRoute = false }: ServicesSliderProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -63,26 +65,28 @@ export default function ServicesSlider({ services, isPublicRoute = false }: Serv
     <div className="space-y-6 relative">
       
       {/* Dynamic Navigation Controllers placed beautifully at top right */}
-      <div className="absolute -top-16 right-0 flex items-center gap-2">
-        <button
-          type="button"
-          onClick={() => scroll("left")}
-          disabled={!canScrollLeft}
-          className="p-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-40 disabled:hover:bg-white text-slate-600 transition-all shadow-sm"
-          title="Slide Left"
-        >
-          <ChevronLeft className="w-4 h-4 shrink-0" />
-        </button>
-        <button
-          type="button"
-          onClick={() => scroll("right")}
-          disabled={!canScrollRight}
-          className="p-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-40 disabled:hover:bg-white text-slate-600 transition-all shadow-sm"
-          title="Slide Right"
-        >
-          <ChevronRight className="w-4 h-4 shrink-0" />
-        </button>
-      </div>
+      {services.length > 3 && (
+        <div className="absolute -top-20 right-0 flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => scroll("left")}
+            disabled={!canScrollLeft}
+            className="p-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-40 disabled:hover:bg-white text-slate-655 dark:text-slate-200 transition-all shadow-sm"
+            title="Slide Left"
+          >
+            <ChevronLeft className="w-4 h-4 shrink-0" />
+          </button>
+          <button
+            type="button"
+            onClick={() => scroll("right")}
+            disabled={!canScrollRight}
+            className="p-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-40 disabled:hover:bg-white text-slate-655 dark:text-slate-200 transition-all shadow-sm"
+            title="Slide Right"
+          >
+            <ChevronRight className="w-4 h-4 shrink-0" />
+          </button>
+        </div>
+      )}
 
       {/* Hardware-Accelerated Scrollbox Container */}
       <div 
@@ -92,54 +96,54 @@ export default function ServicesSlider({ services, isPublicRoute = false }: Serv
       >
         {services.map((service, index) => {
           const Icon = ICON_MAP[service.icon || ""] || Stethoscope;
-          const isWide = service.is_wide === 1 || service.is_wide === true;
+          const imgUrl = service.image_url || DEFAULT_IMAGE;
+          
           return (
             <div
               key={index}
-              className={`snap-start shrink-0 w-full md:w-[calc(50%-12px)] lg:w-[calc(33.33%-16px)] p-6 rounded-2xl bg-white border border-slate-200/80 shadow-sm hover:shadow-md hover:border-teal-500/25 transition-all duration-300 flex flex-col justify-between`}
+              className="snap-start shrink-0 w-full md:w-[calc(50%-12px)] lg:w-[calc(33.33%-16px)] relative h-[360px] md:h-[390px] rounded-[2rem] overflow-hidden group shadow-md border border-slate-200/50 bg-slate-100 hover:shadow-lg transition-all duration-300"
             >
-              <div className="flex items-start gap-4">
-                <div className="w-12 h-12 rounded-xl bg-teal-50 border border-teal-100/50 flex items-center justify-center shrink-0 shadow-sm text-teal-700">
-                  <Icon className="w-5 h-5" />
-                </div>
-                
-                <div className="space-y-2">
-                  <h3 className="font-outfit font-extrabold text-lg text-slate-850">
+              {/* Background Image */}
+              <img
+                src={imgUrl}
+                alt={service.name}
+                className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+              />
+              
+              {/* Soft overlay gradient */}
+              <div className="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-slate-900/10 to-transparent pointer-events-none" />
+
+              {/* Bottom-left overlay details card */}
+              <div className="absolute bottom-5 left-5 right-5 md:right-auto md:max-w-[85%] bg-white dark:bg-slate-950 p-5 rounded-[1.8rem] shadow-xl border border-slate-150/80 dark:border-slate-800/80 space-y-2.5 transition-transform duration-300 hover:scale-[1.01]">
+                <div className="flex items-center gap-2">
+                  <div className="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-950/60 flex items-center justify-center text-blue-600 dark:text-blue-400 shrink-0">
+                    <Icon className="w-4.5 h-4.5" />
+                  </div>
+                  <h3 className="font-outfit font-black text-slate-850 dark:text-slate-100 text-sm md:text-base leading-tight uppercase tracking-tight">
                     {service.name}
                   </h3>
-                  <p className="text-slate-550 text-xs md:text-sm leading-relaxed font-semibold">
-                    {service.description}
-                  </p>
                 </div>
-              </div>
 
-              {/* Conditional Actions based on Page Routing context */}
-              {isPublicRoute ? (
-                <div className="pt-4 mt-4 border-t border-slate-100/70 flex items-center justify-between text-xs font-bold text-teal-700">
-                  <span>Facility Operational</span>
+                <p className="text-slate-550 dark:text-slate-400 text-[11px] md:text-xs leading-relaxed font-semibold line-clamp-2">
+                  {service.description}
+                </p>
+
+                <div className="pt-1">
                   <Link
                     href={`/services/${service.slug}`}
-                    className="px-3 py-1.5 rounded-xl bg-teal-50 hover:bg-teal-100 border border-teal-100 text-[10px] uppercase tracking-wider transition-all hover:scale-105"
+                    className="inline-flex items-center gap-2 text-[11px] font-bold text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 transition-colors uppercase tracking-wider group/link"
                   >
-                    More Info →
+                    <span>View Details</span>
+                    <span className="w-5 h-5 rounded-full bg-blue-600 dark:bg-blue-550 text-white flex items-center justify-center transition-colors group-hover/link:bg-blue-800 shrink-0">
+                      <ArrowRight className="w-3.5 h-3.5 text-white" strokeWidth={3} />
+                    </span>
                   </Link>
                 </div>
-              ) : (
-                <div className="pt-4 mt-4 border-t border-slate-100/70 flex items-center justify-between text-xs font-bold text-teal-700">
-                  <span>Explore Wards</span>
-                  <Link 
-                    href={`/services/${service.slug}`} 
-                    className="inline-flex text-xs font-bold text-teal-700 hover:text-teal-900 transition-colors"
-                  >
-                    Learn more →
-                  </Link>
-                </div>
-              )}
+              </div>
             </div>
           );
         })}
       </div>
-
     </div>
   );
 }

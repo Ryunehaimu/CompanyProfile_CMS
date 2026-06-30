@@ -19,7 +19,7 @@ return [
 
     'allowed_methods' => ['*'],
 
-    'allowed_origins' => ['http://localhost:3000', 'http://127.0.0.1:3000'],
+    'allowed_origins' => ['http://localhost:3000', 'http://127.0.0.1:3000', 'https://714b-2001-448a-2099-135e-7529-ff18-ae81-316e.ngrok-free.app'],
 
     'allowed_origins_patterns' => [],
 

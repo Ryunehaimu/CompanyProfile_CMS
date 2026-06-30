@@ -28,6 +28,7 @@ export default function AdminServicesPage() {
   const [formImageUrl, setFormImageUrl] = useState("");
   const [formEquipments, setFormEquipments] = useState("");
   const [formPackages, setFormPackages] = useState<any[]>([]);
+  const [formGalleryImages, setFormGalleryImages] = useState<string[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // New package builder states
@@ -35,6 +36,7 @@ export default function AdminServicesPage() {
   const [pkgPrice, setPkgPrice] = useState("");
   const [pkgDesc, setPkgDesc] = useState("");
   const [pkgFeatures, setPkgFeatures] = useState("");
+  const [newGalleryImage, setNewGalleryImage] = useState("");
 
   const addPackage = () => {
     if (!pkgName || !pkgPrice) return;
@@ -53,6 +55,16 @@ export default function AdminServicesPage() {
 
   const removePackage = (index: number) => {
     setFormPackages(formPackages.filter((_, i) => i !== index));
+  };
+
+  const addGalleryImage = () => {
+    if (!newGalleryImage) return;
+    setFormGalleryImages([...formGalleryImages, newGalleryImage]);
+    setNewGalleryImage("");
+  };
+
+  const removeGalleryImage = (index: number) => {
+    setFormGalleryImages(formGalleryImages.filter((_, i) => i !== index));
   };
 
   useEffect(() => {
@@ -81,6 +93,7 @@ export default function AdminServicesPage() {
     setFormImageUrl(service.image_url || "");
     setFormEquipments(service.equipments || "");
     setFormPackages(service.packages || []);
+    setFormGalleryImages(service.gallery_images || []);
     setErrorMsg("");
   };
 
@@ -98,6 +111,8 @@ export default function AdminServicesPage() {
     setFormImageUrl("");
     setFormEquipments("");
     setFormPackages([]);
+    setFormGalleryImages([]);
+    setNewGalleryImage("");
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -119,7 +134,8 @@ export default function AdminServicesPage() {
       is_wide: formIsWide ? 1 : 0,
       image_url: formImageUrl,
       equipments: formEquipments,
-      packages: formPackages
+      packages: formPackages,
+      gallery_images: formGalleryImages
     };
 
     try {
@@ -329,6 +345,50 @@ export default function AdminServicesPage() {
                   Add Package to List
                 </button>
               </div>
+            </div>
+
+            {/* Gallery Images Builder */}
+            <div className="space-y-3 border-t border-slate-100 pt-4">
+              <label className="text-xs font-bold text-slate-700 uppercase tracking-wider block">Service Gallery / Collage</label>
+              
+              {/* Existing Gallery Images */}
+              {formGalleryImages.length > 0 && (
+                <div className="grid grid-cols-3 gap-2 max-h-40 overflow-y-auto pr-1">
+                  {formGalleryImages.map((img, idx) => (
+                    <div key={idx} className="relative group border border-slate-200 rounded-lg overflow-hidden h-14 bg-slate-50">
+                      <img src={img} alt="Gallery item" className="w-full h-full object-cover" />
+                      <button
+                        type="button"
+                        onClick={() => removeGalleryImage(idx)}
+                        className="absolute inset-0 bg-red-600/80 text-white font-bold opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-[10px]"
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {/* Add New Gallery Image */}
+              <div className="flex gap-1.5">
+                <input
+                  type="text"
+                  value={newGalleryImage}
+                  onChange={e => setNewGalleryImage(e.target.value)}
+                  placeholder="Image URL (Unsplash, etc.)"
+                  className="flex-1 px-3 py-2 rounded-xl border border-slate-200 focus:border-teal-500 focus:ring-1 focus:ring-teal-500/20 outline-none text-xs font-semibold"
+                />
+                <button
+                  type="button"
+                  onClick={addGalleryImage}
+                  className="px-3 py-2 bg-teal-700 hover:bg-teal-850 text-white font-bold rounded-xl transition-colors text-xs shrink-0"
+                >
+                  Add
+                </button>
+              </div>
+              <p className="text-[10px] text-slate-400 font-medium leading-normal">
+                Add image links to form a beautiful collage grid on the public details page.
+              </p>
             </div>
 
             {/* Icon Picker */}

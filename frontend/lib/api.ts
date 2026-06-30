@@ -20,6 +20,7 @@ export interface Product {
   description?: string;
   image_url?: string;
   tokopedia_url?: string;
+  shopee_url?: string;
   meta_title?: string;
   meta_description?: string;
   price?: string;
@@ -56,6 +57,8 @@ export interface Service {
   image_url?: string;
   equipments?: string;
   packages?: ServicePackage[];
+  gallery_images?: string[];
+  testimonials?: Testimonial[];
   created_at?: string;
   updated_at?: string;
 }
@@ -84,6 +87,8 @@ export interface Testimonial {
   rating: number;
   content: string;
   badge?: string;
+  service_id?: number | null;
+  service?: Service;
   created_at?: string;
   updated_at?: string;
 }
@@ -130,6 +135,7 @@ async function apiFetch<T>(endpoint: string, options?: RequestInit): Promise<T> 
     headers: {
       "Content-Type": "application/json",
       Accept: "application/json",
+      "ngrok-skip-browser-warning": "true",
       ...authHeader,
       ...(options?.headers || {}),
     },

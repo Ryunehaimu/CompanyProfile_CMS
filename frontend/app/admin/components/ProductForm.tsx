@@ -11,6 +11,7 @@ interface ProductFormData {
   description: string;
   image_url: string;
   tokopedia_url: string;
+  shopee_url: string;
   price: string;
   category: string;
   stock_status: string;
@@ -44,6 +45,7 @@ export default function ProductForm({ initialProduct }: ProductFormProps) {
       description: initialProduct?.description || "",
       image_url: initialProduct?.image_url || "",
       tokopedia_url: initialProduct?.tokopedia_url || "",
+      shopee_url: initialProduct?.shopee_url || "",
       price: initialProduct?.price || "",
       category: initialProduct?.category || "PEREDA NYERI",
       stock_status: initialProduct?.stock_status || "Tersedia",
@@ -346,7 +348,7 @@ export default function ProductForm({ initialProduct }: ProductFormProps) {
             {/* Tokopedia URL */}
             <div className="space-y-1.5">
               <label className="text-xs font-bold text-slate-600 uppercase tracking-wider block">
-                Tokopedia URL <span className="text-red-500 font-bold">*</span>
+                Tokopedia URL
               </label>
               <div className="relative">
                 <span className="absolute left-4 top-3.5 text-slate-400">
@@ -354,21 +356,34 @@ export default function ProductForm({ initialProduct }: ProductFormProps) {
                 </span>
                 <input
                   type="text"
-                  {...register("tokopedia_url", {
-                    required: "Tokopedia redirect URL is required for fulfillment.",
-                  })}
+                  {...register("tokopedia_url")}
                   className="w-full pl-11 pr-4 py-3 rounded-xl border border-slate-200 hover:border-slate-300 focus:border-teal-500 focus:ring-1 focus:ring-teal-500/20 text-slate-800 transition-all outline-none text-sm"
                   placeholder="https://tokopedia.com/..."
                 />
               </div>
-              {errors.tokopedia_url && (
-                <span className="text-xs text-red-500 font-semibold flex items-center gap-1 mt-1">
-                  <AlertCircle className="w-3.5 h-3.5" />
-                  {errors.tokopedia_url.message}
-                </span>
-              )}
               <p className="text-[10px] text-slate-400 font-medium">
-                Mandatory link for patient purchasing redirection.
+                Outbound redirection link for Tokopedia.
+              </p>
+            </div>
+
+            {/* Shopee URL */}
+            <div className="space-y-1.5">
+              <label className="text-xs font-bold text-slate-600 uppercase tracking-wider block">
+                Shopee URL
+              </label>
+              <div className="relative">
+                <span className="absolute left-4 top-3.5 text-slate-400">
+                  <Link2 className="w-4 h-4" />
+                </span>
+                <input
+                  type="text"
+                  {...register("shopee_url")}
+                  className="w-full pl-11 pr-4 py-3 rounded-xl border border-slate-200 hover:border-slate-300 focus:border-teal-500 focus:ring-1 focus:ring-teal-500/20 text-slate-800 transition-all outline-none text-sm"
+                  placeholder="https://shopee.co.id/..."
+                />
+              </div>
+              <p className="text-[10px] text-slate-400 font-medium">
+                Outbound redirection link for Shopee.
               </p>
             </div>
           </div>

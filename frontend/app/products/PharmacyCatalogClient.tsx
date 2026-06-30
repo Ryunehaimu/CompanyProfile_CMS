@@ -192,17 +192,47 @@ export default function PharmacyCatalogClient({ initialProducts, pageContent }: 
                         {price}
                       </span>
 
-                      {/* External Tokopedia buy button */}
-                      <a
-                        href={product.tokopedia_url || "https://www.tokopedia.com"}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onClick={(e) => e.stopPropagation()}
-                        className="w-full py-2.5 rounded-xl border border-teal-600 text-teal-600 hover:bg-teal-50/50 font-bold text-xs transition-colors flex items-center justify-center gap-1.5 shadow-sm group-hover:bg-teal-600 group-hover:text-white group-hover:border-transparent"
-                      >
-                        Beli di Tokopedia
-                        <ExternalLink className="w-3.5 h-3.5" />
-                      </a>
+                      {/* Outbound buy buttons */}
+                      <div className="flex gap-2">
+                        {product.tokopedia_url ? (
+                          <a
+                            href={product.tokopedia_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            onClick={(e) => e.stopPropagation()}
+                            className="flex-1 py-2 rounded-xl border border-teal-600 text-teal-650 hover:bg-teal-50/30 font-bold text-[11px] transition-colors flex items-center justify-center gap-1 shadow-sm"
+                          >
+                            <span>Tokopedia</span>
+                            <ExternalLink className="w-3 h-3 text-teal-600" />
+                          </a>
+                        ) : null}
+
+                        {product.shopee_url ? (
+                          <a
+                            href={product.shopee_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            onClick={(e) => e.stopPropagation()}
+                            className="flex-1 py-2 rounded-xl border border-orange-500 text-orange-600 hover:bg-orange-50/30 font-bold text-[11px] transition-colors flex items-center justify-center gap-1 shadow-sm"
+                          >
+                            <span>Shopee</span>
+                            <ExternalLink className="w-3 h-3 text-orange-500" />
+                          </a>
+                        ) : null}
+
+                        {!product.tokopedia_url && !product.shopee_url ? (
+                          <a
+                            href={`https://wa.me/6287711303474?text=${encodeURIComponent(`Halo Salam Homecare, saya ingin membeli produk: *${product.name}*.`)}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            onClick={(e) => e.stopPropagation()}
+                            className="w-full py-2 rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-50 font-bold text-[11px] transition-colors flex items-center justify-center gap-1 shadow-sm"
+                          >
+                            <span>Hubungi Admin</span>
+                            <ExternalLink className="w-3 h-3" />
+                          </a>
+                        ) : null}
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -294,15 +324,41 @@ export default function PharmacyCatalogClient({ initialProducts, pageContent }: 
                       </span>
                     </div>
 
-                    <a
-                      href={product.tokopedia_url || "https://www.tokopedia.com"}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="px-6 py-3.5 rounded-2xl bg-teal-700 hover:bg-teal-800 text-white font-bold text-sm transition-colors flex items-center justify-center gap-2 shadow-lg shadow-teal-700/10 hover:shadow-xl hover:shadow-teal-700/20 active:scale-98 transform"
-                    >
-                      Beli Sekarang di Tokopedia
-                      <ExternalLink className="w-4 h-4" />
-                    </a>
+                    <div className="flex flex-wrap gap-2.5 w-full sm:w-auto">
+                      {product.tokopedia_url && (
+                        <a
+                          href={product.tokopedia_url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="px-5 py-3 rounded-2xl bg-teal-700 hover:bg-teal-800 text-white font-bold text-xs transition-colors flex items-center justify-center gap-1.5 shadow-lg shadow-teal-700/10 hover:shadow-xl hover:shadow-teal-700/20 active:scale-[0.98] transform"
+                        >
+                          Tokopedia
+                          <ExternalLink className="w-3.5 h-3.5" />
+                        </a>
+                      )}
+                      {product.shopee_url && (
+                        <a
+                          href={product.shopee_url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="px-5 py-3 rounded-2xl bg-[#EE4D2D] hover:bg-[#d73f21] text-white font-bold text-xs transition-colors flex items-center justify-center gap-1.5 shadow-lg shadow-orange-500/15 hover:shadow-xl hover:shadow-orange-500/25 active:scale-[0.98] transform"
+                        >
+                          Shopee
+                          <ExternalLink className="w-3.5 h-3.5" />
+                        </a>
+                      )}
+                      {!product.tokopedia_url && !product.shopee_url && (
+                        <a
+                          href={`https://wa.me/6287711303474?text=${encodeURIComponent(`Halo Salam Homecare, saya ingin membeli produk: *${product.name}*.`)}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="px-5 py-3 rounded-2xl bg-slate-700 hover:bg-slate-800 text-white font-bold text-xs transition-colors flex items-center justify-center gap-1.5 shadow-lg active:scale-[0.98] transform"
+                        >
+                          Hubungi via WhatsApp
+                          <ExternalLink className="w-3.5 h-3.5" />
+                        </a>
+                      )}
+                    </div>
                   </div>
 
                 </div>

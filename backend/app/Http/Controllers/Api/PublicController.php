@@ -76,7 +76,7 @@ class PublicController extends Controller
      */
     public function getServices(): JsonResponse
     {
-        $services = Service::all();
+        $services = Service::with('testimonials')->get();
 
         return response()->json([
             'success' => true,

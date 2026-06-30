@@ -30,9 +30,8 @@ export default function Header({ companyName = "Salam Homecare", services = [] }
   // Initialize theme
   useEffect(() => {
     const savedTheme = localStorage.getItem("theme");
-    const systemPrefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-    
-    if (savedTheme === "dark" || (!savedTheme && systemPrefersDark)) {
+
+    if (savedTheme === "dark") {
       setTheme("dark");
       document.documentElement.classList.add("dark");
     } else {
@@ -161,7 +160,7 @@ export default function Header({ companyName = "Salam Homecare", services = [] }
 
           {/* Emergency Call Button */}
           <a
-            href="tel:628123456789"
+            href="tel:6287711303474"
             className="hidden sm:flex px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-black text-xs transition-all hover:scale-105 active:scale-95 items-center gap-2 shadow-md shadow-red-900/10 uppercase tracking-wider"
           >
             <Phone className="w-3.5 h-3.5" />
@@ -239,7 +238,7 @@ export default function Header({ companyName = "Salam Homecare", services = [] }
           {/* Phone call CTA under mobile menu */}
           <div className="pt-4 border-t border-slate-100 dark:border-slate-800 sm:hidden">
             <a
-              href="tel:628123456789"
+              href="tel:6287711303474"
               className="w-full py-3 rounded-xl bg-red-650 hover:bg-red-700 text-white font-black text-xs text-center flex items-center justify-center gap-2 shadow-md uppercase tracking-wider"
             >
               <Phone className="w-3.5 h-3.5" />

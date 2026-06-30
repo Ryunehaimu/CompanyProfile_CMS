@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Testimonial, fetchAdminTestimonials, createAdminTestimonial, updateAdminTestimonial, deleteAdminTestimonial } from "@/lib/api";
-import { AlertCircle, CheckCircle2, Edit3, MessageSquare, Plus, Trash2, Star } from "lucide-react";
+import { Testimonial, Service, fetchAdminTestimonials, createAdminTestimonial, updateAdminTestimonial, deleteAdminTestimonial, fetchAdminServices } from "@/lib/api";
+import { AlertCircle, CheckCircle2, Edit3, MessageSquare, Plus, Trash2, Star, Layers } from "lucide-react";
 
 export default function AdminTestimonialsPage() {
   const [testimonials, setTestimonials] = useState<Testimonial[]>([]);
+  const [services, setServices] = useState<Service[]>([]);
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState("");
   const [successMsg, setSuccessMsg] = useState("");
@@ -17,11 +18,22 @@ export default function AdminTestimonialsPage() {
   const [formRating, setFormRating] = useState(5);
   const [formContent, setFormContent] = useState("");
   const [formBadge, setFormBadge] = useState("");
+  const [formServiceId, setFormServiceId] = useState<number | "">("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
     loadTestimonials();
+    loadServices();
   }, []);
+
+  const loadServices = async () => {
+    try {
+      const data = await fetchAdminServices();
+      setServices(data);
+    } catch (err) {
+      console.error("Failed to load services for testimonial dropdown.", err);
+    }
+  };
 
   const loadTestimonials = async () => {
     setLoading(true);
@@ -42,6 +54,7 @@ export default function AdminTestimonialsPage() {
     setFormRating(testimonial.rating);
     setFormContent(testimonial.content);
     setFormBadge(testimonial.badge || "");
+    setFormServiceId(testimonial.service_id || "");
     setErrorMsg("");
   };
 
@@ -56,6 +69,7 @@ export default function AdminTestimonialsPage() {
     setFormRating(5);
     setFormContent("");
     setFormBadge("");
+    setFormServiceId("");
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -75,6 +89,7 @@ export default function AdminTestimonialsPage() {
       rating: formRating,
       content: formContent,
       badge: formBadge || undefined,
+      service_id: formServiceId ? Number(formServiceId) : null,
     };
 
     try {
@@ -204,6 +219,21 @@ export default function AdminTestimonialsPage() {
               </div>
             </div>
 
+            {/* Service Selection */}
+            <div className="space-y-1">
+              <label className="text-xs font-bold text-slate-500 uppercase tracking-wider block">Assigned Service (Layanan Terkait)</label>
+              <select
+                value={formServiceId}
+                onChange={e => setFormServiceId(e.target.value ? Number(e.target.value) : "")}
+                className="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:border-teal-500 focus:ring-1 focus:ring-teal-500/20 text-slate-850 font-semibold outline-none text-xs bg-white"
+              >
+                <option value="">-- General / Homepage Testimonial --</option>
+                {services.map(s => (
+                  <option key={s.id} value={s.id}>{s.name}</option>
+                ))}
+              </select>
+            </div>
+
             {/* Content */}
             <div className="space-y-1">
               <label className="text-xs font-bold text-slate-500 uppercase tracking-wider block">Review Description</label>
@@ -293,13 +323,25 @@ export default function AdminTestimonialsPage() {
                         </div>
                       </td>
                       <td className="p-4">
-                        {item.badge ? (
-                          <span className="inline-block px-2 py-0.5 rounded bg-teal-50 border border-teal-100 text-teal-700 text-[9px] font-bold">
-                            {item.badge}
-                          </span>
-                        ) : (
-                          <span className="text-slate-350 italic font-normal text-[10px]">-</span>
-                        )}
+                        <div className="flex flex-col gap-1 items-start">
+                          {item.badge ? (
+                            <span className="inline-block px-2 py-0.5 rounded bg-teal-50 border border-teal-100 text-teal-700 text-[9px] font-bold">
+                              {item.badge}
+                            </span>
+                          ) : null}
+                          {item.service_id ? (
+                            (() => {
+                              const svc = services.find(s => s.id === item.service_id);
+                              return svc ? (
+                                <span className="inline-block px-2 py-0.5 rounded bg-purple-50 border border-purple-100 text-purple-750 text-[9px] font-bold">
+                                  {svc.name}
+                                </span>
+                              ) : null;
+                            })()
+                          ) : (
+                            <span className="text-slate-400 font-normal italic text-[10px]">General</span>
+                          )}
+                        </div>
                       </td>
                       <td className="p-4 pr-6 text-right">
                         <div className="flex items-center justify-end gap-1.5">

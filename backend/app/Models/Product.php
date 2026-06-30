@@ -20,6 +20,7 @@ class Product extends Model
         'description',
         'image_url',
         'tokopedia_url',
+        'shopee_url',
         'meta_title',
         'meta_description',
         'price',
