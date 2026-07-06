@@ -135,7 +135,6 @@ async function apiFetch<T>(endpoint: string, options?: RequestInit): Promise<T> 
     headers: {
       "Content-Type": "application/json",
       Accept: "application/json",
-      "ngrok-skip-browser-warning": "true",
       ...authHeader,
       ...(options?.headers || {}),
     },
