@@ -127,11 +127,11 @@ export default function PromoBannerCarousel() {
     const text = encodeURIComponent(
       `Halo Salam Homecare, saya ingin melakukan pemesanan untuk layanan: *${slideTitle}*. Mohon info ketersediaan jadwal perawat.`
     );
-    window.open(`https://wa.me/628123456789?text=${text}`, "_blank");
+    window.open(`https://wa.me/6287711303474?text=${text}`, "_blank");
   };
 
   return (
-    <div 
+    <div
       className="relative w-full overflow-hidden rounded-3xl shadow-xl md:shadow-2xl border border-slate-200/50"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
@@ -140,7 +140,7 @@ export default function PromoBannerCarousel() {
       onTouchEnd={handleTouchEnd}
     >
       {/* Slides Container */}
-      <div 
+      <div
         className="flex transition-transform duration-700 cubic-bezier(0.25, 1, 0.5, 1) h-[600px] md:h-[450px]"
         style={{ transform: `translateX(-${currentSlide * 100}%)` }}
       >
@@ -151,7 +151,7 @@ export default function PromoBannerCarousel() {
           const imageUrl = slide.image_url !== undefined ? slide.image_url : slide.imageUrl;
           const benefitsList = Array.isArray(slide.benefits) ? slide.benefits : (typeof slide.benefits === "string" ? JSON.parse(slide.benefits) : []);
           return (
-            <div 
+            <div
               key={slide.id}
               className={`w-full h-full shrink-0 bg-gradient-to-br ${slide.gradient} text-white p-6 md:p-12 flex flex-col md:flex-row items-center justify-between gap-6 md:gap-8 relative overflow-hidden`}
             >
@@ -213,11 +213,11 @@ export default function PromoBannerCarousel() {
 
               {/* Price Tag & Image Display Container */}
               <div className="z-10 bg-white/10 backdrop-blur-lg border border-white/25 rounded-3xl p-4 flex flex-col justify-between items-center text-center w-full md:w-[280px] lg:w-[320px] shrink-0 shadow-xl hover:scale-[1.02] transition-transform duration-300">
-                
+
                 {/* Treatment/Procedure Image */}
                 <div className="relative w-full h-[150px] rounded-2xl overflow-hidden mb-3 border border-white/10 shadow-inner">
-                  <img 
-                    src={imageUrl} 
+                  <img
+                    src={imageUrl}
                     alt={slide.title}
                     className="w-full h-full object-cover"
                   />
@@ -276,11 +276,10 @@ export default function PromoBannerCarousel() {
           <button
             key={i}
             onClick={() => setCurrentSlide(i)}
-            className={`transition-all duration-300 rounded-full ${
-              currentSlide === i 
-                ? "w-6 h-2 bg-white" 
-                : "w-2.5 h-2.5 bg-white/40 hover:bg-white/60"
-            }`}
+            className={`transition-all duration-300 rounded-full ${currentSlide === i
+              ? "w-6 h-2 bg-white"
+              : "w-2.5 h-2.5 bg-white/40 hover:bg-white/60"
+              }`}
             title={`Slide ${i + 1}`}
           />
         ))}

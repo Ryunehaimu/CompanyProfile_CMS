@@ -42,6 +42,7 @@ class ServiceController extends Controller
             'image_url' => 'nullable|url|max:255',
             'equipments' => 'nullable|string',
             'packages' => 'nullable|array',
+            'gallery_images' => 'nullable|array',
         ]);
 
         $service = Service::create($validated);
@@ -108,6 +109,7 @@ class ServiceController extends Controller
             'image_url' => 'nullable|url|max:255',
             'equipments' => 'nullable|string',
             'packages' => 'nullable|array',
+            'gallery_images' => 'nullable|array',
         ]);
 
         $service->update($validated);

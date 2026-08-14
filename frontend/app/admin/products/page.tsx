@@ -117,7 +117,7 @@ export default function AdminProductsList() {
               <thead>
                 <tr className="border-b border-slate-100 bg-slate-50/70 text-[10px] font-bold text-slate-500 uppercase tracking-wider">
                   <th className="p-4 pl-6">Product details</th>
-                  <th className="p-4">Tokopedia Link</th>
+                  <th className="p-4">Outbound Links</th>
                   <th className="p-4">SEO Meta Title</th>
                   <th className="p-4 pr-6 text-right">Actions</th>
                 </tr>
@@ -157,21 +157,37 @@ export default function AdminProductsList() {
                       </div>
                     </td>
                     
-                    {/* Tokopedia URL */}
+                    {/* Outbound Links */}
                     <td className="p-4">
-                      {product.tokopedia_url ? (
-                        <a
-                          href={product.tokopedia_url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-xs text-teal-650 font-bold hover:underline inline-flex items-center gap-1 hover:text-teal-800 transition-colors"
-                        >
-                          Outbound Link
-                          <ExternalLink className="w-3 h-3 text-teal-600" />
-                        </a>
-                      ) : (
-                        <span className="text-xs text-slate-400 font-mono">None</span>
-                      )}
+                      <div className="flex flex-col gap-1 text-[11px]">
+                        {product.tokopedia_url ? (
+                          <a
+                            href={product.tokopedia_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-teal-650 font-bold hover:underline inline-flex items-center gap-1 hover:text-teal-850 transition-colors"
+                          >
+                            <span>Tokopedia</span>
+                            <ExternalLink className="w-2.5 h-2.5 text-teal-600" />
+                          </a>
+                        ) : (
+                          <span className="text-slate-400 font-normal">Tokopedia: -</span>
+                        )}
+
+                        {product.shopee_url ? (
+                          <a
+                            href={product.shopee_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-orange-600 font-bold hover:underline inline-flex items-center gap-1 hover:text-orange-800 transition-colors"
+                          >
+                            <span>Shopee</span>
+                            <ExternalLink className="w-2.5 h-2.5 text-orange-500" />
+                          </a>
+                        ) : (
+                          <span className="text-slate-400 font-normal">Shopee: -</span>
+                        )}
+                      </div>
                     </td>
                     
                     {/* Meta Title */}

@@ -15,5 +15,14 @@ class Testimonial extends Model
         'rating',
         'content',
         'badge',
+        'service_id',
     ];
+
+    /**
+     * Get the service associated with this testimonial review.
+     */
+    public function service()
+    {
+        return $this->belongsTo(Service::class);
+    }
 }

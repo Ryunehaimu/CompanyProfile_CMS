@@ -1,10 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Doctor, fetchAdminDoctors, createAdminDoctor, updateAdminDoctor, deleteAdminDoctor } from "@/lib/api";
 import { AlertCircle, CheckCircle2, Edit3, Image as ImageIcon, Plus, Sparkles, Star, Trash2, User } from "lucide-react";
 
 export default function AdminDoctorsPage() {
+  const router = useRouter();
   const [doctors, setDoctors] = useState<Doctor[]>([]);
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState("");
@@ -48,8 +50,21 @@ export default function AdminDoctorsPage() {
   };
 
   const handleCancel = () => {
-    setEditingId(null);
-    clearForm();
+    if (editingId) {
+      setEditingId(null);
+      clearForm();
+      setErrorMsg("");
+    } else {
+      const isFormEmpty = !formName && !formAvailability && !formAvatar;
+      if (isFormEmpty) {
+        router.back();
+      } else {
+        if (confirm("Apakah Anda yakin ingin membatalkan dan mengosongkan form?")) {
+          clearForm();
+          setErrorMsg("");
+        }
+      }
+    }
   };
 
   const clearForm = () => {
@@ -241,20 +256,18 @@ export default function AdminDoctorsPage() {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="flex-1 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 disabled:bg-teal-800/60 text-white font-bold text-xs transition-colors flex items-center justify-center gap-1.5"
+                className="flex-1 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 active:bg-teal-800 disabled:bg-teal-800/60 text-white font-bold text-xs transition-colors flex items-center justify-center gap-1.5 shadow-sm"
               >
                 {isSubmitting && <span className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />}
                 {editingId ? "Save Changes" : "Register Specialist"}
               </button>
-              {editingId && (
-                <button
-                  type="button"
-                  onClick={handleCancel}
-                  className="px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-600 text-xs font-bold transition-all"
-                >
-                  Cancel
-                </button>
-              )}
+              <button
+                type="button"
+                onClick={handleCancel}
+                className="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-600 text-xs font-bold transition-all shadow-sm"
+              >
+                Cancel
+              </button>
             </div>
           </form>
         </div>

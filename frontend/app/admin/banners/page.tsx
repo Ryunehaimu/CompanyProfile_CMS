@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { PromoBanner, fetchAdminPromoBanners, createAdminPromoBanner, updateAdminPromoBanner, deleteAdminPromoBanner } from "@/lib/api";
 import { AlertCircle, CheckCircle2, Edit3, Megaphone, Plus, Trash2, Sparkles, Gift, Percent, Heart, Activity, Flame, Eye } from "lucide-react";
 
@@ -14,6 +15,7 @@ const ICON_MAP: Record<string, any> = {
 };
 
 export default function AdminBannersPage() {
+  const router = useRouter();
   const [banners, setBanners] = useState<PromoBanner[]>([]);
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState("");
@@ -68,8 +70,30 @@ export default function AdminBannersPage() {
   };
 
   const handleCancel = () => {
-    setEditingId(null);
-    clearForm();
+    if (editingId) {
+      setEditingId(null);
+      clearForm();
+      setErrorMsg("");
+    } else {
+      const isFormEmpty =
+        !formTitle &&
+        !formSubtitle &&
+        !formPrice &&
+        !formOriginalPrice &&
+        !formBadge &&
+        !formDescription &&
+        !formImageUrl &&
+        formBenefits.length === 0;
+
+      if (isFormEmpty) {
+        router.back();
+      } else {
+        if (confirm("Apakah Anda yakin ingin membatalkan dan mengosongkan form?")) {
+          clearForm();
+          setErrorMsg("");
+        }
+      }
+    }
   };
 
   const clearForm = () => {
@@ -378,20 +402,18 @@ export default function AdminBannersPage() {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="flex-1 py-2.5 rounded-xl bg-teal-750 hover:bg-teal-850 disabled:bg-teal-800/60 text-white font-bold text-xs transition-colors flex items-center justify-center gap-1.5 shadow-sm"
+                className="flex-1 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 active:bg-teal-800 disabled:bg-teal-800/60 text-white font-bold text-xs transition-colors flex items-center justify-center gap-1.5 shadow-sm"
               >
                 {isSubmitting && <span className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />}
                 {editingId ? "Save Changes" : "Create Promo Banner"}
               </button>
-              {editingId && (
-                <button
-                  type="button"
-                  onClick={handleCancel}
-                  className="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-600 text-xs font-bold transition-all"
-                >
-                  Cancel
-                </button>
-              )}
+              <button
+                type="button"
+                onClick={handleCancel}
+                className="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-600 text-xs font-bold transition-all shadow-sm"
+              >
+                Cancel
+              </button>
             </div>
           </form>
         </div>

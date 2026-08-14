@@ -23,6 +23,7 @@ class Service extends Model
         'image_url',
         'equipments',
         'packages',
+        'gallery_images',
     ];
 
     /**
@@ -33,7 +34,16 @@ class Service extends Model
     protected $casts = [
         'packages' => 'array',
         'is_wide' => 'boolean',
+        'gallery_images' => 'array',
     ];
+
+    /**
+     * Get the testimonials for the service.
+     */
+    public function testimonials()
+    {
+        return $this->hasMany(Testimonial::class);
+    }
 
     /**
      * Get the route key for the model.

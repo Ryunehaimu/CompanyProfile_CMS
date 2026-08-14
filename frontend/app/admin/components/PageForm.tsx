@@ -67,6 +67,7 @@ export default function PageForm({ initialPage }: PageFormProps) {
     register,
     handleSubmit,
     watch,
+    reset,
     formState: { errors },
   } = useForm<PageFormData>({
     defaultValues: {
@@ -126,13 +127,49 @@ export default function PageForm({ initialPage }: PageFormProps) {
     }
   };
 
+  const handleCancel = () => {
+    if (initialPage) {
+      // Edit mode: close and return to pages list
+      router.push("/admin/pages");
+    } else {
+      // Create mode
+      const values = watch();
+      const isFormEmpty =
+        !values.title &&
+        !values.content &&
+        !values.meta_title &&
+        !values.meta_description &&
+        !values.company_name;
+
+      if (isFormEmpty) {
+        // If already empty: close and return to previous page
+        router.push("/admin/pages");
+      } else {
+        // If filled: confirm and clear fields
+        if (confirm("Apakah Anda yakin ingin membatalkan dan mengosongkan form?")) {
+          reset({
+            title: "",
+            slug: "",
+            content: "",
+            meta_title: "",
+            meta_description: "",
+            company_name: "",
+            logo_icon: "Activity",
+          });
+        }
+      }
+    }
+  };
+
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-8">
       {/* Header Panel */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-6">
         <div>
           <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 mb-1">
-            <Link href="/admin/pages" className="hover:text-teal-600 transition-colors">Manage Pages</Link>
+            <Link href="/admin/pages" className="hover:text-teal-600 transition-colors">
+              Manage Pages
+            </Link>
             <span>/</span>
             <span className="text-teal-600">{initialPage ? "Edit Settings" : "Create Page"}</span>
           </div>
@@ -142,23 +179,24 @@ export default function PageForm({ initialPage }: PageFormProps) {
         </div>
 
         <div className="flex gap-3">
-          <Link
-            href="/admin/pages"
+          <button
+            type="button"
+            onClick={handleCancel}
             className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-500 hover:text-slate-850 hover:bg-slate-50 transition-colors shadow-sm"
           >
             Cancel
-          </Link>
+          </button>
           <button
             type="submit"
             disabled={isSubmitting}
-            className="flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 disabled:bg-teal-800/60 text-white text-sm font-bold shadow-sm transition-all hover:shadow hover:scale-[1.02] active:scale-[0.98]"
+            className="flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 active:bg-teal-800 disabled:bg-teal-800/60 text-white text-sm font-bold shadow-sm transition-all hover:shadow hover:scale-[1.02] active:scale-[0.98]"
           >
             {isSubmitting ? (
               <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
             ) : (
               <Save className="w-4 h-4" />
             )}
-            Save Changes
+            {initialPage ? "Save Changes" : "Create Page"}
           </button>
         </div>
       </div>

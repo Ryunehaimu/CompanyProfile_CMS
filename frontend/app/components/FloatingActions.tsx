@@ -13,7 +13,7 @@ export default function FloatingActions() {
     };
 
     window.addEventListener("scroll", handleScroll);
-    
+
     // Auto-hide WhatsApp tooltip after 8 seconds
     const tooltipTimer = setTimeout(() => {
       setShowTooltip(false);
@@ -36,21 +36,20 @@ export default function FloatingActions() {
     const text = encodeURIComponent(
       "Halo Salam Homecare, saya membutuhkan layanan kesehatan di rumah. Mohon dibantu untuk koordinasi jadwal."
     );
-    window.open(`https://wa.me/628123456789?text=${text}`, "_blank");
+    window.open(`https://wa.me/6287711303474?text=${text}`, "_blank");
   };
 
   return (
     <div className="fixed inset-x-0 bottom-0 z-50 pointer-events-none p-6 flex justify-between items-end max-w-7xl mx-auto w-full">
-      
+
       {/* Scroll to Top Button (Left Side) */}
       <div className="pointer-events-auto">
         <button
           onClick={scrollToTop}
-          className={`p-3.5 rounded-2xl bg-white border border-slate-200 text-slate-700 hover:text-teal-700 hover:border-teal-200 shadow-xl transition-all duration-300 transform flex items-center justify-center ${
-            showScrollTop 
-              ? "opacity-100 translate-y-0 scale-100" 
-              : "opacity-0 translate-y-4 scale-90 pointer-events-none"
-          }`}
+          className={`p-3.5 rounded-2xl bg-white border border-slate-200 text-slate-700 hover:text-teal-700 hover:border-teal-200 shadow-xl transition-all duration-300 transform flex items-center justify-center ${showScrollTop
+            ? "opacity-100 translate-y-0 scale-100"
+            : "opacity-0 translate-y-4 scale-90 pointer-events-none"
+            }`}
           title="Scroll to Top"
         >
           <ArrowUp className="w-5 h-5 animate-pulse" />
@@ -59,7 +58,7 @@ export default function FloatingActions() {
 
       {/* WhatsApp Helper Floating Badge (Right Side) */}
       <div className="pointer-events-auto flex flex-col items-end gap-2 relative">
-        
+
         {/* Help Tooltip */}
         {showTooltip && (
           <div className="bg-slate-900 text-white px-4 py-2.5 rounded-2xl shadow-xl border border-slate-800 text-xs font-bold flex flex-col gap-1 max-w-[220px] animate-fade-in-up mr-2 text-right relative">
@@ -68,8 +67,8 @@ export default function FloatingActions() {
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping" />
                 Online Now
               </span>
-              <button 
-                onClick={() => setShowTooltip(false)} 
+              <button
+                onClick={() => setShowTooltip(false)}
                 className="text-slate-500 hover:text-slate-300 font-normal px-1"
               >
                 ✕

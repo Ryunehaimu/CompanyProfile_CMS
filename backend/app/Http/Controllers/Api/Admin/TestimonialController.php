@@ -26,6 +26,7 @@ class TestimonialController extends Controller
             'rating' => 'required|integer|min:1|max:5',
             'content' => 'required|string',
             'badge' => 'nullable|string|max:255',
+            'service_id' => 'nullable|integer|exists:services,id',
         ]);
 
         $testimonial = Testimonial::create($validated);
@@ -71,6 +72,7 @@ class TestimonialController extends Controller
             'rating' => 'required|integer|min:1|max:5',
             'content' => 'required|string',
             'badge' => 'nullable|string|max:255',
+            'service_id' => 'nullable|integer|exists:services,id',
         ]);
 
         $testimonial->update($validated);

@@ -81,6 +81,7 @@ class DatabaseSeeder extends Seeder
                 'description' => 'Effective relief from minor aches, pains, and fever reduction. Fast-acting formula designed for quick absorption.',
                 'image_url' => 'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?q=80&w=600&auto=format&fit=crop',
                 'tokopedia_url' => 'https://www.tokopedia.com',
+                'shopee_url' => 'https://shopee.co.id',
                 'price' => 'Rp 35.000',
                 'category' => 'PEREDA NYERI',
                 'stock_status' => 'Tersedia',
@@ -96,6 +97,7 @@ class DatabaseSeeder extends Seeder
                 'description' => 'Soothes throat irritation and controls persistent coughing for up to 8 hours. Non-drowsy daytime formula.',
                 'image_url' => 'https://images.unsplash.com/photo-1550572017-edd951b55104?q=80&w=600&auto=format&fit=crop',
                 'tokopedia_url' => 'https://www.tokopedia.com',
+                'shopee_url' => 'https://shopee.co.id',
                 'price' => 'Rp 55.000',
                 'category' => 'BATUK & PILEK',
                 'stock_status' => 'Tersedia',
@@ -111,6 +113,7 @@ class DatabaseSeeder extends Seeder
                 'description' => 'High-strength immune system support. Includes bioflavonoids for enhanced absorption and daily wellness.',
                 'image_url' => 'https://images.unsplash.com/photo-1616679911721-eff6eec18fcd?q=80&w=600&auto=format&fit=crop',
                 'tokopedia_url' => 'https://www.tokopedia.com',
+                'shopee_url' => 'https://shopee.co.id',
                 'price' => 'Rp 120.000',
                 'category' => 'SUPLEMEN KESEHATAN',
                 'stock_status' => 'Tersedia',
@@ -126,6 +129,7 @@ class DatabaseSeeder extends Seeder
                 'description' => 'High-quality Omega-3 fatty acids designed to support heart health and cognitive function. Clinically tested and verified for purity.',
                 'image_url' => 'https://images.unsplash.com/photo-1559087867-ce4c91325525?q=80&w=600&auto=format&fit=crop',
                 'tokopedia_url' => 'https://www.tokopedia.com',
+                'shopee_url' => 'https://shopee.co.id',
                 'price' => 'Rp 215.000',
                 'category' => 'SUPLEMEN KESEHATAN',
                 'stock_status' => 'Stok Menipis',
@@ -141,6 +145,7 @@ class DatabaseSeeder extends Seeder
                 'description' => 'Gentle on the stomach. Effective for headaches, toothaches, and reducing cold and flu symptoms.',
                 'image_url' => 'https://images.unsplash.com/photo-1576071806257-6b8241bc9ba1?q=80&w=600&auto=format&fit=crop',
                 'tokopedia_url' => 'https://www.tokopedia.com',
+                'shopee_url' => 'https://shopee.co.id',
                 'price' => 'Rp 15.000',
                 'category' => 'PEREDA NYERI',
                 'stock_status' => 'Tersedia',
@@ -156,6 +161,7 @@ class DatabaseSeeder extends Seeder
                 'description' => 'Fast-acting relief for nasal congestion associated with allergies, hay fever, and common colds. Relieves sinus pressure.',
                 'image_url' => 'https://images.unsplash.com/photo-1607619056574-7b8d304a3b24?q=80&w=600&auto=format&fit=crop',
                 'tokopedia_url' => 'https://www.tokopedia.com',
+                'shopee_url' => 'https://shopee.co.id',
                 'price' => 'Rp 85.000',
                 'category' => 'BATUK & PILEK',
                 'stock_status' => 'Tersedia',
@@ -179,6 +185,12 @@ class DatabaseSeeder extends Seeder
                     ['name' => 'Home Visit Dokter Umum', 'price' => 'Rp 195.000', 'description' => 'Dokter umum datang langsung ke rumah Anda untuk pemeriksaan privat.', 'features' => ['Kunjungan Rumah', 'Skrining Kesehatan Dasar', 'Bebas Biaya Transportasi Hub']],
                     ['name' => 'Skrining Kesehatan Lengkap', 'price' => 'Rp 120.000', 'description' => 'Pemeriksaan gula darah, asam urat, dan kolesterol total instan.', 'features' => ['Cek Gula Darah', 'Cek Kolesterol', 'Cek Asam Urat', 'Konsultasi Hasil Tes']]
                 ],
+                'gallery_images' => [
+                    "https://images.unsplash.com/photo-1584515979956-d9f6e5d09982?q=80&w=800",
+                    "https://images.unsplash.com/photo-1576091160550-2173dba999ef?q=80&w=800",
+                    "https://images.unsplash.com/photo-1581594693702-fbdc51b2763b?q=80&w=800",
+                    "https://images.unsplash.com/photo-1606811971618-4486d14f3f99?q=80&w=800"
+                ]
             ]
         );
 
@@ -196,6 +208,12 @@ class DatabaseSeeder extends Seeder
                     ['name' => 'Khitan Laser Anak', 'price' => 'Rp 1.850.000', 'description' => 'Metode electrocautery / laser minim perdarahan dengan proses penyembuhan cepat.', 'features' => ['Metode Laser Cauter', 'Bebas Perban Khusus', 'Paket Celana Khitan & Hadiah', 'Gratis Kontrol 1x']],
                     ['name' => 'Khitan Dewasa Premium', 'price' => 'Rp 2.450.000', 'description' => 'Layanan khitan privat dewasa dengan metode stapler / laser estetika tinggi.', 'features' => ['Metode Stapler / Laser', 'Privasi Terjamin 100%', 'Bebas Nyeri & Jahitan Rapi', 'Paket Kontrol & Obat Lengkap']]
                 ],
+                'gallery_images' => [
+                    "https://images.unsplash.com/photo-1581594693702-fbdc51b2763b?q=80&w=800",
+                    "https://images.unsplash.com/photo-1576765608535-5f04d1e3f289?q=80&w=800",
+                    "https://images.unsplash.com/photo-1584515979956-d9f6e5d09982?q=80&w=800",
+                    "https://images.unsplash.com/photo-1606811971618-4486d14f3f99?q=80&w=800"
+                ]
             ]
         );
 
@@ -206,13 +224,19 @@ class DatabaseSeeder extends Seeder
                 'description' => 'Layanan perawatan gigi dan mulut terlengkap seperti penambalan gigi, pencabutan, pembersihan karang gigi (scaling), dan konsultasi estetika dental.',
                 'icon' => 'Heart',
                 'is_wide' => false,
-                'image_url' => 'https://images.unsplash.com/photo-1579684389782-64d84b5e901a?q=80&w=800&auto=format&fit=crop',
+                'image_url' => 'https://images.unsplash.com/photo-1606811971618-4486d14f3f99?q=80&w=800',
                 'equipments' => 'Dental Unit Chair, Scaler Gigi Ultrasonik, Light Curing Unit, Set Eksplorasi Gigi Steril',
                 'packages' => [
                     ['name' => 'Scaling Gigi (Karang Gigi)', 'price' => 'Rp 150.000', 'description' => 'Pembersihan karang gigi menggunakan alat ultrasonic scaler terbaru.', 'features' => ['Pembersihan Karang Gigi Wajah', 'Polishing Gigi', 'Konsultasi Kesehatan Mulut']],
                     ['name' => 'Penambalan Gigi Komposit', 'price' => 'Rp 250.000', 'description' => 'Penambalan lubang gigi menggunakan bahan komposit sewarna gigi alami.', 'features' => ['Tambalan Sinar Komposit', 'Pemberian Antiseptik Cavity', 'Garansi Tambalan 1 Bulan']],
                     ['name' => 'Pencabutan Gigi Ringan', 'price' => 'Rp 200.000', 'description' => 'Pencabutan gigi susu anak atau gigi dewasa non-komplikasi dengan anestesi lokal.', 'features' => ['Anestesi Lokal Ringan', 'Tindakan Pencabutan Higienis', 'Obat Pereda Nyeri & Antibiotik']]
                 ],
+                'gallery_images' => [
+                    "https://images.unsplash.com/photo-1606811971618-4486d14f3f99?q=80&w=800",
+                    "https://images.unsplash.com/photo-1468495244123-6c6c332eeece?q=80&w=800",
+                    "https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?q=80&w=800",
+                    "https://images.unsplash.com/photo-1576091160550-2173dba999ef?q=80&w=800"
+                ]
             ]
         );
 
@@ -226,10 +250,16 @@ class DatabaseSeeder extends Seeder
                 'image_url' => 'https://images.unsplash.com/photo-1576765608535-5f04d1e3f289?q=80&w=800&auto=format&fit=crop',
                 'equipments' => 'Tabung Oksigen Portable, Kasur Dekubitus Anti-Luka, Nebulizer Compressor, Pulse Oximeter',
                 'packages' => [
-                    ['name' => 'Perawat Lansia Harian', 'price' => 'Rp 250.000', 'description' => 'Pendampingan lansia harian oleh perawat terampil selama 12 jam visit.', 'features' => ['Membantu Mobilisasi & Makan', 'Monitoring Tanda Vital Harian', 'Pemberian Obat Terjadwal']],
+                    ['name' => 'Perawat Lansia Harian', 'price' => 'Rp 250.000', 'description' => 'Pendampingan lansia harian oleh perawat terampil selama 12 jam visit.', 'features' => ['Membantu Mobilisasi & Makan', 'Monitoring Tanda Vital Harian', 'Pemeriksaan Obat Terjadwal']],
                     ['name' => 'Paket Perawat Lansia Mingguan', 'price' => 'Rp 1.500.000', 'description' => 'Perawatan lansia intensif di rumah selama 7 hari berturut-turut.', 'features' => ['Pendampingan 12 Jam/Hari', 'Latihan Fisik Ringan Pasien', 'Konsultasi Dokter Umum 1x/Minggu']],
                     ['name' => 'Paket Perawat Lansia Bulanan', 'price' => 'Rp 5.800.000', 'description' => 'Layanan asuhan keperawatan lansia penuh selama 30 hari di rumah.', 'features' => ['Perawat Standby 12 Jam/Hari', 'Fisioterapi Ringan 2x/Bulan', 'Evaluasi Medis Berkala', 'Gratis Cek Gula & Tensi']]
                 ],
+                'gallery_images' => [
+                    "https://images.unsplash.com/photo-1576765608535-5f04d1e3f289?q=80&w=800",
+                    "https://images.unsplash.com/photo-1584515979956-d9f6e5d09982?q=80&w=800",
+                    "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?q=80&w=800",
+                    "https://images.unsplash.com/photo-1576091160550-2173dba999ef?q=80&w=800"
+                ]
             ]
         );
 
@@ -247,6 +277,12 @@ class DatabaseSeeder extends Seeder
                     ['name' => 'Perawatan Luka Diabetes', 'price' => 'Rp 195.000', 'description' => 'Perawatan luka gangren diabetes melitus menggunakan balutan modern dressing.', 'features' => ['Debridement Jaringan Mati', 'Modern Wound Dressing', 'Mengurangi Resiko Amputasi', 'Wound Gel Pelembab Luka']],
                     ['name' => 'Ganti Balutan Pasca Operasi', 'price' => 'Rp 150.000', 'description' => 'Perawatan luka bedah mayor agar terhindar dari infeksi bakteri.', 'features' => ['Sterilisasi Area Luka', 'Pemasangan Plester Waterproof', 'Angkat Jahitan (jika ada jadwal)']]
                 ],
+                'gallery_images' => [
+                    "https://images.unsplash.com/photo-1584515979956-d9f6e5d09982?q=80&w=800",
+                    "https://images.unsplash.com/photo-1576091160550-2173dba999ef?q=80&w=800",
+                    "https://images.unsplash.com/photo-1576765608535-5f04d1e3f289?q=80&w=800",
+                    "https://images.unsplash.com/photo-1606811971618-4486d14f3f99?q=80&w=800"
+                ]
             ]
         );
 
@@ -264,6 +300,12 @@ class DatabaseSeeder extends Seeder
                     ['name' => 'Baby Massage & Spa', 'price' => 'Rp 150.000', 'description' => 'Pijat relaksasi bayi oleh bidan tersertifikasi untuk meningkatkan nafsu makan.', 'features' => ['Pijat Bayi 45 Menit', 'Minyak Pijat Alami Wewangian', 'Konsultasi Gizi & Balita']],
                     ['name' => 'Pijat Laktasi Ibu Menyusui', 'price' => 'Rp 175.000', 'description' => 'Terapi pijat payudara untuk melancarkan produksi ASI bagi ibu pasca melahirkan.', 'features' => ['Pijat Laktasi 60 Menit', 'Terapi Kompres Hangat/Dingin', 'Konsultasi Bimbingan ASI Eksklusif']]
                 ],
+                'gallery_images' => [
+                    "https://images.unsplash.com/photo-1581594693702-fbdc51b2763b?q=80&w=800",
+                    "https://images.unsplash.com/photo-1576765608535-5f04d1e3f289?q=80&w=800",
+                    "https://images.unsplash.com/photo-1584515979956-d9f6e5d09982?q=80&w=800",
+                    "https://images.unsplash.com/photo-1576091160550-2173dba999ef?q=80&w=800"
+                ]
             ]
         );
 
@@ -281,6 +323,12 @@ class DatabaseSeeder extends Seeder
                     ['name' => 'Chemical Peeling Acne', 'price' => 'Rp 350.000', 'description' => 'Pengelupasan kulit ringan dengan bahan kimia khusus untuk meredakan jerawat aktif.', 'features' => ['Acne Cleansing', 'Chemical Peeling Serum', 'Netralisasi Kulit Wajah', 'Masker Soothing Anti-Iritasi']],
                     ['name' => 'Microneedling / Dermapen Wajah', 'price' => 'Rp 550.000', 'description' => 'Terapi induksi kolagen menggunakan jarum mikro untuk memudarkan scar/bopeng.', 'features' => ['Anestesi Krim Wajah 30 Menit', 'Tindakan Dermapen Steril', 'Serum EGF Rekonstruksi Kulit', 'Gratis Masker Cooling Gel']]
                 ],
+                'gallery_images' => [
+                    "https://images.unsplash.com/photo-1606041008023-472dfb5e530f?q=80&w=800",
+                    "https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?q=80&w=800",
+                    "https://images.unsplash.com/photo-1512290923902-8a9f81dc236c?q=80&w=800",
+                    "https://images.unsplash.com/photo-1515377905703-c4788e51af15?q=80&w=800"
+                ]
             ]
         );
 
@@ -298,6 +346,12 @@ class DatabaseSeeder extends Seeder
                     ['name' => 'Terapi Nyeri Sendi (Infrared)', 'price' => 'Rp 150.000', 'description' => 'Penyinaran lampu terapi infrared (IRR) dan terapi stimulasi listrik TENS.', 'features' => ['Penyinaran Infrared 20 Menit', 'Stimulasi Listrik TENS', 'Massage Terapi Area Nyeri']],
                     ['name' => 'Terapi Cedera Olahraga', 'price' => 'Rp 200.000', 'description' => 'Rehabilitasi fungsional otot dan sendi pasca cedera saat berolahraga.', 'features' => ['Asesmen Cedera Fisik', 'Kinesio Taping (bila perlu)', 'Latihan Penguatan Otot']]
                 ],
+                'gallery_images' => [
+                    "https://images.unsplash.com/photo-1582750433449-6490e28c9f78?q=80&w=800",
+                    "https://images.unsplash.com/photo-1576091160550-2173dba999ef?q=80&w=800",
+                    "https://images.unsplash.com/photo-1584515979956-d9f6e5d09982?q=80&w=800",
+                    "https://images.unsplash.com/photo-1576765608535-5f04d1e3f289?q=80&w=800"
+                ]
             ]
         );
 

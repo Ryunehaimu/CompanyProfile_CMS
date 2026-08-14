@@ -24,8 +24,8 @@ export default function DoctorDirectoryClient({ doctors }: DoctorDirectoryClient
   const filteredDoctors = useMemo(() => {
     // Reset page back to 1 when filters change
     return doctors.filter((doctor) => {
-      const matchesSearch = doctor.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
-                            doctor.specialty.toLowerCase().includes(searchQuery.toLowerCase());
+      const matchesSearch = doctor.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        doctor.specialty.toLowerCase().includes(searchQuery.toLowerCase());
       const matchesSpecialty = selectedSpecialty === "All" || doctor.specialty === selectedSpecialty;
       return matchesSearch && matchesSpecialty;
     });
@@ -61,11 +61,11 @@ export default function DoctorDirectoryClient({ doctors }: DoctorDirectoryClient
 
   return (
     <div className="space-y-8">
-      
+
       {/* FILTER & SEARCH PANEL */}
       <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-6 rounded-3xl shadow-sm space-y-4">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          
+
           {/* Real-time Search input */}
           <div className="relative max-w-md w-full">
             <Search className="absolute left-4 top-3.5 w-4 h-4 text-slate-400" />
@@ -94,11 +94,10 @@ export default function DoctorDirectoryClient({ doctors }: DoctorDirectoryClient
                 key={spec}
                 type="button"
                 onClick={() => handleSpecialtySelect(spec)}
-                className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all border ${
-                  isSelected
-                    ? "bg-teal-700 border-teal-700 text-white shadow-sm scale-[1.02]"
-                    : "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 hover:border-slate-300 dark:hover:border-slate-750 hover:text-slate-750 dark:hover:text-slate-200"
-                }`}
+                className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all border ${isSelected
+                  ? "bg-teal-700 border-teal-700 text-white shadow-sm scale-[1.02]"
+                  : "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 hover:border-slate-300 dark:hover:border-slate-750 hover:text-slate-750 dark:hover:text-slate-200"
+                  }`}
               >
                 {spec}
               </button>
@@ -133,11 +132,11 @@ export default function DoctorDirectoryClient({ doctors }: DoctorDirectoryClient
                 <span className="inline-block px-2.5 py-0.5 rounded-full text-[9px] font-bold bg-teal-50 dark:bg-teal-950/30 text-teal-700 dark:text-teal-350 border border-teal-100 dark:border-teal-900/50 uppercase tracking-wider mb-1.5">
                   {doctor.specialty}
                 </span>
-                
+
                 <h3 className="font-outfit font-extrabold text-base text-slate-850 dark:text-slate-200 leading-tight">
                   {doctor.name}
                 </h3>
-                
+
                 {/* Rating */}
                 <div className="flex items-center justify-center gap-1 mt-1 text-[11.5px] font-bold text-slate-600 dark:text-slate-350">
                   <span className="text-amber-400 font-extrabold">★</span>
@@ -152,8 +151,8 @@ export default function DoctorDirectoryClient({ doctors }: DoctorDirectoryClient
                 <p className="whitespace-pre-line leading-relaxed text-slate-600 dark:text-slate-350">{doctor.availability}</p>
               </div>
 
-              <a 
-                href={`https://wa.me/628123456789?text=${encodeURIComponent(`Hello HealthLine Pro, I would like to book a consultation appointment with ${doctor.name} for the ${doctor.specialty} department. Please let me know the next available slot!`)}`}
+              <a
+                href={`https://wa.me/6287711303474?text=${encodeURIComponent(`Hello HealthLine Pro, I would like to book a consultation appointment with ${doctor.name} for the ${doctor.specialty} department. Please let me know the next available slot!`)}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-full py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold text-xs shadow-sm transition-colors text-center block font-semibold"
@@ -168,7 +167,7 @@ export default function DoctorDirectoryClient({ doctors }: DoctorDirectoryClient
       {/* PREMIUM PAGINATION INTERACTIVE CONTROLS */}
       {totalPages > 1 && (
         <div className="flex items-center justify-center gap-2 pt-6">
-          
+
           {/* Previous Page Button */}
           <button
             type="button"
@@ -188,11 +187,10 @@ export default function DoctorDirectoryClient({ doctors }: DoctorDirectoryClient
                 key={page}
                 type="button"
                 onClick={() => handlePageChange(page)}
-                className={`w-10 h-10 rounded-xl border font-bold text-xs transition-all ${
-                  isActive
-                    ? "bg-teal-700 border-teal-700 text-white shadow-sm"
-                    : "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-850"
-                }`}
+                className={`w-10 h-10 rounded-xl border font-bold text-xs transition-all ${isActive
+                  ? "bg-teal-700 border-teal-700 text-white shadow-sm"
+                  : "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-850"
+                  }`}
               >
                 {page}
               </button>

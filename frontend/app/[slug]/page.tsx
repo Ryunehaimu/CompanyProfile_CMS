@@ -1,10 +1,10 @@
 import { fetchPublicPage, fetchPublicServices, fetchPublicDoctors, fetchPublicFaqs, Service, Doctor, Faq } from "@/lib/api";
 import { Metadata } from "next";
-import { 
-  BookOpen, 
-  Calendar, 
-  HelpCircle, 
-  Share2, 
+import {
+  BookOpen,
+  Calendar,
+  HelpCircle,
+  Share2,
   Sparkles,
   Award,
   Users,
@@ -62,7 +62,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 // ==========================================
 export default async function DynamicPage({ params }: Props) {
   const { slug } = params;
-  
+
   if (slug === "home") {
     redirect("/");
   }
@@ -119,22 +119,22 @@ export default async function DynamicPage({ params }: Props) {
 
     return (
       <div className="space-y-16 py-4 md:py-8 text-slate-700 max-w-6xl mx-auto">
-        
+
         {/* HERO SECTION */}
         <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-teal-950 via-teal-900 to-slate-900 text-white p-8 md:p-16 shadow-xl border border-teal-800/40">
           <div className="absolute top-0 right-0 w-[450px] h-[450px] bg-teal-500/10 rounded-full blur-3xl pointer-events-none -z-10" />
           <div className="absolute bottom-0 left-0 w-[300px] h-[300px] bg-emerald-500/5 rounded-full blur-2xl pointer-events-none -z-10" />
-          
+
           <div className="max-w-3xl relative z-10 space-y-6">
             <div className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-bold bg-teal-500/20 border border-teal-400/30 text-teal-200 shadow-sm">
               <Sparkles className="w-3.5 h-3.5 text-teal-300 animate-pulse" />
               Perawatan Khusus & Keunggulan Medis
             </div>
-            
+
             <h1 className="text-4xl md:text-6xl font-extrabold font-outfit tracking-tight leading-tight bg-gradient-to-r from-white via-white to-teal-100 bg-clip-text text-transparent">
               {page.title}
             </h1>
-            
+
             <p className="text-teal-100 text-base md:text-lg font-normal leading-relaxed max-w-2xl">
               {heroText}
             </p>
@@ -236,22 +236,22 @@ export default async function DynamicPage({ params }: Props) {
 
     return (
       <div className="space-y-16 py-4 md:py-8 text-slate-700 max-w-6xl mx-auto">
-        
+
         {/* HERO SECTION */}
         <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-teal-950 via-teal-900 to-slate-900 text-white p-8 md:p-16 shadow-xl border border-teal-800/40">
           <div className="absolute top-0 right-0 w-[450px] h-[450px] bg-teal-500/10 rounded-full blur-3xl pointer-events-none -z-10" />
           <div className="absolute bottom-0 left-0 w-[300px] h-[300px] bg-emerald-500/5 rounded-full blur-2xl pointer-events-none -z-10" />
-          
+
           <div className="max-w-3xl relative z-10 space-y-6">
             <div className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-bold bg-teal-500/20 border border-teal-400/30 text-teal-200 shadow-sm">
               <Sparkles className="w-3.5 h-3.5 text-teal-300 animate-pulse" />
               Keunggulan Medis Terpercaya
             </div>
-            
+
             <h1 className="text-4xl md:text-6xl font-extrabold font-outfit tracking-tight leading-tight bg-gradient-to-r from-white via-white to-teal-100 bg-clip-text text-transparent">
               {page.title}
             </h1>
-            
+
             <p className="text-teal-100 text-base md:text-lg font-normal leading-relaxed max-w-2xl">
               {heroText}
             </p>
@@ -283,8 +283,8 @@ export default async function DynamicPage({ params }: Props) {
           ].map((stat, i) => {
             const Icon = stat.icon;
             return (
-              <div 
-                key={i} 
+              <div
+                key={i}
                 className="bg-white border border-slate-200/80 p-5 rounded-2xl shadow-sm text-center space-y-2 hover:shadow-md hover:border-teal-500/10 transition-all duration-300"
               >
                 <div className="mx-auto w-10 h-10 rounded-xl bg-teal-50 flex items-center justify-center text-teal-600 mb-1">
@@ -299,7 +299,7 @@ export default async function DynamicPage({ params }: Props) {
 
         {/* MISSION & ABOUT US PARAGRAPHS */}
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          
+
           <div className="lg:col-span-7 space-y-6">
             <div className="space-y-2">
               <span className="text-[10px] font-bold uppercase tracking-wider text-teal-650">Tentang Kami</span>
@@ -307,12 +307,12 @@ export default async function DynamicPage({ params }: Props) {
                 Visi & Dedikasi Pelayanan Kami
               </h2>
             </div>
-            
+
             <div className="text-slate-600 leading-relaxed space-y-5 text-base md:text-lg">
               {visionParagraphs.length > 0 ? (
                 visionParagraphs.map((paragraph, index) => (
-                  <p key={index} dangerouslySetInnerHTML={{ 
-                    __html: paragraph.replace(/\*\*(.*?)\*\*/g, '<strong class="text-slate-850 font-bold font-outfit">$1</strong>') 
+                  <p key={index} dangerouslySetInnerHTML={{
+                    __html: paragraph.replace(/\*\*(.*?)\*\*/g, '<strong class="text-slate-850 font-bold font-outfit">$1</strong>')
                   }} />
                 ))
               ) : (
@@ -346,7 +346,7 @@ export default async function DynamicPage({ params }: Props) {
               <Clock className="w-5 h-5 text-teal-700 dark:text-teal-400 animate-pulse shrink-0" />
               Jam Layanan Kunjungan
             </h3>
-            
+
             <div className="divide-y divide-teal-100/50 dark:divide-slate-800/60 text-xs font-semibold text-slate-700 dark:text-slate-350">
               {[
                 { day: "Senin - Jumat", time: "08:00 - 20:00 WIB" },
@@ -363,7 +363,7 @@ export default async function DynamicPage({ params }: Props) {
             <div className="p-4 rounded-xl bg-teal-700 text-white space-y-2 text-xs shadow-inner">
               <span className="font-extrabold uppercase tracking-widest block text-[9px] text-teal-300">Layanan Darurat</span>
               <p className="font-medium text-teal-50/90 leading-relaxed">Layanan kunjungan darurat dan siaga homecare kami beroperasi 24 jam penuh. Hubungi nomor siaga medis kami.</p>
-              <a href="tel:628123456789" className="inline-flex items-center gap-1 font-bold hover:underline pt-1 text-white">
+              <a href="tel:6287711303474" className="inline-flex items-center gap-1 font-bold hover:underline pt-1 text-white">
                 Hubungi Nomor Siaga <ChevronRight className="w-3.5 h-3.5 text-teal-300" />
               </a>
             </div>
@@ -405,13 +405,13 @@ export default async function DynamicPage({ params }: Props) {
                 img: "https://images.unsplash.com/photo-1629909613654-28e377c37b09?q=80&w=600&auto=format&fit=crop"
               }
             ].map((facility, i) => (
-              <div 
+              <div
                 key={i}
                 className="group bg-white border border-slate-200 rounded-3xl overflow-hidden shadow-sm hover:shadow-md transition-all duration-300 flex flex-col"
               >
                 <div className="relative aspect-[4/3] overflow-hidden bg-slate-100 shrink-0">
-                  <img 
-                    src={facility.img} 
+                  <img
+                    src={facility.img}
                     alt={facility.title}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                   />
@@ -442,7 +442,7 @@ export default async function DynamicPage({ params }: Props) {
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-            
+
             {/* Left: Map Box Embed */}
             <div className="lg:col-span-7 rounded-2xl overflow-hidden border border-slate-200 shadow-sm relative min-h-[350px] bg-slate-100 flex">
               <iframe
@@ -457,16 +457,16 @@ export default async function DynamicPage({ params }: Props) {
 
             {/* Right: Location Explanation */}
             <div className="lg:col-span-5 p-6 bg-white border border-slate-200 rounded-2xl shadow-sm flex flex-col justify-between space-y-6">
-              
+
               <div className="space-y-4">
                 <div className="w-10 h-10 rounded-xl bg-teal-50 flex items-center justify-center text-teal-600">
                   <MapPin className="w-5 h-5 shrink-0" />
                 </div>
-                
+
                 <h3 className="font-outfit font-extrabold text-xl text-slate-850 leading-tight">
                   Kantor Hub Salam Homecare
                 </h3>
-                
+
                 <p className="text-slate-500 text-sm leading-relaxed font-semibold">
                   Jl. Jenderal Sudirman Kav. 21-22, Kuningan, Setiabudi, Jakarta Selatan, DKI Jakarta 12920.
                 </p>
@@ -548,25 +548,25 @@ export default async function DynamicPage({ params }: Props) {
           // Identify bullet lists or numbered lists
           if (trimmed.startsWith("1.") || trimmed.startsWith("-") || trimmed.startsWith("*")) {
             return (
-              <div 
-                key={index} 
+              <div
+                key={index}
                 className="bg-white border border-slate-200/80 rounded-2xl p-6 my-6 shadow-sm hover:shadow-md hover:border-teal-500/20 transition-all duration-300"
-                dangerouslySetInnerHTML={{ 
+                dangerouslySetInnerHTML={{
                   __html: paragraph
                     .replace(/\*\*(.*?)\*\*/g, '<strong class="text-slate-800 font-bold font-outfit">$1</strong>')
-                    .replace(/\n/g, "<br/>") 
+                    .replace(/\n/g, "<br/>")
                 }}
               />
             );
           }
-          
+
           return (
-            <p 
-              key={index} 
+            <p
+              key={index}
               className="text-slate-600 leading-relaxed"
-              dangerouslySetInnerHTML={{ 
-                __html: paragraph.replace(/\*\*(.*?)\*\*/g, '<strong class="text-slate-800 font-bold font-outfit">$1</strong>') 
-              }} 
+              dangerouslySetInnerHTML={{
+                __html: paragraph.replace(/\*\*(.*?)\*\*/g, '<strong class="text-slate-800 font-bold font-outfit">$1</strong>')
+              }}
             />
           );
         })}
