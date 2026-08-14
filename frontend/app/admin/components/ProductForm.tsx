@@ -37,6 +37,7 @@ export default function ProductForm({ initialProduct }: ProductFormProps) {
     handleSubmit,
     watch,
     setValue,
+    reset,
     formState: { errors },
   } = useForm<ProductFormData>({
     defaultValues: {
@@ -105,6 +106,48 @@ export default function ProductForm({ initialProduct }: ProductFormProps) {
     }
   };
 
+  const handleCancel = () => {
+    if (initialProduct) {
+      // Edit mode: close and return to product list
+      router.push("/admin/products");
+    } else {
+      // Create mode
+      const values = watch();
+      const isFormEmpty =
+        !values.name &&
+        !values.description &&
+        !values.image_url &&
+        !values.price &&
+        !values.tokopedia_url &&
+        !values.shopee_url &&
+        !values.meta_title &&
+        !values.meta_description;
+
+      if (isFormEmpty) {
+        // If already empty: close and return to previous page
+        router.push("/admin/products");
+      } else {
+        // If filled: confirm and clear fields
+        if (confirm("Apakah Anda yakin ingin membatalkan dan mengosongkan form?")) {
+          reset({
+            name: "",
+            slug: "",
+            description: "",
+            image_url: "",
+            tokopedia_url: "",
+            shopee_url: "",
+            price: "",
+            category: "PEREDA NYERI",
+            stock_status: "Tersedia",
+            meta_title: "",
+            meta_description: "",
+            publish_portal: true,
+          });
+        }
+      }
+    }
+  };
+
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-6 text-slate-700">
       
@@ -126,16 +169,17 @@ export default function ProductForm({ initialProduct }: ProductFormProps) {
 
         {/* Action triggers */}
         <div className="flex items-center gap-3">
-          <Link
-            href="/admin/products"
+          <button
+            type="button"
+            onClick={handleCancel}
             className="px-5 py-2 rounded-xl border border-slate-300 bg-white text-sm font-bold text-slate-600 hover:bg-slate-50 hover:text-slate-800 transition-all shadow-sm"
           >
             Cancel
-          </Link>
+          </button>
           <button
             type="submit"
             disabled={isSubmitting}
-            className="px-5 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 disabled:bg-teal-800/60 text-white text-sm font-bold shadow-sm transition-colors flex items-center justify-center gap-1.5"
+            className="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 active:bg-teal-800 disabled:bg-teal-800/60 text-white text-sm font-bold shadow-sm transition-colors flex items-center justify-center gap-1.5"
           >
             {isSubmitting ? (
               <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
