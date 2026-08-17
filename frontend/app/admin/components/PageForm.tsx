@@ -91,8 +91,10 @@ export default function PageForm({ initialPage }: PageFormProps) {
     setIsSubmitting(true);
     setSubmitStatus(null);
     try {
+      const autoSlug = data.slug || data.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)+/g, "") || `page-${Date.now()}`;
       const payload = {
         ...data,
+        slug: autoSlug,
         featured_services: initialPage?.slug === "home" ? selectedServices.join(",") : "",
         featured_doctors: initialPage?.slug === "home" ? selectedDoctors.join(",") : "",
       };
@@ -246,36 +248,6 @@ export default function PageForm({ initialPage }: PageFormProps) {
                 <span className="text-xs text-red-650 font-semibold flex items-center gap-1 mt-1">
                   <AlertCircle className="w-3.5 h-3.5" />
                   {errors.title.message}
-                </span>
-              )}
-            </div>
-
-            {/* Slug Route */}
-            <div className="space-y-1.5">
-              <label className="text-xs font-bold text-slate-500 uppercase tracking-wider block">
-                Dynamic URL Route (Slug)
-              </label>
-              <div className="relative">
-                <span className="absolute left-4 top-3.5 text-slate-400 text-sm select-none font-mono">
-                  /
-                </span>
-                <input
-                  type="text"
-                  {...register("slug", {
-                    required: "URL slug is required.",
-                    pattern: {
-                      value: /^[a-z0-9-]+$/,
-                      message: "Slug must contain only lowercase letters, numbers, and dashes.",
-                    },
-                  })}
-                  className="w-full pl-7 pr-4 py-3 rounded-xl bg-white border border-slate-200 hover:border-slate-350 focus:border-teal-500 focus:ring-4 focus:ring-teal-500/10 text-slate-800 font-mono text-sm transition-all outline-none shadow-sm"
-                  placeholder="company-profile"
-                />
-              </div>
-              {errors.slug && (
-                <span className="text-xs text-red-650 font-semibold flex items-center gap-1 mt-1">
-                  <AlertCircle className="w-3.5 h-3.5" />
-                  {errors.slug.message}
                 </span>
               )}
             </div>

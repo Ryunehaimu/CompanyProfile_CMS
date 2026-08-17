@@ -140,8 +140,8 @@ export default function AdminPagesList() {
                           / (Root Homepage)
                         </span>
                       ) : (
-                        <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-teal-50 text-teal-700 border border-teal-200/60">
-                          /[slug] → /{page.slug}
+                        <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-teal-50 text-teal-700 border border-teal-200/60 font-mono">
+                          /{page.slug}
                         </span>
                       )}
                     </td>

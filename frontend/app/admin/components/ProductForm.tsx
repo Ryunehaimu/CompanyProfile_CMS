@@ -78,14 +78,17 @@ export default function ProductForm({ initialProduct }: ProductFormProps) {
     setIsSubmitting(true);
     setSubmitStatus(null);
     try {
+      const autoSlug = data.slug || data.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)+/g, "") || `product-${Date.now()}`;
+      const payload = { ...data, slug: autoSlug };
+
       if (initialProduct?.id) {
-        await updateAdminProduct(initialProduct.id, data);
+        await updateAdminProduct(initialProduct.id, payload);
         setSubmitStatus({
           success: true,
           message: "Product records updated successfully in HealthLine database!",
         });
       } else {
-        await createAdminProduct(data);
+        await createAdminProduct(payload);
         setSubmitStatus({
           success: true,
           message: "New Dynamic Product catalog registered successfully!",
@@ -240,39 +243,6 @@ export default function ProductForm({ initialProduct }: ProductFormProps) {
                   {errors.name.message}
                 </span>
               )}
-            </div>
-
-            {/* Product Slug */}
-            <div className="space-y-1.5">
-              <label className="text-xs font-bold text-slate-600 uppercase tracking-wider block">
-                Product Slug
-              </label>
-              <div className="relative">
-                <span className="absolute left-4 top-3.5 text-xs text-slate-400 font-mono font-bold select-none">
-                  /products/
-                </span>
-                <input
-                  type="text"
-                  {...register("slug", {
-                    required: "Product slug is required.",
-                    pattern: {
-                      value: /^[a-z0-9-_]+$/,
-                      message: "Slug can only contain lowercase letters, numbers, hyphens, and underscores."
-                    }
-                  })}
-                  className="w-full pl-24 pr-4 py-3 rounded-xl border border-slate-200 hover:border-slate-300 focus:border-teal-500 focus:ring-1 focus:ring-teal-500/20 text-slate-850 font-mono font-medium outline-none text-xs transition-all"
-                  placeholder="advanced-omega-3-supplement"
-                />
-              </div>
-              {errors.slug && (
-                <span className="text-xs text-red-500 font-semibold flex items-center gap-1 mt-1">
-                  <AlertCircle className="w-3.5 h-3.5" />
-                  {errors.slug.message}
-                </span>
-              )}
-              <p className="text-[10px] text-slate-400 font-medium">
-                Unique identifier used in the public routing URL. Keep it descriptive, lowercase, and hyphens-only.
-              </p>
             </div>
 
             {/* Description textarea */}

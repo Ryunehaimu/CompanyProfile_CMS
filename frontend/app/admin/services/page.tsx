@@ -147,10 +147,12 @@ export default function AdminServicesPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formName || !formSlug) {
-      setErrorMsg("Name and Slug are required.");
+    if (!formName) {
+      setErrorMsg("Service Name is required.");
       return;
     }
+
+    const autoSlug = formSlug || formName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "") || `service-${Date.now()}`;
 
     setIsSubmitting(true);
     setErrorMsg("");
@@ -158,7 +160,7 @@ export default function AdminServicesPage() {
 
     const payload = {
       name: formName,
-      slug: formSlug,
+      slug: autoSlug,
       description: formDescription,
       icon: formIcon,
       is_wide: formIsWide ? 1 : 0,
@@ -246,25 +248,8 @@ export default function AdminServicesPage() {
               <input
                 type="text"
                 value={formName}
-                onChange={e => {
-                  setFormName(e.target.value);
-                  if (!editingId) {
-                    setFormSlug(e.target.value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, ""));
-                  }
-                }}
+                onChange={e => setFormName(e.target.value)}
                 placeholder="e.g., Cardiology Care"
-                className="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:border-teal-500 focus:ring-1 focus:ring-teal-500/20 text-slate-800 font-semibold outline-none text-xs"
-              />
-            </div>
-
-            {/* Slug */}
-            <div className="space-y-1">
-              <label className="text-xs font-bold text-slate-500 uppercase tracking-wider block">Slug (Unique URL identifier)</label>
-              <input
-                type="text"
-                value={formSlug}
-                onChange={e => setFormSlug(e.target.value)}
-                placeholder="e.g., cardiology"
                 className="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:border-teal-500 focus:ring-1 focus:ring-teal-500/20 text-slate-800 font-semibold outline-none text-xs"
               />
             </div>
