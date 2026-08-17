@@ -42,6 +42,7 @@ Route::post('/login', [AuthController::class, 'login']);
 // ==========================================
 Route::middleware('auth:sanctum')->prefix('admin')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
+    Route::post('/extend-session', [AuthController::class, 'extendSession']);
     
     // Dashboard Stats & Health
     Route::get('/dashboard/stats', [AdminDashboardController::class, 'stats']);

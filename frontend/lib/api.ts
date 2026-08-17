@@ -175,6 +175,7 @@ async function apiFetch<T>(endpoint: string, options?: RequestInit): Promise<T> 
     if (res.status === 401 && typeof window !== "undefined") {
       localStorage.removeItem("admin_token");
       localStorage.removeItem("admin_user");
+      localStorage.removeItem("admin_last_activity");
       window.location.href = "/admin/login";
     }
     throw new Error(`API error ${res.status}: ${res.statusText}`);
@@ -445,5 +446,38 @@ export async function deleteAdminFaq(id: number | string): Promise<void> {
 // Dashboard Overview Admin
 export async function fetchAdminDashboardStats(): Promise<DashboardStats> {
   return await apiFetch<DashboardStats>("/admin/dashboard/stats");
+}
+
+// Admin Auth Session Management
+export async function adminLogout(): Promise<void> {
+  try {
+    await apiFetch<void>("/admin/logout", { method: "POST" });
+  } catch (err) {
+    console.warn("Logout API call warning:", err);
+  } finally {
+    if (typeof window !== "undefined") {
+      localStorage.removeItem("admin_token");
+      localStorage.removeItem("admin_user");
+      localStorage.removeItem("admin_last_activity");
+    }
+  }
+}
+
+export interface ExtendSessionResponse {
+  token: string;
+  session_lifetime_minutes: number;
+  expires_at: string;
+  user: { name: string; email: string };
+}
+
+export async function adminExtendSession(): Promise<ExtendSessionResponse> {
+  const result = await apiFetch<ExtendSessionResponse>("/admin/extend-session", {
+    method: "POST",
+  });
+  if (typeof window !== "undefined" && result?.token) {
+    localStorage.setItem("admin_token", result.token);
+    localStorage.setItem("admin_last_activity", Date.now().toString());
+  }
+  return result;
 }
 

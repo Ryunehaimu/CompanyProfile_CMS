@@ -45,6 +45,7 @@ export default function AdminLoginPage() {
       // Save token & user in localStorage
       localStorage.setItem("admin_token", result.token);
       localStorage.setItem("admin_user", JSON.stringify(result.user));
+      localStorage.setItem("admin_last_activity", Date.now().toString());
 
       // Redirect to Admin Dashboard Overview
       router.push("/admin");
