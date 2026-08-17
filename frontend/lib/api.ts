@@ -115,6 +115,37 @@ export interface Doctor {
   updated_at?: string;
 }
 
+export interface DashboardStats {
+  counts: {
+    pages: number;
+    products: number;
+    published_products: number;
+    services: number;
+    doctors: number;
+    promo_banners: number;
+    testimonials: number;
+    average_rating: number;
+    faqs: number;
+    navigations: number;
+  };
+  recent: {
+    pages: Array<{ id: number; title: string; slug: string; updated_at?: string }>;
+    products: Array<{ id: number; name: string; price?: string; stock_status?: string; updated_at?: string }>;
+    services: Array<{ id: number; name: string; slug: string; updated_at?: string }>;
+    testimonials: Array<{ id: number; name: string; rating: number; role?: string; updated_at?: string }>;
+  };
+  system: {
+    db_driver: string;
+    db_database: string;
+    db_status: string;
+    php_version: string;
+    laravel_version: string;
+    environment: string;
+    server_time: string;
+    sanctum_status: string;
+  };
+}
+
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api";
 
 // Helper for standard JSON fetching
@@ -410,3 +441,9 @@ export async function deleteAdminFaq(id: number | string): Promise<void> {
     method: "DELETE",
   });
 }
+
+// Dashboard Overview Admin
+export async function fetchAdminDashboardStats(): Promise<DashboardStats> {
+  return await apiFetch<DashboardStats>("/admin/dashboard/stats");
+}
+
