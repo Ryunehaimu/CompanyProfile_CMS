@@ -31,7 +31,7 @@ class PromoBannerController extends Controller
             'gradient' => 'nullable|string|max:255',
             'icon' => 'nullable|string|max:255',
             'button_text' => 'nullable|string|max:255',
-            'image_url' => 'nullable|url|max:255',
+            'image_url' => 'nullable|string|max:1000',
         ]);
 
         $banner = PromoBanner::create($validated);
@@ -82,7 +82,7 @@ class PromoBannerController extends Controller
             'gradient' => 'nullable|string|max:255',
             'icon' => 'nullable|string|max:255',
             'button_text' => 'nullable|string|max:255',
-            'image_url' => 'nullable|url|max:255',
+            'image_url' => 'nullable|string|max:1000',
         ]);
 
         $banner->update($validated);

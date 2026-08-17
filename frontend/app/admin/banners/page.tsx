@@ -2,8 +2,15 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { PromoBanner, fetchAdminPromoBanners, createAdminPromoBanner, updateAdminPromoBanner, deleteAdminPromoBanner } from "@/lib/api";
+import {
+  PromoBanner,
+  fetchAdminPromoBanners,
+  createAdminPromoBanner,
+  updateAdminPromoBanner,
+  deleteAdminPromoBanner,
+} from "@/lib/api";
 import { AlertCircle, CheckCircle2, Edit3, Megaphone, Plus, Trash2, Sparkles, Gift, Percent, Heart, Activity, Flame, Eye } from "lucide-react";
+import ImageInputWithUpload from "@/app/admin/components/ImageInputWithUpload";
 
 const ICON_MAP: Record<string, any> = {
   Sparkles: Sparkles,
@@ -304,17 +311,15 @@ export default function AdminBannersPage() {
               />
             </div>
 
-            {/* Image URL */}
-            <div className="space-y-1">
-              <label className="text-xs font-bold text-slate-500 uppercase tracking-wider block">Promo Image URL</label>
-              <input
-                type="text"
-                value={formImageUrl}
-                onChange={e => setFormImageUrl(e.target.value)}
-                placeholder="e.g. https://images.unsplash.com/photo-..."
-                className="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:border-teal-500 focus:ring-1 focus:ring-teal-500/20 text-slate-800 font-normal outline-none text-xs"
-              />
-            </div>
+            {/* Promo Image with Upload (PNG, JPG, WEBP max 10MB) & URL */}
+            <ImageInputWithUpload
+              label="Promo Image"
+              value={formImageUrl}
+              onChange={(url) => setFormImageUrl(url)}
+              folder="banners"
+              placeholder="e.g. https://images.unsplash.com/photo-..."
+              helpText="Upload file gambar (PNG, JPG, WEBP maks 10 MB) atau paste link gambar."
+            />
 
             <div className="grid grid-cols-2 gap-3">
               {/* Gradient Styling */}

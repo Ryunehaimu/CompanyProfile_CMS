@@ -481,3 +481,44 @@ export async function adminExtendSession(): Promise<ExtendSessionResponse> {
   return result;
 }
 
+// Media / Image Upload Helper (PNG, JPG, WEBP max 10MB)
+export interface UploadResponse {
+  url: string;
+  relative_url: string;
+  filename: string;
+  size_bytes: number;
+  mime_type: string;
+}
+
+export async function uploadAdminImage(file: File, folder: string = "general"): Promise<UploadResponse> {
+  const formData = new FormData();
+  formData.append("image", file);
+  formData.append("folder", folder);
+
+  const url = `${API_BASE_URL}/admin/upload`;
+  let authHeader: Record<string, string> = {};
+  if (typeof window !== "undefined") {
+    const token = localStorage.getItem("admin_token");
+    if (token) {
+      authHeader["Authorization"] = `Bearer ${token}`;
+    }
+  }
+
+  const res = await fetch(url, {
+    method: "POST",
+    headers: {
+      Accept: "application/json",
+      ...authHeader,
+    },
+    body: formData,
+  });
+
+  if (!res.ok) {
+    const errorJson = await res.json().catch(() => ({}));
+    throw new Error(errorJson.message || `Upload failed with status ${res.status}`);
+  }
+
+  const json = await res.json();
+  return json.data as UploadResponse;
+}
+

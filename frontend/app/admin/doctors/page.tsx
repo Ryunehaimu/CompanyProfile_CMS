@@ -2,8 +2,15 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Doctor, fetchAdminDoctors, createAdminDoctor, updateAdminDoctor, deleteAdminDoctor } from "@/lib/api";
+import {
+  Doctor,
+  fetchAdminDoctors,
+  createAdminDoctor,
+  updateAdminDoctor,
+  deleteAdminDoctor,
+} from "@/lib/api";
 import { AlertCircle, CheckCircle2, Edit3, Image as ImageIcon, Plus, Sparkles, Star, Trash2, User } from "lucide-react";
+import ImageInputWithUpload from "@/app/admin/components/ImageInputWithUpload";
 
 export default function AdminDoctorsPage() {
   const router = useRouter();
@@ -230,26 +237,15 @@ export default function AdminDoctorsPage() {
               />
             </div>
 
-            {/* Avatar image url */}
-            <div className="space-y-1.5">
-              <label className="text-xs font-bold text-slate-500 uppercase tracking-wider block">Avatar Photo URL</label>
-              <div className="flex gap-3 items-center">
-                <input
-                  type="text"
-                  value={formAvatar}
-                  onChange={e => setFormAvatar(e.target.value)}
-                  placeholder="https://images.unsplash.com/..."
-                  className="flex-1 px-3 py-2.5 rounded-xl border border-slate-200 focus:border-teal-500 focus:ring-1 focus:ring-teal-500/20 text-slate-800 font-normal outline-none text-xs"
-                />
-                <div className="w-10 h-10 rounded-full border border-slate-200 bg-slate-50 overflow-hidden flex items-center justify-center shrink-0 shadow-inner">
-                  {formAvatar ? (
-                    <img src={formAvatar} alt="preview" className="w-full h-full object-cover" />
-                  ) : (
-                    <User className="w-4 h-4 text-slate-300" />
-                  )}
-                </div>
-              </div>
-            </div>
+            {/* Avatar photo with Upload (PNG, JPG, WEBP max 10MB) & URL */}
+            <ImageInputWithUpload
+              label="Doctor Avatar Photo"
+              value={formAvatar}
+              onChange={(url) => setFormAvatar(url)}
+              folder="doctors"
+              placeholder="https://images.unsplash.com/..."
+              helpText="Upload foto profil dokter (PNG, JPG, WEBP maks 10 MB) atau paste link gambar."
+            />
 
             {/* Action buttons */}
             <div className="flex gap-2 pt-2">

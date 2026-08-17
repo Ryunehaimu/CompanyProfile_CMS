@@ -2,8 +2,15 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Service, fetchAdminServices, createAdminService, updateAdminService, deleteAdminService } from "@/lib/api";
+import {
+  Service,
+  fetchAdminServices,
+  createAdminService,
+  updateAdminService,
+  deleteAdminService,
+} from "@/lib/api";
 import { AlertCircle, Beaker, CheckCircle2, Edit3, Heart, Layers, Plus, Shield, Sparkles, Stethoscope, Trash2 } from "lucide-react";
+import ImageInputWithUpload from "@/app/admin/components/ImageInputWithUpload";
 
 const ICON_MAP: Record<string, any> = {
   Heart: Heart,
@@ -198,7 +205,7 @@ export default function AdminServicesPage() {
 
   return (
     <div className="space-y-6 text-slate-700">
-      
+
       {/* Title */}
       <div>
         <h1 className="font-outfit font-extrabold text-3xl text-slate-800 tracking-tight">
@@ -224,7 +231,7 @@ export default function AdminServicesPage() {
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        
+
         {/* Left column: Services Editor Form (4 cols) */}
         <div className="lg:col-span-4 p-6 bg-white border border-slate-200 rounded-2xl shadow-sm space-y-4">
           <h3 className="font-outfit font-extrabold text-lg text-slate-800 border-b border-slate-100 pb-3 flex items-center gap-2">
@@ -301,7 +308,7 @@ export default function AdminServicesPage() {
             {/* Packages Manager Widget */}
             <div className="space-y-3 border-t border-slate-100 pt-4">
               <label className="text-xs font-bold text-slate-700 uppercase tracking-wider block">Service Packages</label>
-              
+
               {/* Existing Packages List */}
               {formPackages.length > 0 && (
                 <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
@@ -326,7 +333,7 @@ export default function AdminServicesPage() {
               {/* Add New Package Builder Form Fields */}
               <div className="p-4 bg-teal-50/30 border border-teal-150 rounded-xl space-y-3 text-xs">
                 <span className="font-bold text-teal-800 uppercase text-[10px] block">Build Package</span>
-                
+
                 <div className="grid grid-cols-2 gap-2">
                   <input
                     type="text"
@@ -373,7 +380,7 @@ export default function AdminServicesPage() {
             {/* Gallery Images Builder */}
             <div className="space-y-3 border-t border-slate-100 pt-4">
               <label className="text-xs font-bold text-slate-700 uppercase tracking-wider block">Service Gallery / Collage</label>
-              
+
               {/* Existing Gallery Images */}
               {formGalleryImages.length > 0 && (
                 <div className="grid grid-cols-3 gap-2 max-h-40 overflow-y-auto pr-1">
@@ -509,9 +516,8 @@ export default function AdminServicesPage() {
                           </div>
                         </td>
                         <td className="p-4">
-                          <span className={`inline-block px-2.5 py-0.5 rounded-full text-[9px] font-bold ${
-                            isWide ? "bg-amber-50 text-amber-700 border border-amber-100" : "bg-slate-100 text-slate-600 border border-slate-200"
-                          }`}>
+                          <span className={`inline-block px-2.5 py-0.5 rounded-full text-[9px] font-bold ${isWide ? "bg-amber-50 text-amber-700 border border-amber-100" : "bg-slate-100 text-slate-600 border border-slate-200"
+                            }`}>
                             {isWide ? "Wide Panel (2 Cols)" : "Standard Card"}
                           </span>
                         </td>
@@ -539,7 +545,7 @@ export default function AdminServicesPage() {
             </div>
           )}
         </div>
-        
+
       </div>
     </div>
   );

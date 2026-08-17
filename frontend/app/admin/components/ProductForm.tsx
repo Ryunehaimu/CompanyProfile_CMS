@@ -4,6 +4,7 @@ import { Product, updateAdminProduct, createAdminProduct } from "@/lib/api";
 import { AlertCircle, ArrowLeft, CheckCircle2, Globe, Image as ImageIcon, Link2, Search, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import ImageInputWithUpload from "@/app/admin/components/ImageInputWithUpload";
 
 interface ProductFormData {
   name: string;
@@ -295,40 +296,15 @@ export default function ProductForm({ initialProduct }: ProductFormProps) {
               )}
             </div>
 
-            {/* Image URL input with side-by-side thumbnail frame! */}
-            <div className="space-y-1.5">
-              <label className="text-xs font-bold text-slate-600 uppercase tracking-wider block">
-                Image URL
-              </label>
-              <div className="flex gap-4 items-start">
-                <input
-                  type="text"
-                  {...register("image_url")}
-                  className="flex-1 px-4 py-3 rounded-xl border border-slate-200 hover:border-slate-300 focus:border-teal-500 focus:ring-1 focus:ring-teal-500/20 text-slate-800 transition-all outline-none text-sm"
-                  placeholder="https://example.com/images/omega3.jpg"
-                />
-                
-                {/* Dynamically Hydrated Side-by-Side Thumbnail box! */}
-                <div className="w-20 h-20 rounded-xl bg-slate-50 border border-slate-200 shadow-sm overflow-hidden flex items-center justify-center shrink-0">
-                  {watchedImageUrl ? (
-                    <img
-                      src={watchedImageUrl}
-                      alt="Thumbnail preview"
-                      className="w-full h-full object-cover"
-                      onError={(e) => {
-                        // Fallback simple avatar placeholder if error loading url
-                        (e.target as HTMLImageElement).src = "https://images.unsplash.com/photo-1559087867-ce4c91325525?q=80&w=100";
-                      }}
-                    />
-                  ) : (
-                    <ImageIcon className="w-5 h-5 text-slate-300" />
-                  )}
-                </div>
-              </div>
-              <p className="text-[10px] text-slate-400 font-medium">
-                Provide a direct URL to the high-resolution product image.
-              </p>
-            </div>
+            {/* Image Upload & Direct URL Component */}
+            <ImageInputWithUpload
+              label="Product Image"
+              value={watchedImageUrl || ""}
+              onChange={(url) => setValue("image_url", url, { shouldValidate: true })}
+              folder="products"
+              placeholder="https://example.com/images/omega3.jpg"
+              helpText="Pilih upload file lokal (PNG, JPG, WEBP maks 10 MB) atau masukkan link URL gambar."
+            />
           </div>
 
           {/* Pricing, Inventory & Fulfillment card */}

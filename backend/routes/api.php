@@ -11,6 +11,7 @@ use App\Http\Controllers\Api\Admin\PromoBannerController as AdminPromoBannerCont
 use App\Http\Controllers\Api\Admin\TestimonialController as AdminTestimonialController;
 use App\Http\Controllers\Api\Admin\FaqController as AdminFaqController;
 use App\Http\Controllers\Api\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Api\Admin\MediaUploadController as AdminMediaUploadController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -43,6 +44,9 @@ Route::post('/login', [AuthController::class, 'login']);
 Route::middleware('auth:sanctum')->prefix('admin')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::post('/extend-session', [AuthController::class, 'extendSession']);
+    
+    // File & Media Upload (PNG, JPG, WEBP max 10MB)
+    Route::post('/upload', [AdminMediaUploadController::class, 'upload']);
     
     // Dashboard Stats & Health
     Route::get('/dashboard/stats', [AdminDashboardController::class, 'stats']);
