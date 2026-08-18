@@ -23,6 +23,9 @@ import {
   Star,
   Plus,
   ArrowUpRight,
+  Newspaper,
+  MapPin,
+  Sliders,
 } from "lucide-react";
 import { fetchAdminDashboardStats, DashboardStats } from "@/lib/api";
 
@@ -64,16 +67,6 @@ export default function AdminDashboardPage() {
       accentBadge: "Dynamic Routes",
     },
     {
-      title: "Catalog Products",
-      count: stats?.counts.products ?? 0,
-      detail: `${stats?.counts.published_products ?? 0} Published in portal`,
-      icon: ShoppingBag,
-      href: "/admin/products",
-      color: "indigo",
-      bgClass: "bg-indigo-50 text-indigo-600 border-indigo-100/60",
-      accentBadge: `${stats?.counts.published_products ?? 0} Active`,
-    },
-    {
       title: "Medical Services",
       count: stats?.counts.services ?? 0,
       detail: "Treatments & procedures",
@@ -94,13 +87,43 @@ export default function AdminDashboardPage() {
       accentBadge: "Medical Staff",
     },
     {
+      title: "Health Articles",
+      count: stats?.counts.articles ?? 0,
+      detail: "Educational guides & blogs",
+      icon: Newspaper,
+      href: "/admin/articles",
+      color: "sky",
+      bgClass: "bg-sky-50 text-sky-600 border-sky-100/60",
+      accentBadge: "Articles",
+    },
+    {
+      title: "Branch Hubs",
+      count: stats?.counts.branches ?? 0,
+      detail: "City coverage & map hubs",
+      icon: MapPin,
+      href: "/admin/branches",
+      color: "amber",
+      bgClass: "bg-amber-50 text-amber-600 border-amber-100/60",
+      accentBadge: "Coverage Hubs",
+    },
+    {
+      title: "Catalog Products",
+      count: stats?.counts.products ?? 0,
+      detail: `${stats?.counts.published_products ?? 0} Published in portal`,
+      icon: ShoppingBag,
+      href: "/admin/products",
+      color: "indigo",
+      bgClass: "bg-indigo-50 text-indigo-600 border-indigo-100/60",
+      accentBadge: `${stats?.counts.published_products ?? 0} Active`,
+    },
+    {
       title: "Promo Banners",
       count: stats?.counts.promo_banners ?? 0,
       detail: "Landing promotional ads",
       icon: Megaphone,
       href: "/admin/banners",
-      color: "amber",
-      bgClass: "bg-amber-50 text-amber-600 border-amber-100/60",
+      color: "rose",
+      bgClass: "bg-rose-50 text-rose-600 border-rose-100/60",
       accentBadge: "Landing Promos",
     },
     {
@@ -109,8 +132,8 @@ export default function AdminDashboardPage() {
       detail: `Avg rating: ${stats?.counts.average_rating ?? 5.0} / 5.0`,
       icon: MessageSquare,
       href: "/admin/testimonials",
-      color: "rose",
-      bgClass: "bg-rose-50 text-rose-600 border-rose-100/60",
+      color: "pink",
+      bgClass: "bg-pink-50 text-pink-600 border-pink-100/60",
       accentBadge: `⭐ ${stats?.counts.average_rating ?? 5.0} Rating`,
     },
     {
@@ -124,26 +147,26 @@ export default function AdminDashboardPage() {
       accentBadge: "Help Items",
     },
     {
-      title: "Navigation Menus",
-      count: stats?.counts.navigations ?? 0,
-      detail: "Header & footer links",
-      icon: Settings,
-      href: "/admin/navigations",
-      color: "cyan",
-      bgClass: "bg-cyan-50 text-cyan-600 border-cyan-100/60",
-      accentBadge: "Header Links",
+      title: "Site Settings",
+      count: stats?.counts.settings ?? 0,
+      detail: "WhatsApp, Hotline & Config",
+      icon: Sliders,
+      href: "/admin/settings",
+      color: "teal",
+      bgClass: "bg-teal-50 text-teal-600 border-teal-100/60",
+      accentBadge: "Global Config",
     },
   ];
 
   const quickActions = [
-    { label: "Add CMS Page", href: "/admin/pages", icon: FileText },
-    { label: "Add Product", href: "/admin/products", icon: ShoppingBag },
+    { label: "New Article", href: "/admin/articles", icon: Newspaper },
+    { label: "New Hub", href: "/admin/branches", icon: MapPin },
     { label: "Add Service", href: "/admin/services", icon: Layers },
     { label: "Add Doctor", href: "/admin/doctors", icon: User },
+    { label: "Add Product", href: "/admin/products", icon: ShoppingBag },
     { label: "New Banner", href: "/admin/banners", icon: Megaphone },
-    { label: "New Testimonial", href: "/admin/testimonials", icon: MessageSquare },
-    { label: "New FAQ", href: "/admin/faqs", icon: HelpCircle },
-    { label: "Nav Settings", href: "/admin/navigations", icon: Settings },
+    { label: "New Review", href: "/admin/testimonials", icon: MessageSquare },
+    { label: "Site Settings", href: "/admin/settings", icon: Sliders },
   ];
 
   return (
@@ -577,7 +600,7 @@ export default function AdminDashboardPage() {
                 <span className="text-slate-500 font-medium">Authentication</span>
                 <span className="font-mono font-bold text-teal-700 bg-teal-50 px-2 py-0.5 rounded border border-teal-100 flex items-center gap-1">
                   <ShieldCheck className="w-3 h-3 text-teal-600" />
-                  {stats?.system?.sanctum_status ?? "Sanctum Bearer"}
+                  {stats?.system?.jwt_auth ?? "JWT RFC 7519 Active"}
                 </span>
               </div>
 

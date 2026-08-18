@@ -152,12 +152,12 @@ export default function DoctorDirectoryClient({ doctors }: DoctorDirectoryClient
               </div>
 
               <a
-                href={`https://wa.me/6287711303474?text=${encodeURIComponent(`Hello HealthLine Pro, I would like to book a consultation appointment with ${doctor.name} for the ${doctor.specialty} department. Please let me know the next available slot!`)}`}
+                href={`https://wa.me/628983854000?text=${encodeURIComponent(`Halo Klinik Amelia Medica, saya ingin berkonsultasi / membuat janji temu dengan ${doctor.name} untuk layanan ${doctor.specialty}. Mohon info ketersediaan jadwal!`)}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold text-xs shadow-sm transition-colors text-center block font-semibold"
+                className="w-full py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold text-xs shadow-sm transition-colors text-center block"
               >
-                Book Consultation
+                Konsultasi Dokter
               </a>
             </div>
           ))}

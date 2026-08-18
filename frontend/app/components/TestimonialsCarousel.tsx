@@ -34,7 +34,7 @@ const FALLBACK_TESTIMONIALS = [
     name: "Siti Rahmawati",
     role: "Keluarga Pasien Diabetes",
     rating: 5,
-    content: "Perawatan luka gangren diabetes ibu saya ditangani dengan sangat ahli oleh perawat Salam Homecare. Dengan balutan modern dressing, luka yang awalnya parah berangsur-angsur mengecil dan membaik.",
+    content: "Perawatan luka gangren diabetes ibu saya ditangani dengan sangat ahli oleh perawat Klinik Amelia Medica. Dengan balutan modern dressing, luka yang awalnya parah berangsur-angsur mengecil dan membaik.",
     badge: "Wound Care"
   }
 ];

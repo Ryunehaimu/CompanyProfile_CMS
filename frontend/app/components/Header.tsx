@@ -9,9 +9,16 @@ import { Service } from "@/lib/api";
 interface HeaderProps {
   companyName?: string;
   services?: Service[];
+  emergencyPhone?: string;
+  logoUrl?: string;
 }
 
-export default function Header({ companyName = "Salam Homecare", services = [] }: HeaderProps) {
+export default function Header({
+  companyName = "Klinik Amelia Medica",
+  services = [],
+  emergencyPhone = "628983854000",
+  logoUrl = "/Logo-Persegi-Panjang.jpeg",
+}: HeaderProps) {
   const menuServices = services && services.length > 0 ? services : [
     { name: "Poli Umum", slug: "poli-umum", icon: "Stethoscope", description: "Pemeriksaan & konsultasi medis primer" },
     { name: "Rumah Khitan", slug: "rumah-khitan", icon: "ShieldCheck", description: "Khitan modern minim nyeri anak & dewasa" },
@@ -70,14 +77,15 @@ export default function Header({ companyName = "Salam Homecare", services = [] }
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
 
         {/* Branding Logo */}
-        <Link href="/" className="flex items-center gap-2.5 hover:opacity-90 transition-opacity shrink-0">
-          <div className="w-10 h-10 rounded-xl bg-teal-600 flex items-center justify-center shadow-md shadow-teal-900/10">
-            <Activity className="w-5 h-5 text-white animate-pulse" />
-          </div>
-          <div>
-            <span className="font-outfit font-black text-xl tracking-tight text-teal-800 uppercase">{companyName}</span>
-            <span className="text-[9px] block font-black text-teal-500 -mt-1 font-sans uppercase tracking-widest">Premium Homecare</span>
-          </div>
+        <Link href="/" className="flex items-center gap-3 hover:opacity-90 transition-opacity shrink-0 py-1">
+          <img
+            src={logoUrl || "/Logo-Persegi-Panjang.jpeg"}
+            alt={companyName}
+            className="h-12 w-auto max-h-12 object-contain rounded-xl shadow-xs"
+            onError={(e) => {
+              (e.currentTarget as HTMLImageElement).src = "/Logo-Persegi-Panjang.jpeg";
+            }}
+          />
         </Link>
 
         {/* Desktop Nav Menu */}
@@ -160,7 +168,7 @@ export default function Header({ companyName = "Salam Homecare", services = [] }
 
           {/* Emergency Call Button */}
           <a
-            href="tel:6287711303474"
+            href={`tel:${emergencyPhone}`}
             className="hidden sm:flex px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-black text-xs transition-all hover:scale-105 active:scale-95 items-center gap-2 shadow-md shadow-red-900/10 uppercase tracking-wider"
           >
             <Phone className="w-3.5 h-3.5" />
@@ -238,7 +246,7 @@ export default function Header({ companyName = "Salam Homecare", services = [] }
           {/* Phone call CTA under mobile menu */}
           <div className="pt-4 border-t border-slate-100 dark:border-slate-800 sm:hidden">
             <a
-              href="tel:6287711303474"
+              href={`tel:${emergencyPhone}`}
               className="w-full py-3 rounded-xl bg-red-650 hover:bg-red-700 text-white font-black text-xs text-center flex items-center justify-center gap-2 shadow-md uppercase tracking-wider"
             >
               <Phone className="w-3.5 h-3.5" />

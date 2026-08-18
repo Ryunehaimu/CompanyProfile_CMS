@@ -14,13 +14,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   try {
     const page = await fetchPublicPage(params.slug);
     return {
-      title: page.meta_title || `${page.title} | Salam Homecare`,
-      description: page.meta_description || `Baca selengkapnya mengenai ${page.title} di portal Salam Homecare.`,
+      title: page.meta_title || `${page.title} | Klinik Amelia Medica`,
+      description: page.meta_description || `Baca selengkapnya mengenai ${page.title} di portal Klinik Amelia Medica.`,
     };
   } catch (error) {
     return {
-      title: "Halaman CMS | Salam Homecare",
-      description: "Portal resmi Salam Homecare.",
+      title: "Halaman Informasi | Klinik Amelia Medica",
+      description: "Portal resmi Klinik Amelia Medica.",
     };
   }
 }
@@ -58,7 +58,7 @@ export default async function DynamicCMSPage({ params }: Props) {
     <article className="max-w-4xl mx-auto py-8 md:py-16 px-4 md:px-0">
       <div className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-bold bg-teal-50 border border-teal-200 text-teal-700 mb-6 shadow-sm">
         <Sparkles className="w-3.5 h-3.5 text-teal-600 animate-pulse" />
-        Portal Salam Homecare
+        Portal Klinik Amelia Medica
       </div>
 
       <header className="mb-10">

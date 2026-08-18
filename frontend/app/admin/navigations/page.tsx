@@ -75,7 +75,7 @@ export default function AdminNavigationsPage() {
     try {
       const pageData = await fetchPublicPage("home");
       setHomePage(pageData);
-      setCompanyName(pageData.company_name || "HealthLine Pro");
+      setCompanyName(pageData.company_name || "Klinik Amelia Medica");
       setLogoIcon(pageData.logo_icon || "Activity");
     } catch (e) {
       console.error("Failed to load global company branding", e);
@@ -311,7 +311,7 @@ export default function AdminNavigationsPage() {
                   type="text"
                   value={companyName}
                   onChange={e => setCompanyName(e.target.value)}
-                  placeholder="e.g., HealthLine Pro"
+                  placeholder="e.g., Klinik Amelia Medica"
                   className="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:border-teal-500 focus:ring-1 focus:ring-teal-500/20 text-slate-800 font-semibold outline-none text-xs"
                 />
               </div>

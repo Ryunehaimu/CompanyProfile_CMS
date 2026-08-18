@@ -222,7 +222,7 @@ export default function PharmacyCatalogClient({ initialProducts, pageContent }: 
 
                         {!product.tokopedia_url && !product.shopee_url ? (
                           <a
-                            href={`https://wa.me/6287711303474?text=${encodeURIComponent(`Halo Salam Homecare, saya ingin membeli produk: *${product.name}*.`)}`}
+                            href={`https://wa.me/628983854000?text=${encodeURIComponent(`Halo Klinik Amelia Medica, saya ingin membeli produk: *${product.name}*.`)}`}
                             target="_blank"
                             rel="noopener noreferrer"
                             onClick={(e) => e.stopPropagation()}
@@ -349,7 +349,7 @@ export default function PharmacyCatalogClient({ initialProducts, pageContent }: 
                       )}
                       {!product.tokopedia_url && !product.shopee_url && (
                         <a
-                          href={`https://wa.me/6287711303474?text=${encodeURIComponent(`Halo Salam Homecare, saya ingin membeli produk: *${product.name}*.`)}`}
+                          href={`https://wa.me/628983854000?text=${encodeURIComponent(`Halo Klinik Amelia Medica, saya ingin membeli produk: *${product.name}*.`)}`}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="px-5 py-3 rounded-2xl bg-slate-700 hover:bg-slate-800 text-white font-bold text-xs transition-colors flex items-center justify-center gap-1.5 shadow-lg active:scale-[0.98] transform"

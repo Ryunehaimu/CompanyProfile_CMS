@@ -300,7 +300,7 @@ export default function PageForm({ initialPage }: PageFormProps) {
                           required: initialPage?.slug === "home" ? "Company name is required." : false
                         })}
                         className="w-full px-4 py-3 rounded-xl bg-white border border-slate-200 hover:border-slate-350 focus:border-teal-500 focus:ring-4 focus:ring-teal-500/10 text-slate-850 transition-all outline-none shadow-sm"
-                        placeholder="HealthLine Pro"
+                        placeholder="Klinik Amelia Medica"
                       />
                       {errors.company_name && (
                         <span className="text-xs text-red-650 font-semibold flex items-center gap-1 mt-1">
@@ -424,7 +424,7 @@ export default function PageForm({ initialPage }: PageFormProps) {
                   maxLength: { value: 70, message: "Recommended meta title length is under 70 characters." },
                 })}
                 className="w-full px-4 py-3 rounded-xl bg-white border border-slate-200 hover:border-slate-350 focus:border-teal-500 focus:ring-4 focus:ring-teal-500/10 text-slate-850 transition-all outline-none text-sm shadow-sm"
-                placeholder="HealthLine Pro - Clinic Portal"
+                placeholder="Klinik Amelia Medica - Portal Layanan Medis"
               />
               {errors.meta_title && (
                 <span className="text-xs text-yellow-650 font-semibold flex items-center gap-1 mt-1">
@@ -445,7 +445,7 @@ export default function PageForm({ initialPage }: PageFormProps) {
                   maxLength: { value: 160, message: "Recommended description length is under 160 characters." },
                 })}
                 className="w-full px-4 py-3 rounded-xl bg-white border border-slate-200 hover:border-slate-350 focus:border-teal-500 focus:ring-4 focus:ring-teal-500/10 text-slate-855 transition-all outline-none text-sm resize-none shadow-sm"
-                placeholder="Discover our clinic portal..."
+                placeholder="Pelayanan kesehatan komprehensif dan terpercaya Klinik Amelia Medica..."
               />
               {errors.meta_description && (
                 <span className="text-xs text-yellow-650 font-semibold flex items-center gap-1 mt-1">
@@ -467,10 +467,10 @@ export default function PageForm({ initialPage }: PageFormProps) {
             <div className="p-5 rounded-2xl bg-slate-50 border border-slate-100 space-y-2 shadow-sm">
               <div className="flex items-center gap-1.5">
                 <div className="w-5 h-5 rounded-full bg-white border border-slate-200 flex items-center justify-center shadow-sm">
-                  <span className="text-[10px] text-slate-500 font-semibold">H</span>
+                  <span className="text-[10px] text-slate-500 font-semibold">A</span>
                 </div>
                 <div className="text-[10px] text-slate-400 font-mono truncate">
-                  https://healthlinepro.com <span className="text-slate-450">› {watchedSlug || initialPage?.slug || "new-page"}</span>
+                  https://ameliamedica.com <span className="text-slate-450">› {watchedSlug || initialPage?.slug || "new-page"}</span>
                 </div>
               </div>
               

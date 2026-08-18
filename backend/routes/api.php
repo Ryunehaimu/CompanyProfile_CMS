@@ -10,6 +10,9 @@ use App\Http\Controllers\Api\Admin\DoctorController as AdminDoctorController;
 use App\Http\Controllers\Api\Admin\PromoBannerController as AdminPromoBannerController;
 use App\Http\Controllers\Api\Admin\TestimonialController as AdminTestimonialController;
 use App\Http\Controllers\Api\Admin\FaqController as AdminFaqController;
+use App\Http\Controllers\Api\Admin\ArticleController as AdminArticleController;
+use App\Http\Controllers\Api\Admin\BranchController as AdminBranchController;
+use App\Http\Controllers\Api\Admin\SiteSettingController as AdminSiteSettingController;
 use App\Http\Controllers\Api\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Api\Admin\MediaUploadController as AdminMediaUploadController;
 use Illuminate\Support\Facades\Route;
@@ -21,7 +24,7 @@ use Illuminate\Support\Facades\Route;
 |
 | Here is where you can register API routes for your application. These
 | routes are loaded by the RouteServiceProvider and all of them will
-| be assigned to the "api" middleware group. Make something great!
+| be assigned to the "api" middleware group.
 |
 */
 
@@ -36,14 +39,19 @@ Route::get('/doctors', [PublicController::class, 'getDoctors']);
 Route::get('/promo-banners', [PublicController::class, 'getPromoBanners']);
 Route::get('/testimonials', [PublicController::class, 'getTestimonials']);
 Route::get('/faqs', [PublicController::class, 'getFaqs']);
+Route::get('/articles', [PublicController::class, 'getArticles']);
+Route::get('/articles/{slug}', [PublicController::class, 'getArticle']);
+Route::get('/branches', [PublicController::class, 'getBranches']);
+Route::get('/settings', [PublicController::class, 'getSettings']);
 Route::post('/login', [AuthController::class, 'login']);
 
 // ==========================================
-// Protected CMS API Endpoints (Admin)
+// Protected CMS API Endpoints (Admin JWT)
 // ==========================================
-Route::middleware('auth:sanctum')->prefix('admin')->group(function () {
+Route::middleware('jwt.auth')->prefix('admin')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::post('/extend-session', [AuthController::class, 'extendSession']);
+    Route::get('/me', [AuthController::class, 'me']);
     
     // File & Media Upload (PNG, JPG, WEBP max 10MB)
     Route::post('/upload', [AdminMediaUploadController::class, 'upload']);
@@ -74,4 +82,14 @@ Route::middleware('auth:sanctum')->prefix('admin')->group(function () {
 
     // FAQ CRUD
     Route::apiResource('faqs', AdminFaqController::class);
+
+    // Article CRUD
+    Route::apiResource('articles', AdminArticleController::class);
+
+    // Branch Hub CRUD
+    Route::apiResource('branches', AdminBranchController::class);
+
+    // Site Settings CRUD
+    Route::post('settings/bulk', [AdminSiteSettingController::class, 'updateBulk']);
+    Route::apiResource('settings', AdminSiteSettingController::class);
 });

@@ -4,14 +4,22 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\JwtService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 
 class AuthController extends Controller
 {
+    protected JwtService $jwtService;
+
+    public function __construct(JwtService $jwtService)
+    {
+        $this->jwtService = $jwtService;
+    }
+
     /**
-     * Handle admin login, invalidate any prior tokens, and return a fresh Sanctum token.
+     * Handle admin login and return a signed JWT token.
      *
      * @param Request $request
      * @return JsonResponse
@@ -32,19 +40,18 @@ class AuthController extends Controller
             ], 401);
         }
 
-        // Revoke any existing active tokens for a clean single active session
-        $user->tokens()->delete();
-
-        // Generate fresh Sanctum Token valid for 10 minutes
-        $token = $user->createToken('admin-token', ['*'], now()->addMinutes(10))->plainTextToken;
+        $ttlMinutes = $this->jwtService->getTtlMinutes();
+        $token = $this->jwtService->generateToken($user, $ttlMinutes);
 
         return response()->json([
             'success' => true,
             'message' => 'Login successful.',
             'token' => $token,
-            'session_lifetime_minutes' => 10,
-            'expires_at' => now()->addMinutes(10)->toIso8601String(),
+            'token_type' => 'Bearer',
+            'expires_in_minutes' => $ttlMinutes,
+            'expires_at' => now()->addMinutes($ttlMinutes)->toIso8601String(),
             'user' => [
+                'id' => $user->id,
                 'name' => $user->name,
                 'email' => $user->email,
             ]
@@ -52,25 +59,21 @@ class AuthController extends Controller
     }
 
     /**
-     * Handle logging out and explicitly destroying the Sanctum token in DB.
+     * Handle logging out.
      *
      * @param Request $request
      * @return JsonResponse
      */
     public function logout(Request $request): JsonResponse
     {
-        if ($request->user()) {
-            $request->user()->currentAccessToken()?->delete();
-        }
-
         return response()->json([
             'success' => true,
-            'message' => 'Logged out successfully. Session destroyed in database.'
+            'message' => 'Logged out successfully.'
         ]);
     }
 
     /**
-     * Extend admin session by revoking the old token and issuing a fresh 10-minute token.
+     * Refresh / Extend admin session with a new signed JWT token.
      *
      * @param Request $request
      * @return JsonResponse
@@ -86,19 +89,45 @@ class AuthController extends Controller
             ], 401);
         }
 
-        // Delete current token
-        $user->currentAccessToken()?->delete();
-
-        // Issue fresh 10-minute token
-        $newToken = $user->createToken('admin-token', ['*'], now()->addMinutes(10))->plainTextToken;
+        $ttlMinutes = $this->jwtService->getTtlMinutes();
+        $newToken = $this->jwtService->generateToken($user, $ttlMinutes);
 
         return response()->json([
             'success' => true,
-            'message' => 'Session extended for another 10 minutes.',
+            'message' => 'Session extended with fresh JWT token.',
             'token' => $newToken,
-            'session_lifetime_minutes' => 10,
-            'expires_at' => now()->addMinutes(10)->toIso8601String(),
+            'token_type' => 'Bearer',
+            'expires_in_minutes' => $ttlMinutes,
+            'expires_at' => now()->addMinutes($ttlMinutes)->toIso8601String(),
             'user' => [
+                'id' => $user->id,
+                'name' => $user->name,
+                'email' => $user->email,
+            ]
+        ]);
+    }
+
+    /**
+     * Get current authenticated user profile.
+     *
+     * @param Request $request
+     * @return JsonResponse
+     */
+    public function me(Request $request): JsonResponse
+    {
+        $user = $request->user();
+
+        if (!$user) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Unauthenticated.'
+            ], 401);
+        }
+
+        return response()->json([
+            'success' => true,
+            'user' => [
+                'id' => $user->id,
                 'name' => $user->name,
                 'email' => $user->email,
             ]

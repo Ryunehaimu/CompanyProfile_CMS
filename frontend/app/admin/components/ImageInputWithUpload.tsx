@@ -17,7 +17,7 @@ interface ImageInputWithUploadProps {
   label?: string;
   value: string;
   onChange: (url: string) => void;
-  folder?: "products" | "services" | "doctors" | "banners" | "general";
+  folder?: "products" | "services" | "doctors" | "banners" | "articles" | "branches" | "general" | string;
   placeholder?: string;
   helpText?: string;
   required?: boolean;

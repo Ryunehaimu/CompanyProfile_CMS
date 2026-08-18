@@ -85,7 +85,7 @@ export default function ProductForm({ initialProduct }: ProductFormProps) {
         await updateAdminProduct(initialProduct.id, payload);
         setSubmitStatus({
           success: true,
-          message: "Product records updated successfully in HealthLine database!",
+          message: "Data produk berhasil diperbarui di database Klinik Amelia Medica!",
         });
       } else {
         await createAdminProduct(payload);

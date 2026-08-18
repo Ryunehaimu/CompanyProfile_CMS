@@ -3,7 +3,15 @@
 import { useEffect, useState } from "react";
 import { ArrowUp, MessageCircle, ShieldCheck } from "lucide-react";
 
-export default function FloatingActions() {
+interface FloatingActionsProps {
+  whatsappNumber?: string;
+  defaultMessage?: string;
+}
+
+export default function FloatingActions({
+  whatsappNumber = "628983854000",
+  defaultMessage = "Halo Klinik Amelia Medica, saya membutuhkan informasi dan jadwal layanan kesehatan. Mohon dibantu."
+}: FloatingActionsProps) {
   const [showScrollTop, setShowScrollTop] = useState(false);
   const [showTooltip, setShowTooltip] = useState(true);
 
@@ -33,10 +41,8 @@ export default function FloatingActions() {
   };
 
   const openWhatsApp = () => {
-    const text = encodeURIComponent(
-      "Halo Salam Homecare, saya membutuhkan layanan kesehatan di rumah. Mohon dibantu untuk koordinasi jadwal."
-    );
-    window.open(`https://wa.me/6287711303474?text=${text}`, "_blank");
+    const text = encodeURIComponent(defaultMessage);
+    window.open(`https://wa.me/${whatsappNumber}?text=${text}`, "_blank");
   };
 
   return (

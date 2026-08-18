@@ -1,4 +1,4 @@
-import { fetchPublicServices, fetchPublicDoctors, fetchPublicTestimonials, Service, Doctor, Testimonial } from "@/lib/api";
+import { fetchPublicServices, fetchPublicDoctors, fetchPublicTestimonials, fetchPublicSettings, Service, Doctor, Testimonial } from "@/lib/api";
 import { ArrowLeft, CheckCircle2, Sparkles, Clock, MapPin, Activity, Star } from "lucide-react";
 import Link from "next/link";
 import { Metadata } from "next";
@@ -22,12 +22,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const services = await fetchPublicServices();
     const service = services.find((s) => s.slug === params.serviceSlug);
     return {
-      title: service ? `Detail Layanan ${service.name} | Salam Homecare` : "Detail Layanan Medis",
+      title: service ? `Detail Layanan ${service.name} | Klinik Amelia Medica` : "Detail Layanan Medis",
       description: service?.description || "Jelajahi panduan operasional, fasilitas, dan spesialis medis kami.",
     };
   } catch (error) {
     return {
-      title: "Detail Layanan Medis",
+      title: "Detail Layanan Medis | Klinik Amelia Medica",
       description: "Jelajahi panduan operasional, fasilitas, dan spesialis medis kami.",
     };
   }
@@ -42,14 +42,24 @@ export default async function ServiceDetailsPage({ params }: Props) {
   let services: Service[] = [];
   let doctors: Doctor[] = [];
   let fallbackTestimonials: Testimonial[] = [];
+  let settings: Record<string, string> = {};
 
   try {
-    services = await fetchPublicServices();
-    doctors = await fetchPublicDoctors();
-    fallbackTestimonials = await fetchPublicTestimonials();
+    const [servicesRes, doctorsRes, testimonialsRes, settingsRes] = await Promise.allSettled([
+      fetchPublicServices(),
+      fetchPublicDoctors(),
+      fetchPublicTestimonials(),
+      fetchPublicSettings(),
+    ]);
+    if (servicesRes.status === "fulfilled") services = servicesRes.value;
+    if (doctorsRes.status === "fulfilled") doctors = doctorsRes.value;
+    if (testimonialsRes.status === "fulfilled") fallbackTestimonials = testimonialsRes.value;
+    if (settingsRes.status === "fulfilled") settings = settingsRes.value;
   } catch (err) {
     console.error("Gagal memuat direktori klinis", err);
   }
+
+  const whatsappNumber = settings["whatsapp_number"] || "628983854000";
 
   const service = services.find((s) => s.slug === serviceSlug);
 
@@ -144,7 +154,7 @@ export default async function ServiceDetailsPage({ params }: Props) {
               </div>
               <div>
                 <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Lokasi Utama</span>
-                <span className="text-xs font-bold text-slate-700">Kantor Hub Salam Homecare</span>
+                <span className="text-xs font-bold text-slate-700">Klinik Amelia Medica (Cakung, Jakarta Timur)</span>
               </div>
             </div>
           </div>
@@ -198,12 +208,12 @@ export default async function ServiceDetailsPage({ params }: Props) {
         {/* Right Side (5 cols): Dynamic Action Booking Widget */}
         <div className="lg:col-span-5 bg-gradient-to-br from-teal-900 to-slate-900 text-white p-8 rounded-3xl shadow-md space-y-6">
           <div className="space-y-2">
-            <span className="text-[9px] font-bold tracking-widest text-teal-350 uppercase block">Prioritas Hub</span>
+            <span className="text-[9px] font-bold tracking-widest text-teal-350 uppercase block">Prioritas Layanan</span>
             <h3 className="font-outfit font-extrabold text-xl">
               Jadwalkan Kunjungan Medis
             </h3>
             <p className="text-teal-100/80 text-xs font-normal leading-relaxed">
-              Tanpa antre. Klik di bawah untuk langsung terhubung ke WhatsApp dan menjadwalkan kunjungan perawat/dokter ke rumah Anda secara instan.
+              Tanpa antre. Klik di bawah untuk langsung terhubung ke WhatsApp dan menjadwalkan kunjungan atau tindakan medis Anda secara instan.
             </p>
           </div>
 
@@ -213,12 +223,12 @@ export default async function ServiceDetailsPage({ params }: Props) {
               <span>Tersedia Hari Ini</span>
             </div>
             <p className="text-teal-50 font-normal leading-relaxed">
-              Jadwal visit perawat dan kesiapan alat medis pendukung dikoordinasikan dalam waktu kurang dari 2 jam.
+              Jadwal konsultasi dan kesiapan alat medis pendukung dikoordinasikan secara responsif oleh staf klinik kami.
             </p>
           </div>
 
           <a
-            href={`https://wa.me/6287711303474?text=${encodeURIComponent(`Halo Salam Homecare, saya ingin melakukan pemesanan jadwal untuk layanan: *${service.name}*. Mohon dibantu untuk koordinasi jadwal visit perawat.`)}`}
+            href={`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(`Halo Klinik Amelia Medica, saya ingin melakukan pemesanan jadwal untuk layanan: *${service.name}*. Mohon dibantu untuk koordinasi jadwal.`)}`}
             target="_blank"
             rel="noopener noreferrer"
             className="w-full py-3.5 rounded-2xl bg-white hover:bg-teal-50 text-teal-950 font-extrabold text-xs text-center block shadow-sm transition-all hover:scale-[1.02] active:scale-[0.98]"
@@ -286,7 +296,7 @@ export default async function ServiceDetailsPage({ params }: Props) {
 
                 <div className="pt-6">
                   <a
-                    href={`https://wa.me/6287711303474?text=${encodeURIComponent(`Halo Salam Homecare, saya ingin memesan Paket: *${pkg.name}* (${pkg.price}) untuk layanan *${service.name}*. Mohon info ketersediaan jadwal.`)}`}
+                    href={`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(`Halo Klinik Amelia Medica, saya ingin memesan Paket: *${pkg.name}* (${pkg.price}) untuk layanan *${service.name}*. Mohon info ketersediaan jadwal.`)}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="w-full py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-black text-xs text-center block shadow-sm transition-all hover:scale-[1.02] active:scale-[0.98] uppercase tracking-wider"
@@ -359,7 +369,7 @@ export default async function ServiceDetailsPage({ params }: Props) {
 
                 {/* WhatsApp button */}
                 <a
-                  href={`https://wa.me/6287711303474?text=${encodeURIComponent(`Halo Salam Homecare, saya ingin memesan jadwal pemeriksaan bersama dokter spesialis: *${doctor.name}* untuk poli: *${doctor.specialty}*.`)}`}
+                  href={`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(`Halo Klinik Amelia Medica, saya ingin memesan jadwal pemeriksaan bersama dokter spesialis: *${doctor.name}* untuk poli: *${doctor.specialty}*.`)}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="w-full py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold text-xs shadow-sm transition-colors text-center block"

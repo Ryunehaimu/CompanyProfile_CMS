@@ -125,9 +125,9 @@ export default function PromoBannerCarousel() {
 
   const handleWhatsAppRoute = (slideTitle: string) => {
     const text = encodeURIComponent(
-      `Halo Salam Homecare, saya ingin melakukan pemesanan untuk layanan: *${slideTitle}*. Mohon info ketersediaan jadwal perawat.`
+      `Halo Klinik Amelia Medica, saya ingin melakukan pemesanan untuk layanan: *${slideTitle}*. Mohon info ketersediaan jadwal.`
     );
-    window.open(`https://wa.me/6287711303474?text=${text}`, "_blank");
+    window.open(`https://wa.me/628983854000?text=${text}`, "_blank");
   };
 
   return (

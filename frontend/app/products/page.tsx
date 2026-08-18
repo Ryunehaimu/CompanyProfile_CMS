@@ -8,12 +8,12 @@ export async function generateMetadata(): Promise<Metadata> {
   try {
     const page = await fetchPublicPage("products");
     return {
-      title: page.meta_title || "Produk Apotek Online | Salam Homecare",
+      title: page.meta_title || "Produk Apotek Online | Klinik Amelia Medica",
       description: page.meta_description || "Jelajahi pilihan obat bebas dan suplemen kesehatan kami yang dikurasi secara cermat, aman, tepercaya, dan disetujui secara klinis.",
     };
   } catch (error) {
     return {
-      title: "Produk Apotek Online | Salam Homecare",
+      title: "Produk Apotek Online | Klinik Amelia Medica",
       description: "Jelajahi pilihan obat bebas dan suplemen kesehatan kami yang dikurasi secara cermat, aman, tepercaya, dan disetujui secara klinis.",
     };
   }

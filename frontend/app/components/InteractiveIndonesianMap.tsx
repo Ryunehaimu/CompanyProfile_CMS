@@ -1,93 +1,106 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { MapPin, Phone, Clock, Users, ArrowRight, ShieldCheck } from "lucide-react";
+import { Branch, fetchPublicBranches } from "@/lib/api";
 
-interface CoverageCity {
-  id: string;
-  name: string;
-  island: string;
-  address: string;
-  phone: string;
-  hours: string;
-  activeStaff: number;
-  x: number; // SVG coordinate percent
-  y: number; // SVG coordinate percent
+const DEFAULT_BRANCHES: Branch[] = [
+  {
+    id: 1,
+    city_id: "medan",
+    name: "Hub Medan",
+    island: "Sumatera",
+    address: "Jl. Lapangan Golf No. 12, Padang Bulan, Medan",
+    phone: "+62 (61) 456-7890",
+    hours: "Layanan Pengiriman Perawat 24/7",
+    active_staff: 38,
+    coord_x: 18,
+    coord_y: 28,
+  },
+  {
+    id: 2,
+    city_id: "jakarta",
+    name: "Klinik Amelia Medica (Cakung)",
+    island: "Jawa",
+    address: "Jl. Raya Pulo Gebang No.Kel, RT.5/RW.4, Ujung Menteng, Kec. Cakung, Kota Jakarta Timur, Daerah Khusus Ibukota Jakarta 13960",
+    phone: "(021) 480 9168",
+    hours: "08:00 - 21:00 (Layanan Klinik & Siaga Medis)",
+    active_staff: 65,
+    coord_x: 32,
+    coord_y: 68,
+  },
+  {
+    id: 3,
+    city_id: "bandung",
+    name: "Hub Bandung",
+    island: "Jawa",
+    address: "Jl. Dago Elos No. 84, Coblong, Bandung",
+    phone: "+62 (22) 203-1590",
+    hours: "06:00 - 22:00 (Kunjungan Rumah)",
+    active_staff: 54,
+    coord_x: 38,
+    coord_y: 72,
+  },
+  {
+    id: 4,
+    city_id: "surabaya",
+    name: "Bangsal Surabaya",
+    island: "Jawa",
+    address: "Jl. Raya Darmo No. 45, Tegalsari, Surabaya",
+    phone: "+62 (31) 567-8901",
+    hours: "Layanan Gawat Darurat 24/7",
+    active_staff: 82,
+    coord_x: 52,
+    coord_y: 74,
+  },
+  {
+    id: 5,
+    city_id: "bali",
+    name: "Hub Denpasar",
+    island: "Bali & Nusa Tenggara",
+    address: "Jl. Sunset Road No. 101, Seminyak, Badung, Bali",
+    phone: "+62 (361) 847-5920",
+    hours: "07:00 - 23:00 (Turis & Residen)",
+    active_staff: 29,
+    coord_x: 59,
+    coord_y: 78,
+  },
+  {
+    id: 6,
+    city_id: "makassar",
+    name: "Hub Makassar",
+    island: "Sulawesi",
+    address: "Jl. AP Pettarani No. 18, Rappocini, Makassar",
+    phone: "+62 (411) 894-2300",
+    hours: "Layanan Keperawatan Rumah 24/7",
+    active_staff: 41,
+    coord_x: 68,
+    coord_y: 50,
+  }
+];
+
+interface Props {
+  initialBranches?: Branch[];
+  whatsappNumber?: string;
 }
 
-export default function InteractiveIndonesianMap() {
+export default function InteractiveIndonesianMap({ initialBranches, whatsappNumber = "628983854000" }: Props) {
+  const [branches, setBranches] = useState<Branch[]>(initialBranches && initialBranches.length > 0 ? initialBranches : DEFAULT_BRANCHES);
   const [selectedCityId, setSelectedCityId] = useState<string>("jakarta");
 
-  const cities: CoverageCity[] = [
-    {
-      id: "medan",
-      name: "Hub Medan",
-      island: "Sumatera",
-      address: "Jl. Lapangan Golf No. 12, Padang Bulan, Medan",
-      phone: "+62 (61) 456-7890",
-      hours: "Layanan Pengiriman Perawat 24/7",
-      activeStaff: 38,
-      x: 18,
-      y: 28
-    },
-    {
-      id: "jakarta",
-      name: "HQ Jakarta Selatan",
-      island: "Jawa",
-      address: "Jl. Jenderal Sudirman Kav. 21-22, Setiabudi, Jakarta Selatan",
-      phone: "+62 (21) 555-8899",
-      hours: "Layanan Darurat & Perawatan ICU 24/7",
-      activeStaff: 124,
-      x: 32,
-      y: 68
-    },
-    {
-      id: "bandung",
-      name: "Hub Bandung",
-      island: "Jawa",
-      address: "Jl. Dago Elos No. 84, Coblong, Bandung",
-      phone: "+62 (22) 203-1590",
-      hours: "06:00 - 22:00 (Kunjungan Rumah)",
-      activeStaff: 54,
-      x: 38,
-      y: 72
-    },
-    {
-      id: "surabaya",
-      name: "Bangsal Surabaya",
-      island: "Jawa",
-      address: "Jl. Raya Darmo No. 45, Tegalsari, Surabaya",
-      phone: "+62 (31) 567-8901",
-      hours: "Layanan Gawat Darurat 24/7",
-      activeStaff: 82,
-      x: 52,
-      y: 74
-    },
-    {
-      id: "bali",
-      name: "Hub Denpasar",
-      island: "Bali & Nusa Tenggara",
-      address: "Jl. Sunset Road No. 101, Seminyak, Badung, Bali",
-      phone: "+62 (361) 847-5920",
-      hours: "07:00 - 23:00 (Turis & Residen)",
-      activeStaff: 29,
-      x: 59,
-      y: 78
-    },
-    {
-      id: "makassar",
-      name: "Hub Makassar",
-      island: "Sulawesi",
-      address: "Jl. AP Pettarani No. 18, Rappocini, Makassar",
-      phone: "+62 (411) 894-2300",
-      hours: "Layanan Keperawatan Rumah 24/7",
-      activeStaff: 41,
-      x: 68,
-      y: 50
+  useEffect(() => {
+    if (!initialBranches || initialBranches.length === 0) {
+      fetchPublicBranches()
+        .then(data => {
+          if (data && data.length > 0) {
+            setBranches(data);
+          }
+        })
+        .catch(() => {});
     }
-  ];
+  }, [initialBranches]);
 
-  const activeCity = cities.find(c => c.id === selectedCityId) || cities[1];
+  const activeCity = branches.find(c => c.city_id === selectedCityId) || branches[0] || DEFAULT_BRANCHES[1];
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch max-w-6xl mx-auto py-4">
@@ -176,15 +189,15 @@ export default function InteractiveIndonesianMap() {
             />
           </svg>
 
-          {/* Glowing Markers (Absolutely Positioned over the coordinate layout) */}
-          {cities.map((city) => {
-            const isSelected = city.id === selectedCityId;
+          {/* Glowing Markers */}
+          {branches.map((city) => {
+            const isSelected = city.city_id === selectedCityId;
             return (
               <button
-                key={city.id}
-                onClick={() => setSelectedCityId(city.id)}
+                key={city.city_id || city.id}
+                onClick={() => setSelectedCityId(city.city_id)}
                 className="absolute flex items-center justify-center -translate-x-1/2 -translate-y-1/2 hover:scale-125 transition-transform duration-300 focus:outline-none cursor-pointer"
-                style={{ left: `${city.x}%`, top: `${city.y}%` }}
+                style={{ left: `${city.coord_x}%`, top: `${city.coord_y}%` }}
                 title={city.name}
               >
                 {/* Ping rings */}
@@ -205,9 +218,9 @@ export default function InteractiveIndonesianMap() {
         </div>
 
         {/* Dynamic Tooltip inside the map panel */}
-        <div className="relative z-10 flex items-center justify-between text-xs text-slate-450 border-t border-slate-800/80 pt-3">
+        <div className="relative z-10 flex items-center justify-between text-xs text-slate-400 border-t border-slate-800/80 pt-3">
           <span>* Klik penunjuk lingkaran untuk mengganti lokasi aktif</span>
-          <span className="font-semibold text-teal-400">Total 6 Hubs Operasional</span>
+          <span className="font-semibold text-teal-400">Total {branches.length} Hubs Operasional</span>
         </div>
 
       </div>
@@ -220,7 +233,7 @@ export default function InteractiveIndonesianMap() {
             <div className="w-12 h-12 rounded-xl bg-teal-50 dark:bg-teal-950/40 flex items-center justify-center text-teal-700 dark:text-teal-300 shadow-inner">
               <MapPin className="w-6 h-6 animate-bounce" />
             </div>
-            <span className="px-3 py-1 rounded-full text-[10px] font-extrabold uppercase bg-slate-150 dark:bg-slate-800 text-slate-650 dark:text-slate-350 tracking-wider">
+            <span className="px-3 py-1 rounded-full text-[10px] font-extrabold uppercase bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 tracking-wider">
               {activeCity.island}
             </span>
           </div>
@@ -234,7 +247,7 @@ export default function InteractiveIndonesianMap() {
             </p>
           </div>
 
-          <div className="divide-y divide-slate-100/70 dark:divide-slate-800 border-t border-b border-slate-100/80 dark:border-slate-800/80 py-2.5 space-y-2.5 text-xs font-bold text-slate-650 dark:text-slate-300">
+          <div className="divide-y divide-slate-100 dark:divide-slate-800 border-t border-b border-slate-100 dark:border-slate-800 py-2.5 space-y-2.5 text-xs font-bold text-slate-600 dark:text-slate-300">
             <div className="flex items-center justify-between py-1">
               <span className="text-slate-400 dark:text-slate-500 font-semibold flex items-center gap-1.5">
                 <Phone className="w-3.5 h-3.5" /> Telepon Hub
@@ -256,7 +269,7 @@ export default function InteractiveIndonesianMap() {
                 <Users className="w-3.5 h-3.5" /> Tim Medis Siaga
               </span>
               <span className="text-emerald-700 dark:text-emerald-300 font-extrabold bg-emerald-50 dark:bg-emerald-950/30 px-2 py-0.5 rounded-lg border border-emerald-100 dark:border-emerald-900/50">
-                {activeCity.activeStaff} Perawat Aktif
+                {activeCity.active_staff} Perawat Aktif
               </span>
             </div>
           </div>
@@ -266,9 +279,9 @@ export default function InteractiveIndonesianMap() {
         <button
           onClick={() => {
             const text = encodeURIComponent(
-              `Halo Salam Homecare Hub *${activeCity.name}*, saya ingin memesan layanan home visit perawat.`
+              `Halo Klinik Amelia Medica Hub *${activeCity.name}*, saya ingin memesan layanan medis / kunjungan.`
             );
-            window.open(`https://wa.me/6287711303474?text=${text}`, "_blank");
+            window.open(`https://wa.me/${whatsappNumber}?text=${text}`, "_blank");
           }}
           className="w-full py-3.5 rounded-2xl bg-teal-700 hover:bg-teal-800 text-white font-extrabold text-sm transition-all hover:scale-[1.02] active:scale-[0.98] flex items-center justify-center gap-2 shadow-md"
         >
