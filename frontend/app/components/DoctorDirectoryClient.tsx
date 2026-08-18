@@ -6,9 +6,15 @@ import { Star, Search, Filter, ChevronLeft, ChevronRight } from "lucide-react";
 
 interface DoctorDirectoryClientProps {
   doctors: Doctor[];
+  whatsappNumber?: string;
+  clinicName?: string;
 }
 
-export default function DoctorDirectoryClient({ doctors }: DoctorDirectoryClientProps) {
+export default function DoctorDirectoryClient({
+  doctors,
+  whatsappNumber = "628983854000",
+  clinicName = "Klinik Amelia Medica"
+}: DoctorDirectoryClientProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedSpecialty, setSelectedSpecialty] = useState("All");
   const [currentPage, setCurrentPage] = useState(1);
@@ -152,12 +158,12 @@ export default function DoctorDirectoryClient({ doctors }: DoctorDirectoryClient
               </div>
 
               <a
-                href={`https://wa.me/6287711303474?text=${encodeURIComponent(`Hello HealthLine Pro, I would like to book a consultation appointment with ${doctor.name} for the ${doctor.specialty} department. Please let me know the next available slot!`)}`}
+                href={`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(`Halo ${clinicName}, saya ingin konsultasi / membuat jadwal pemeriksaan dengan ${doctor.name} untuk poli ${doctor.specialty}. Mohon info ketersediaan jadwal.`)}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-full py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold text-xs shadow-sm transition-colors text-center block font-semibold"
               >
-                Book Consultation
+                Buat Janji / Konsultasi
               </a>
             </div>
           ))}

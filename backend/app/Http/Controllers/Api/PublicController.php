@@ -11,6 +11,9 @@ use App\Models\Navigation;
 use App\Models\PromoBanner;
 use App\Models\Testimonial;
 use App\Models\Faq;
+use App\Models\Article;
+use App\Models\Branch;
+use App\Models\SiteSetting;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -135,5 +138,67 @@ class PublicController extends Controller
             'data' => $faqs
         ]);
     }
+
+    /**
+     * Get published health articles.
+     */
+    public function getArticles(Request $request): JsonResponse
+    {
+        $articles = Article::where('is_published', true)->orderBy('id', 'desc')->get();
+        return response()->json([
+            'success' => true,
+            'data' => $articles
+        ]);
+    }
+
+    /**
+     * Get single article by slug.
+     */
+    public function getArticle(string $slug): JsonResponse
+    {
+        $article = Article::where('slug', $slug)->where('is_published', true)->first();
+        if (!$article) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Article not found.'
+            ], 404);
+        }
+
+        return response()->json([
+            'success' => true,
+            'data' => $article
+        ]);
+    }
+
+    /**
+     * Get all operational branch hubs.
+     */
+    public function getBranches(): JsonResponse
+    {
+        $branches = Branch::orderBy('order', 'asc')->orderBy('id', 'asc')->get();
+        return response()->json([
+            'success' => true,
+            'data' => $branches
+        ]);
+    }
+
+    /**
+     * Get all site settings.
+     */
+    public function getSettings(): JsonResponse
+    {
+        $settings = SiteSetting::all();
+        $formatted = [];
+        foreach ($settings as $setting) {
+            $formatted[$setting->key] = $setting->value;
+        }
+
+        return response()->json([
+            'success' => true,
+            'data' => $settings,
+            'keyValue' => $formatted
+        ]);
+    }
 }
+
 

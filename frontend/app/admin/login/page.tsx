@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { useRouter } from "next/navigation";
 import { AlertCircle, Activity, Lock, Mail, Sparkles } from "lucide-react";
+import { fetchPublicSettings } from "@/lib/api";
 
 interface LoginFormData {
   email: string;
@@ -13,7 +14,16 @@ interface LoginFormData {
 export default function AdminLoginPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [logoUrl, setLogoUrl] = useState<string>("/Logo-Persegi.jpeg");
   const router = useRouter();
+
+  useEffect(() => {
+    fetchPublicSettings().then(st => {
+      if (st && (st["site_logo_square"] || st["site_logo"])) {
+        setLogoUrl(st["site_logo_square"] || st["site_logo"]);
+      }
+    }).catch(() => {});
+  }, []);
 
   const {
     register,
@@ -71,15 +81,20 @@ export default function AdminLoginPage() {
 
         {/* Card Header Branding */}
         <div className="flex flex-col items-center text-center gap-2 mb-8">
-          <div className="w-12 h-12 rounded-2xl bg-teal-650 flex items-center justify-center shadow-md mb-2">
-            <Activity className="w-6 h-6 text-white animate-pulse" />
-          </div>
+          <img
+            src={logoUrl || "/Logo-Persegi.jpeg"}
+            alt="Klinik Amelia Medica"
+            className="w-16 h-16 object-contain rounded-2xl shadow-sm border border-slate-100 mb-1 bg-white"
+            onError={(e) => {
+              (e.currentTarget as HTMLImageElement).src = "/Logo-Persegi.jpeg";
+            }}
+          />
           <div>
             <h2 className="font-outfit font-extrabold text-2xl text-slate-800 tracking-tight">
-              HealthLine Admin Portal
+              Admin Portal
             </h2>
             <p className="text-slate-500 text-xs mt-1 font-semibold">
-              Enter your credentials to coordinate clinic & pharmacy operations.
+              Klinik Amelia Medica — Masuk untuk mengelola data klinik &amp; layanan.
             </p>
           </div>
         </div>

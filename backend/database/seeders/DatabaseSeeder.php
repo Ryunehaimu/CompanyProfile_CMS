@@ -10,6 +10,9 @@ use App\Models\Navigation;
 use App\Models\PromoBanner;
 use App\Models\Testimonial;
 use App\Models\Faq;
+use App\Models\Article;
+use App\Models\Branch;
+use App\Models\SiteSetting;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
@@ -23,10 +26,10 @@ class DatabaseSeeder extends Seeder
         Page::updateOrCreate(
             ['slug' => 'company-profile'],
             [
-                'title' => 'Salam Homecare - Layanan Medis & Homecare Terpercaya',
-                'content' => "Salam Homecare menghadirkan layanan kesehatan klinis dan homecare berkualitas tinggi langsung ke tempat Anda. Kami didukung oleh tim dokter berpengalaman, perawat dan bidan berlisensi resmi Kemenkes RI.\n\nDengan 8 layanan spesialis terpadu mulai dari Poli Umum, Rumah Khitan, Poli Gigi, Homecare Gardenia, Perawatan Luka, Pelayanan Ibu & Anak, Beauty Clinic, hingga Physio & Pain Clinic, kami berkomitmen memberikan perawatan medis yang steril, aman, dan nyaman untuk seluruh keluarga.",
-                'meta_title' => 'Profil Perusahaan | Salam Homecare',
-                'meta_description' => 'Profil Salam Homecare, penyedia layanan medis dan perawatan kesehatan terpadu di rumah dengan tenaga medis berlisensi dan fasilitas higienis.',
+                'title' => 'Profil Klinik Amelia Medica - Layanan Medis & Kesehatan Terpercaya',
+                'content' => "Klinik Amelia Medica adalah fasilitas pelayanan kesehatan yang berdedikasi memberikan perawatan medis komprehensif, bermutu tinggi, dan terjangkau bagi masyarakat.\n\n**Alamat Klinik**:\nJl. Raya Pulo Gebang No.Kel, RT.5/RW.4, Ujung Menteng, Kec. Cakung, Kota Jakarta Timur, Daerah Khusus Ibukota Jakarta 13960\n\n**Kontak & Panggilan**:\n- Telepon: (021) 480 9168\n- WhatsApp: 08983854000\n- [Buka Lokasi di Google Maps](https://maps.app.goo.gl/hUxfCRysZnQ7wtqA9)\n\nKami melayani 8 poli dan tindakan medis terpadu: Poli Umum, Rumah Khitan, Poli Gigi, Homecare Gardenia, Perawatan Luka, Pelayanan Ibu & Anak, Beauty Clinic, dan Physio and Pain Clinic.",
+                'meta_title' => 'Profil Klinik Amelia Medica | Jakarta Timur',
+                'meta_description' => 'Profil Klinik Amelia Medica Jl. Raya Pulo Gebang, Ujung Menteng, Cakung, Jakarta Timur. Melayani Poli Umum, Gigi, Khitan, Ibu & Anak, dan Homecare.',
             ]
         );
 
@@ -34,9 +37,9 @@ class DatabaseSeeder extends Seeder
             ['slug' => 'services'],
             [
                 'title' => 'Layanan Medis & Perawatan Kesehatan Terpadu',
-                'content' => "Kami menyediakan 8 layanan kesehatan komprehensif dan terpercaya:\n\n1. **Poli Umum**: Pemeriksaan kesehatan umum, konsultasi medis primer, dan skrining awal.\n2. **Rumah Khitan**: Khitan modern anak dan dewasa metode klem & laser minim nyeri dan steril.\n3. **Poli Gigi**: Perawatan gigi dan mulut lengkap seperti scaling, tambal gigi, dan cabut gigi.\n4. **Homecare Gardenia**: Perawatan kesehatan intensif, pendampingan lansia, dan pasca rawat inap di rumah.\n5. **Perawatan Luka**: Spesialis perawatan luka diabetes (gangren), luka bakar, dan luka pasca bedah modern dressing.\n6. **Pelayanan Ibu dan Anak**: Pemeriksaan kehamilan, imunisasi, konsultasi laktasi, dan baby spa.\n7. **Beauty Clinic**: Perawatan estetika wajah premium seperti facial glowing, peeling, dan microneedling.\n8. **Physio and Pain Clinic**: Fisioterapi, terapi cedera olahraga, dan penanganan nyeri sendi kronis.",
-                'meta_title' => 'Layanan Kesehatan & Homecare Medis | Salam Homecare',
-                'meta_description' => 'Jelajahi 8 layanan medis unggulan: Poli Umum, Rumah Khitan, Poli Gigi, Homecare Gardenia, Perawatan Luka, Pelayanan Ibu dan Anak, Beauty Clinic, serta Physio and Pain Clinic.',
+                'content' => "Klinik Amelia Medica menyediakan 8 layanan kesehatan komprehensif dan terpercaya:\n\n1. **Poli Umum**: Pemeriksaan kesehatan umum, konsultasi medis primer, dan skrining awal.\n2. **Rumah Khitan**: Khitan modern anak dan dewasa metode klem & laser minim nyeri dan steril.\n3. **Poli Gigi**: Perawatan gigi dan mulut lengkap seperti scaling, tambal gigi, dan cabut gigi.\n4. **Homecare Gardenia**: Perawatan kesehatan intensif, pendampingan lansia, dan pasca rawat inap di rumah.\n5. **Perawatan Luka**: Spesialis perawatan luka diabetes (gangren), luka bakar, dan luka pasca bedah modern dressing.\n6. **Pelayanan Ibu dan Anak**: Pemeriksaan kehamilan, imunisasi, konsultasi laktasi, dan baby spa.\n7. **Beauty Clinic**: Perawatan estetika wajah premium seperti facial glowing, peeling, dan microneedling.\n8. **Physio and Pain Clinic**: Fisioterapi, terapi cedera olahraga, dan penanganan nyeri sendi kronis.",
+                'meta_title' => 'Layanan Kesehatan & Medis | Klinik Amelia Medica',
+                'meta_description' => 'Jelajahi 8 layanan medis unggulan Klinik Amelia Medica: Poli Umum, Rumah Khitan, Poli Gigi, Homecare Gardenia, Perawatan Luka, Pelayanan Ibu dan Anak, Beauty Clinic, serta Physio and Pain Clinic.',
             ]
         );
 
@@ -45,7 +48,7 @@ class DatabaseSeeder extends Seeder
             [
                 'title' => 'Over-the-Counter Products',
                 'content' => 'Browse our carefully curated selection of safe, reliable, and clinically approved over-the-counter medications and health supplements. Available for immediate purchase.',
-                'meta_title' => 'Over-the-Counter Products | HealthLine Pro Pharmacy',
+                'meta_title' => 'Over-the-Counter Products | Klinik Amelia Medica',
                 'meta_description' => 'Browse our carefully curated selection of safe, reliable, and clinically approved over-the-counter medications and health supplements.',
             ]
         );
@@ -53,11 +56,11 @@ class DatabaseSeeder extends Seeder
         Page::updateOrCreate(
             ['slug' => 'home'],
             [
-                'title' => 'Salam Homecare Layanan Perawatan Kesehatan di Rumah',
-                'content' => 'Menghadirkan kenyamanan klinik langsung ke dalam rumah Anda. Didukung oleh perawat bersertifikasi, steril, aman, dan siaga 24 jam melayani kebutuhan Anda.',
-                'meta_title' => 'Salam Homecare | Layanan Perawatan Kesehatan Premium di Rumah',
-                'meta_description' => 'Layanan homecare medis terlengkap dan terpercaya. Poli Umum, Rumah Khitan, Poli Gigi, Homecare Gardenia, Perawatan Luka, Pelayanan Ibu & Anak, Beauty Clinic, dan Physio & Pain Clinic.',
-                'company_name' => 'Salam Homecare',
+                'title' => 'Klinik Amelia Medica Layanan Perawatan Kesehatan & Klinik Pratama',
+                'content' => 'Menghadirkan kenyamanan klinik dan pelayanan kesehatan prima langsung untuk Anda dan keluarga. Didukung oleh dokter berpengalaman, perawat bersertifikasi, steril, aman, dan siap melayani kebutuhan Anda.',
+                'meta_title' => 'Klinik Amelia Medica | Layanan Perawatan Kesehatan & Klinik Pratama',
+                'meta_description' => 'Klinik Amelia Medica menyediakan layanan Poli Umum, Rumah Khitan, Poli Gigi, Homecare, Perawatan Luka, Ibu & Anak, Beauty Clinic, dan Fisioterapi di Cakung, Jakarta Timur.',
+                'company_name' => 'Klinik Amelia Medica',
                 'logo_icon' => 'Activity',
             ]
         );
@@ -74,8 +77,8 @@ class DatabaseSeeder extends Seeder
                 'price' => 'Rp 35.000',
                 'category' => 'PEREDA NYERI',
                 'stock_status' => 'Tersedia',
-                'meta_title' => 'Buy Ibuprofen 400mg Online | HealthLine Pharmacy',
-                'meta_description' => 'Get fast relief from headaches, toothaches, muscle pain, and fever with Ibuprofen 400mg tablets from HealthLine Pro.',
+                'meta_title' => 'Beli Ibuprofen 400mg Online | Apotek Klinik Amelia Medica',
+                'meta_description' => 'Meredakan sakit kepala, sakit gigi, nyeri otot, dan demam dengan tablet Ibuprofen 400mg dari Klinik Amelia Medica.',
             ]
         );
 
@@ -90,8 +93,8 @@ class DatabaseSeeder extends Seeder
                 'price' => 'Rp 55.000',
                 'category' => 'BATUK & PILEK',
                 'stock_status' => 'Tersedia',
-                'meta_title' => 'Non-Drowsy Cough Suppressant Syrup - HealthLine Pro',
-                'meta_description' => 'Soothe dry and tickly coughs with our premium non-drowsy cough syrup. Provides long-lasting throat comfort.',
+                'meta_title' => 'Sirup Obat Batuk Non-Drowsy - Klinik Amelia Medica',
+                'meta_description' => 'Meredakan batuk kering dan melegakan tenggorokan dengan sirup obat batuk pilihan dari Klinik Amelia Medica.',
             ]
         );
 
@@ -106,8 +109,8 @@ class DatabaseSeeder extends Seeder
                 'price' => 'Rp 120.000',
                 'category' => 'SUPLEMEN KESEHATAN',
                 'stock_status' => 'Tersedia',
-                'meta_title' => 'Vitamin C 1000mg Daily Supplements | HealthLine Pro',
-                'meta_description' => 'Boost your immune system and overall energy levels with high-potency Vitamin C 1000mg tablets from HealthLine Pharmacy.',
+                'meta_title' => 'Suplemen Vitamin C 1000mg | Klinik Amelia Medica',
+                'meta_description' => 'Tingkatkan daya tahan tubuh dan kebugaran harian dengan suplemen Vitamin C 1000mg dari Klinik Amelia Medica.',
             ]
         );
 
@@ -122,8 +125,8 @@ class DatabaseSeeder extends Seeder
                 'price' => 'Rp 215.000',
                 'category' => 'SUPLEMEN KESEHATAN',
                 'stock_status' => 'Stok Menipis',
-                'meta_title' => 'Premium Omega-3 Fish Oil Capsules - HealthLine Pro',
-                'meta_description' => 'Support your heart, brain, and joint health with molecularly distilled, mercury-free Omega-3 Fish Oil capsules.',
+                'meta_title' => 'Kapsul Omega-3 Fish Oil Premium - Klinik Amelia Medica',
+                'meta_description' => 'Mendukung kesehatan jantung, daya ingat, dan persendian dengan kapsul Omega-3 murni dari Klinik Amelia Medica.',
             ]
         );
 
@@ -138,8 +141,8 @@ class DatabaseSeeder extends Seeder
                 'price' => 'Rp 15.000',
                 'category' => 'PEREDA NYERI',
                 'stock_status' => 'Tersedia',
-                'meta_title' => 'Paracetamol 500mg Pain Reliever | HealthLine Pro',
-                'meta_description' => 'Relieve pain and reduce fever gently with standard Paracetamol 500mg tablets, stomach-friendly pain relief.',
+                'meta_title' => 'Pereda Demam & Nyeri Paracetamol 500mg | Klinik Amelia Medica',
+                'meta_description' => 'Meredakan rasa nyeri dan menurunkan demam secara lembut dan aman untuk lambung dari Klinik Amelia Medica.',
             ]
         );
 
@@ -154,8 +157,8 @@ class DatabaseSeeder extends Seeder
                 'price' => 'Rp 85.000',
                 'category' => 'BATUK & PILEK',
                 'stock_status' => 'Tersedia',
-                'meta_title' => 'Fast-Acting Nasal Decongestant Spray - HealthLine Pro',
-                'meta_description' => 'Clear blocked nose and breathe easily in seconds with our fast decongestant nasal spray. Up to 12 hours relief.',
+                'meta_title' => 'Semprotan Hidung Tersumbat Nasal Spray - Klinik Amelia Medica',
+                'meta_description' => 'Melegakan hidung tersumbat akibat flu dan alergi dengan cepat dari Klinik Amelia Medica.',
             ]
         );
 
@@ -615,7 +618,7 @@ class DatabaseSeeder extends Seeder
             [
                 'role' => 'Keluarga Pasien Diabetes',
                 'rating' => 5,
-                'content' => 'Perawatan luka gangren diabetes ibu saya ditangani dengan sangat ahli oleh perawat Salam Homecare. Dengan balutan modern dressing, luka yang awalnya parah berangsur-angsur mengecil dan membaik.',
+                'content' => 'Perawatan luka gangren diabetes ibu saya ditangani dengan sangat ahli oleh perawat Klinik Amelia Medica. Dengan balutan modern dressing, luka yang awalnya parah berangsur-angsur mengecil dan membaik.',
                 'badge' => 'Perawatan Luka',
             ]
         );
@@ -656,5 +659,240 @@ class DatabaseSeeder extends Seeder
                 'order' => 4,
             ]
         );
+
+        // 10. Create Health Articles (Berita & Informasi Medis)
+        Article::updateOrCreate(
+            ['slug' => 'panduan-rawat-ngt-orang-tua'],
+            [
+                'title' => 'Panduan Merawat Orang Tua dengan NGT (Selang Makan) di Rumah',
+                'category' => 'Layanan NGT',
+                'read_time' => '4 Min Baca',
+                'excerpt' => 'Merawat anggota keluarga yang menggunakan selang makan NGT membutuhkan ketelitian khusus. Berikut panduan langkah demi langkah menjaga higienitas dan kenyamanan.',
+                'content' => "Merawat anggota keluarga yang menggunakan selang makan NGT (Nasogastric Tube) memerlukan perhatian dan ketelitian ekstra. Selang NGT berfungsi sebagai saluran asupan nutrisi dan obat-obatan langsung menuju lambung bagi pasien yang mengalami kesulitan menelan.\n\nBeberapa langkah penting yang perlu diperhatikan:\n1. Pastikan posisi kepala pasien terangkat 30-45 derajat saat pemberian makan.\n2. Lakukan bilas selang dengan air matang hangat sebelum dan sesudah makan.\n3. Pantau kebersihan kulit di sekitar area plester hidung untuk mencegah iritasi.\n4. Ganti selang NGT secara berkala sesuai instruksi tenaga medis (umumnya tiap 2-4 minggu).",
+                'image_url' => 'https://images.unsplash.com/photo-1576765608535-5f04d1e3f289?q=80&w=600&auto=format&fit=crop',
+                'is_published' => true,
+                'published_date' => '2026-06-25',
+            ]
+        );
+
+        Article::updateOrCreate(
+            ['slug' => 'khitan-modern-tanpa-jarum-suntik'],
+            [
+                'title' => 'Mengenal Khitan Modern Tanpa Jarum Suntik untuk Anak Anda',
+                'category' => 'Khitan Homecare',
+                'read_time' => '3 Min Baca',
+                'excerpt' => 'Teknologi khitan modern kini semakin canggih. Pahami metode klem dan laser yang minim nyeri, cepat sembuh, dan anak bisa langsung beraktivitas tanpa perban.',
+                'content' => "Metode khitan terus berkembang pesat menghadirkan kenyamanan bagi anak-anak dan ketenangan bagi para orang tua. Teknologi free-needle injection (alat suntik tanpa jarum) menyemprotkan cairan anestesi bertepatan tinggi sehingga anak tidak merasakan sakit tusukan jarum.\n\nKeunggulan khitan modern klem dan laser:\n1. Minim perdarahan dan tanpa jahitan konvensional.\n2. Proses tindakan cepat (kurang dari 15 menit).\n3. Anak bisa langsung memakai celana khitan dan beraktivitas ringan.\n4. Perawatan pasca tindakan praktis dan higienis.",
+                'image_url' => 'https://images.unsplash.com/photo-1581594693702-fbdc51b2763b?q=80&w=600&auto=format&fit=crop',
+                'is_published' => true,
+                'published_date' => '2026-06-14',
+            ]
+        );
+
+        Article::updateOrCreate(
+            ['slug' => 'kapan-hubungi-perawat-homecare'],
+            [
+                'title' => 'Kapan Sebaiknya Menghubungi Perawat Homecare ke Rumah?',
+                'category' => 'Tips Kesehatan',
+                'read_time' => '5 Min Baca',
+                'excerpt' => 'Ketahui indikasi klinis kapan pasien membutuhkan pemantauan medis profesional di rumah seperti luka bedah pasca operasi, atau bantuan terapi cairan infus.',
+                'content' => "Layanan homecare menjadi solusi ideal saat pasien membutuhkan tindakan medis rutin namun kesulitan untuk bepergian ke klinik atau rumah sakit.\n\nIndikasi utama memanggil perawat ke rumah:\n- Pasca rawat inap yang membutuhkan penggantian perban luka steril.\n- Pemasangan atau penggantian kateter urine dan selang NGT.\n- Terapi cairan infus dan suntik vitamin booster di rumah.\n- Pendampingan lansia tirah baring (bedridden) untuk mencegah luka dekubitus.",
+                'image_url' => 'https://images.unsplash.com/photo-1584515979956-d9f6e5d09982?q=80&w=600&auto=format&fit=crop',
+                'is_published' => true,
+                'published_date' => '2026-06-05',
+            ]
+        );
+
+        // 11. Create Branch Hubs (Wilayah Layanan Indonesia)
+        Branch::updateOrCreate(
+            ['city_id' => 'medan'],
+            [
+                'name' => 'Hub Medan',
+                'island' => 'Sumatera',
+                'address' => 'Jl. Lapangan Golf No. 12, Padang Bulan, Medan',
+                'phone' => '+62 (61) 456-7890',
+                'hours' => 'Layanan Pengiriman Perawat 24/7',
+                'active_staff' => 38,
+                'coord_x' => 18,
+                'coord_y' => 28,
+                'order' => 1,
+            ]
+        );
+
+        Branch::updateOrCreate(
+            ['city_id' => 'jakarta'],
+            [
+                'name' => 'Klinik Amelia Medica (Cakung)',
+                'island' => 'Jawa',
+                'address' => 'Jl. Raya Pulo Gebang No.Kel, RT.5/RW.4, Ujung Menteng, Kec. Cakung, Kota Jakarta Timur, Daerah Khusus Ibukota Jakarta 13960',
+                'phone' => '(021) 480 9168',
+                'hours' => '08:00 - 21:00 (Layanan Klinik & Siaga Medis)',
+                'active_staff' => 65,
+                'coord_x' => 32,
+                'coord_y' => 68,
+                'order' => 2,
+            ]
+        );
+
+        Branch::updateOrCreate(
+            ['city_id' => 'bandung'],
+            [
+                'name' => 'Hub Bandung',
+                'island' => 'Jawa',
+                'address' => 'Jl. Dago Elos No. 84, Coblong, Bandung',
+                'phone' => '+62 (22) 203-1590',
+                'hours' => '06:00 - 22:00 (Kunjungan Rumah)',
+                'active_staff' => 54,
+                'coord_x' => 38,
+                'coord_y' => 72,
+                'order' => 3,
+            ]
+        );
+
+        Branch::updateOrCreate(
+            ['city_id' => 'surabaya'],
+            [
+                'name' => 'Bangsal Surabaya',
+                'island' => 'Jawa',
+                'address' => 'Jl. Raya Darmo No. 45, Tegalsari, Surabaya',
+                'phone' => '+62 (31) 567-8901',
+                'hours' => 'Layanan Gawat Darurat 24/7',
+                'active_staff' => 82,
+                'coord_x' => 52,
+                'coord_y' => 74,
+                'order' => 4,
+            ]
+        );
+
+        Branch::updateOrCreate(
+            ['city_id' => 'bali'],
+            [
+                'name' => 'Hub Denpasar',
+                'island' => 'Bali & Nusa Tenggara',
+                'address' => 'Jl. Sunset Road No. 101, Seminyak, Badung, Bali',
+                'phone' => '+62 (361) 847-5920',
+                'hours' => '07:00 - 23:00 (Turis & Residen)',
+                'active_staff' => 29,
+                'coord_x' => 59,
+                'coord_y' => 78,
+                'order' => 5,
+            ]
+        );
+
+        Branch::updateOrCreate(
+            ['city_id' => 'makassar'],
+            [
+                'name' => 'Hub Makassar',
+                'island' => 'Sulawesi',
+                'address' => 'Jl. AP Pettarani No. 18, Rappocini, Makassar',
+                'phone' => '+62 (411) 894-2300',
+                'hours' => 'Layanan Keperawatan Rumah 24/7',
+                'active_staff' => 41,
+                'coord_x' => 68,
+                'coord_y' => 50,
+                'order' => 6,
+            ]
+        );
+
+        // 12. Create Global Site Settings (Kontak & Konfigurasi)
+        SiteSetting::updateOrCreate(
+            ['key' => 'company_name'],
+            [
+                'value' => 'Klinik Amelia Medica',
+                'label' => 'Nama Resmi Klinik / Perusahaan',
+                'group' => 'general',
+            ]
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'site_logo'],
+            [
+                'value' => '/Logo-Persegi-Panjang.jpeg',
+                'label' => 'Logo Utama (Landscape / Horizontal)',
+                'group' => 'branding',
+            ]
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'site_logo_square'],
+            [
+                'value' => '/Logo-Persegi.jpeg',
+                'label' => 'Logo Ikon (Square / Kotak)',
+                'group' => 'branding',
+            ]
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'whatsapp_number'],
+            [
+                'value' => '628983854000',
+                'label' => 'Nomor WhatsApp Utama',
+                'group' => 'contact',
+            ]
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'emergency_phone'],
+            [
+                'value' => '628983854000',
+                'label' => 'Hotline WhatsApp / Darurat',
+                'group' => 'contact',
+            ]
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'company_phone'],
+            [
+                'value' => '(021) 480 9168',
+                'label' => 'Nomor Telepon Kantor',
+                'group' => 'contact',
+            ]
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'company_address'],
+            [
+                'value' => 'Jl. Raya Pulo Gebang No.Kel, RT.5/RW.4, Ujung Menteng, Kec. Cakung, Kota Jakarta Timur, Daerah Khusus Ibukota Jakarta 13960',
+                'label' => 'Alamat Klinik Lengkap',
+                'group' => 'general',
+            ]
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'google_maps_url'],
+            [
+                'value' => 'https://maps.app.goo.gl/hUxfCRysZnQ7wtqA9',
+                'label' => 'Link Google Maps',
+                'group' => 'general',
+            ]
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'contact_email'],
+            [
+                'value' => 'info@ameliamedica.com',
+                'label' => 'Email Resmi Klinik',
+                'group' => 'contact',
+            ]
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'hero_badge_text'],
+            [
+                'value' => 'Klinik Pratama & Layanan Medis Terpercaya',
+                'label' => 'Badge Tagline Hero',
+                'group' => 'homepage',
+            ]
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'whatsapp_default_message'],
+            [
+                'value' => 'Halo Klinik Amelia Medica, saya ingin berkonsultasi mengenai layanan kesehatan dan perawatan.',
+                'label' => 'Pesan Default WhatsApp',
+                'group' => 'contact',
+            ]
+        );
     }
 }
+

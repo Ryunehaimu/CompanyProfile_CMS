@@ -68,6 +68,7 @@ export default function PageForm({ initialPage }: PageFormProps) {
     handleSubmit,
     watch,
     reset,
+    setValue,
     formState: { errors },
   } = useForm<PageFormData>({
     defaultValues: {
@@ -84,8 +85,28 @@ export default function PageForm({ initialPage }: PageFormProps) {
   // Watch SEO fields in real-time to render Google Snippet preview
   const watchedTitle = watch("title");
   const watchedSlug = watch("slug");
+  const watchedContent = watch("content");
   const watchedMetaTitle = watch("meta_title");
   const watchedMetaDescription = watch("meta_description");
+
+  // Auto-generate SEO metadata from Title & Content
+  const handleAutoGenerateSEO = () => {
+    const titleVal = watchedTitle || "";
+    const contentVal = watchedContent || "";
+
+    if (titleVal) {
+      setValue("meta_title", `${titleVal} | Klinik Amelia Medica`, { shouldValidate: true, shouldDirty: true });
+    }
+
+    if (contentVal) {
+      const clean = contentVal
+        .replace(/[#*`_\[\]()]/g, "")
+        .replace(/\n+/g, " ")
+        .trim();
+      const snippet = clean.length > 155 ? clean.slice(0, 152) + "..." : clean;
+      setValue("meta_description", snippet, { shouldValidate: true, shouldDirty: true });
+    }
+  };
 
   const onSubmit = async (data: PageFormData) => {
     setIsSubmitting(true);
@@ -300,7 +321,7 @@ export default function PageForm({ initialPage }: PageFormProps) {
                           required: initialPage?.slug === "home" ? "Company name is required." : false
                         })}
                         className="w-full px-4 py-3 rounded-xl bg-white border border-slate-200 hover:border-slate-350 focus:border-teal-500 focus:ring-4 focus:ring-teal-500/10 text-slate-850 transition-all outline-none shadow-sm"
-                        placeholder="HealthLine Pro"
+                        placeholder="Klinik Amelia Medica"
                       />
                       {errors.company_name && (
                         <span className="text-xs text-red-650 font-semibold flex items-center gap-1 mt-1">
@@ -406,53 +427,63 @@ export default function PageForm({ initialPage }: PageFormProps) {
         <div className="lg:col-span-5 space-y-6">
           {/* SEO Input Form */}
           <div className="p-6 bg-white border border-slate-200/80 rounded-2xl space-y-5 shadow-sm">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h3 className="font-outfit font-bold text-lg text-slate-800">
-                SEO Metadata Parameters
-              </h3>
-              <Sparkles className="w-4 h-4 text-amber-500 shrink-0" />
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3 gap-2">
+              <div>
+                <h3 className="font-outfit font-bold text-lg text-slate-800">
+                  SEO Metadata
+                </h3>
+                <p className="text-[11px] text-slate-400">Google & WhatsApp Preview</p>
+              </div>
+              <button
+                type="button"
+                onClick={handleAutoGenerateSEO}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-teal-50 hover:bg-teal-100 border border-teal-200 text-teal-750 font-bold text-xs transition-all shadow-sm cursor-pointer hover:scale-[1.02] active:scale-[0.98]"
+                title="Otomatis isi Meta Title dan Meta Description dari Judul dan Konten"
+              >
+                <Sparkles className="w-3.5 h-3.5 text-teal-600 animate-pulse" />
+                Auto Generate
+              </button>
             </div>
 
             {/* Meta Title */}
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-slate-500 uppercase tracking-wider block">
-                Meta Title
-              </label>
+              <div className="flex items-center justify-between">
+                <label className="text-xs font-bold text-slate-500 uppercase tracking-wider block">
+                  Meta Title
+                </label>
+                <span className={`text-[10px] font-mono font-bold ${
+                  (watchedMetaTitle?.length || 0) > 70 ? "text-amber-600" : "text-slate-400"
+                }`}>
+                  {watchedMetaTitle?.length || 0}/70 karakter
+                </span>
+              </div>
               <input
                 type="text"
-                {...register("meta_title", {
-                  maxLength: { value: 70, message: "Recommended meta title length is under 70 characters." },
-                })}
+                {...register("meta_title")}
                 className="w-full px-4 py-3 rounded-xl bg-white border border-slate-200 hover:border-slate-350 focus:border-teal-500 focus:ring-4 focus:ring-teal-500/10 text-slate-850 transition-all outline-none text-sm shadow-sm"
-                placeholder="HealthLine Pro - Clinic Portal"
+                placeholder="Klinik Amelia Medica - Portal Layanan Medis"
               />
-              {errors.meta_title && (
-                <span className="text-xs text-yellow-650 font-semibold flex items-center gap-1 mt-1">
-                  <AlertCircle className="w-3.5 h-3.5" />
-                  {errors.meta_title.message}
-                </span>
-              )}
             </div>
 
             {/* Meta Description */}
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-slate-500 uppercase tracking-wider block">
-                Meta Description
-              </label>
+              <div className="flex items-center justify-between">
+                <label className="text-xs font-bold text-slate-500 uppercase tracking-wider block">
+                  Meta Description
+                </label>
+                <span className={`text-[10px] font-mono font-bold ${
+                  (watchedMetaDescription?.length || 0) > 160 ? "text-amber-600" : "text-slate-400"
+                }`}>
+                  {watchedMetaDescription?.length || 0}/160 karakter
+                  {(watchedMetaDescription?.length || 0) > 160 && " (akan terpotong di Google)"}
+                </span>
+              </div>
               <textarea
                 rows={4}
-                {...register("meta_description", {
-                  maxLength: { value: 160, message: "Recommended description length is under 160 characters." },
-                })}
+                {...register("meta_description")}
                 className="w-full px-4 py-3 rounded-xl bg-white border border-slate-200 hover:border-slate-350 focus:border-teal-500 focus:ring-4 focus:ring-teal-500/10 text-slate-855 transition-all outline-none text-sm resize-none shadow-sm"
-                placeholder="Discover our clinic portal..."
+                placeholder="Pelayanan kesehatan komprehensif dan terpercaya Klinik Amelia Medica..."
               />
-              {errors.meta_description && (
-                <span className="text-xs text-yellow-650 font-semibold flex items-center gap-1 mt-1">
-                  <AlertCircle className="w-3.5 h-3.5" />
-                  {errors.meta_description.message}
-                </span>
-              )}
             </div>
           </div>
 
@@ -467,26 +498,26 @@ export default function PageForm({ initialPage }: PageFormProps) {
             <div className="p-5 rounded-2xl bg-slate-50 border border-slate-100 space-y-2 shadow-sm">
               <div className="flex items-center gap-1.5">
                 <div className="w-5 h-5 rounded-full bg-white border border-slate-200 flex items-center justify-center shadow-sm">
-                  <span className="text-[10px] text-slate-500 font-semibold">H</span>
+                  <span className="text-[10px] text-slate-500 font-semibold">A</span>
                 </div>
                 <div className="text-[10px] text-slate-400 font-mono truncate">
-                  https://healthlinepro.com <span className="text-slate-450">› {watchedSlug || initialPage?.slug || "new-page"}</span>
+                  https://ameliamedica.com <span className="text-slate-450">› {watchedSlug || initialPage?.slug || "new-page"}</span>
                 </div>
               </div>
               
               {/* Blue Link Title */}
               <h4 className="text-blue-600 hover:underline font-semibold text-lg leading-tight cursor-pointer truncate">
-                {watchedMetaTitle || watchedTitle || "Please enter a page or meta title"}
+                {watchedMetaTitle || (watchedTitle ? `${watchedTitle} | Klinik Amelia Medica` : "Please enter a page title")}
               </h4>
               
               {/* Description Snippet */}
               <p className="text-xs text-slate-500 leading-relaxed break-words line-clamp-2">
-                {watchedMetaDescription || "This page has no customized SEO description yet. Search engines will automatically index raw context from the page body fallback."}
+                {watchedMetaDescription || (watchedContent ? watchedContent.replace(/[#*`_\[\]()]/g, "").replace(/\n+/g, " ").slice(0, 155) + "..." : "Deskripsi halaman otomatis diindeks dari konten pembuka halaman.")}
               </p>
             </div>
             
             <p className="text-[10px] text-slate-400 italic">
-              * Note: Meta configurations sync directly with Next.js dynamic metadata handlers.
+              * Jika Meta Description dikosongkan, sistem secara otomatis mengekstrak ringkasan dari konten halaman.
             </p>
           </div>
         </div>

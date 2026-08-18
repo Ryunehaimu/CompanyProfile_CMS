@@ -115,6 +115,47 @@ export interface Doctor {
   updated_at?: string;
 }
 
+export interface Article {
+  id: number;
+  title: string;
+  slug: string;
+  category?: string;
+  read_time?: string;
+  excerpt?: string;
+  content?: string;
+  image_url?: string;
+  is_published?: boolean;
+  published_date?: string;
+  created_at?: string;
+  updated_at?: string;
+}
+
+export interface Branch {
+  id: number;
+  city_id: string;
+  name: string;
+  island: string;
+  address: string;
+  phone: string;
+  hours: string;
+  active_staff: number;
+  coord_x: number;
+  coord_y: number;
+  order?: number;
+  created_at?: string;
+  updated_at?: string;
+}
+
+export interface SiteSetting {
+  id: number;
+  key: string;
+  value?: string;
+  label?: string;
+  group?: string;
+  created_at?: string;
+  updated_at?: string;
+}
+
 export interface DashboardStats {
   counts: {
     pages: number;
@@ -127,6 +168,9 @@ export interface DashboardStats {
     average_rating: number;
     faqs: number;
     navigations: number;
+    articles: number;
+    branches: number;
+    settings: number;
   };
   recent: {
     pages: Array<{ id: number; title: string; slug: string; updated_at?: string }>;
@@ -142,13 +186,13 @@ export interface DashboardStats {
     laravel_version: string;
     environment: string;
     server_time: string;
-    sanctum_status: string;
+    jwt_auth: string;
   };
 }
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api";
 
-// Helper for standard JSON fetching
+// Helper for standard JSON fetching with Bearer JWT Auth Header
 async function apiFetch<T>(endpoint: string, options?: RequestInit): Promise<T> {
   const url = `${API_BASE_URL}${endpoint}`;
   
@@ -221,8 +265,27 @@ export async function fetchPublicFaqs(pageSlug: string = "services"): Promise<Fa
   return await apiFetch<Faq[]>(`/faqs?page_slug=${pageSlug}`);
 }
 
+export async function fetchPublicArticles(): Promise<Article[]> {
+  return await apiFetch<Article[]>("/articles");
+}
+
+export async function fetchPublicArticle(slug: string): Promise<Article> {
+  return await apiFetch<Article>(`/articles/${slug}`);
+}
+
+export async function fetchPublicBranches(): Promise<Branch[]> {
+  return await apiFetch<Branch[]>("/branches");
+}
+
+export async function fetchPublicSettings(): Promise<Record<string, string>> {
+  const res = await fetch(`${API_BASE_URL}/settings`, { cache: "no-store" });
+  if (!res.ok) return {};
+  const json = await res.json();
+  return json.keyValue || {};
+}
+
 // ==========================================
-// Admin Operations (Direct DB)
+// Admin Operations (Protected with JWT)
 // ==========================================
 
 export async function fetchAdminPages(): Promise<Page[]> {
@@ -443,6 +506,67 @@ export async function deleteAdminFaq(id: number | string): Promise<void> {
   });
 }
 
+// Articles Admin
+export async function fetchAdminArticles(): Promise<Article[]> {
+  return await apiFetch<Article[]>("/admin/articles");
+}
+export async function fetchAdminArticle(id: number | string): Promise<Article> {
+  return await apiFetch<Article>(`/admin/articles/${id}`);
+}
+export async function createAdminArticle(data: Partial<Article>): Promise<Article> {
+  return await apiFetch<Article>("/admin/articles", {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
+}
+export async function updateAdminArticle(id: number | string, data: Partial<Article>): Promise<Article> {
+  return await apiFetch<Article>(`/admin/articles/${id}`, {
+    method: "PUT",
+    body: JSON.stringify(data),
+  });
+}
+export async function deleteAdminArticle(id: number | string): Promise<void> {
+  await apiFetch<void>(`/admin/articles/${id}`, {
+    method: "DELETE",
+  });
+}
+
+// Branches Admin
+export async function fetchAdminBranches(): Promise<Branch[]> {
+  return await apiFetch<Branch[]>("/admin/branches");
+}
+export async function fetchAdminBranch(id: number | string): Promise<Branch> {
+  return await apiFetch<Branch>(`/admin/branches/${id}`);
+}
+export async function createAdminBranch(data: Partial<Branch>): Promise<Branch> {
+  return await apiFetch<Branch>("/admin/branches", {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
+}
+export async function updateAdminBranch(id: number | string, data: Partial<Branch>): Promise<Branch> {
+  return await apiFetch<Branch>(`/admin/branches/${id}`, {
+    method: "PUT",
+    body: JSON.stringify(data),
+  });
+}
+export async function deleteAdminBranch(id: number | string): Promise<void> {
+  await apiFetch<void>(`/admin/branches/${id}`, {
+    method: "DELETE",
+  });
+}
+
+// Site Settings Admin
+export async function fetchAdminSettings(): Promise<SiteSetting[]> {
+  return await apiFetch<SiteSetting[]>("/admin/settings");
+}
+export async function updateAdminSettingsBulk(settings: Record<string, string>): Promise<void> {
+  await apiFetch<void>("/admin/settings/bulk", {
+    method: "POST",
+    body: JSON.stringify({ settings }),
+  });
+}
+
 // Dashboard Overview Admin
 export async function fetchAdminDashboardStats(): Promise<DashboardStats> {
   return await apiFetch<DashboardStats>("/admin/dashboard/stats");
@@ -465,7 +589,8 @@ export async function adminLogout(): Promise<void> {
 
 export interface ExtendSessionResponse {
   token: string;
-  session_lifetime_minutes: number;
+  token_type: string;
+  expires_in_minutes: number;
   expires_at: string;
   user: { name: string; email: string };
 }
@@ -521,4 +646,3 @@ export async function uploadAdminImage(file: File, folder: string = "general"): 
   const json = await res.json();
   return json.data as UploadResponse;
 }
-

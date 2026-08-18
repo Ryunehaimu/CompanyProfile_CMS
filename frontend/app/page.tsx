@@ -1,6 +1,18 @@
 import { Activity, Beaker, Heart, Layers, Shield, Sparkles, Star, Stethoscope, Users, CheckCircle2, Award, ShieldCheck, Mail, ArrowRight } from "lucide-react";
 import Link from "next/link";
-import { Service, Doctor, Page, fetchPublicServices, fetchPublicDoctors, fetchPublicPage } from "@/lib/api";
+import {
+  Service,
+  Doctor,
+  Page,
+  Article,
+  Branch,
+  fetchPublicServices,
+  fetchPublicDoctors,
+  fetchPublicPage,
+  fetchPublicArticles,
+  fetchPublicBranches,
+  fetchPublicSettings,
+} from "@/lib/api";
 import { Metadata } from "next";
 import ServicesSlider from "@/app/components/ServicesSlider";
 import DoctorDirectoryClient from "@/app/components/DoctorDirectoryClient";
@@ -16,47 +28,47 @@ export async function generateMetadata(): Promise<Metadata> {
   try {
     const page = await fetchPublicPage("home");
     return {
-      title: page.meta_title || "Salam Homecare | Layanan Perawatan Kesehatan Premium di Rumah",
-      description: page.meta_description || "Layanan homecare medis terlengkap dan terpercaya. Pasang NGT, Kateter, Infus Vitamin Booster, Khitan di Rumah, dan rawat luka diabetes oleh perawat berlisensi.",
+      title: page.meta_title || "Klinik Amelia Medica | Layanan Perawatan Kesehatan & Klinik Pratama",
+      description: page.meta_description || "Klinik Amelia Medica menyediakan layanan Poli Umum, Rumah Khitan, Poli Gigi, Homecare, Perawatan Luka, Ibu & Anak, Beauty Clinic, dan Fisioterapi di Cakung, Jakarta Timur.",
     };
   } catch (error) {
     return {
-      title: "Salam Homecare | Layanan Perawatan Kesehatan Premium di Rumah",
-      description: "Layanan homecare medis terlengkap dan terpercaya. Pasang NGT, Kateter, Infus Vitamin Booster, Khitan di Rumah, dan rawat luka diabetes oleh perawat berlisensi.",
+      title: "Klinik Amelia Medica | Layanan Perawatan Kesehatan & Klinik Pratama",
+      description: "Klinik Amelia Medica menyediakan layanan Poli Umum, Rumah Khitan, Poli Gigi, Homecare, Perawatan Luka, Ibu & Anak, Beauty Clinic, dan Fisioterapi di Cakung, Jakarta Timur.",
     };
   }
 }
 
-const HEALTH_ARTICLES = [
+const FALLBACK_ARTICLES: Article[] = [
   {
     id: 1,
     title: "Panduan Merawat Orang Tua dengan NGT (Selang Makan) di Rumah",
     slug: "panduan-rawat-ngt-orang-tua",
     category: "Layanan NGT",
-    date: "25 Juni 2026",
-    readTime: "4 Min Baca",
+    published_date: "25 Juni 2026",
+    read_time: "4 Min Baca",
     excerpt: "Merawat anggota keluarga yang menggunakan selang makan NGT membutuhkan ketelitian khusus. Berikut panduan langkah demi langkah menjaga higienitas dan kenyamanan.",
-    imageUrl: "https://images.unsplash.com/photo-1576765608535-5f04d1e3f289?q=80&w=600&auto=format&fit=crop"
+    image_url: "https://images.unsplash.com/photo-1576765608535-5f04d1e3f289?q=80&w=600&auto=format&fit=crop"
   },
   {
     id: 2,
     title: "Mengenal Khitan Modern Tanpa Jarum Suntik untuk Anak Anda",
     slug: "khitan-modern-tanpa-jarum-suntik",
     category: "Khitan Homecare",
-    date: "14 Juni 2026",
-    readTime: "3 Min Baca",
+    published_date: "14 Juni 2026",
+    read_time: "3 Min Baca",
     excerpt: "Teknologi khitan modern kini semakin canggih. Pahami metode klem dan laser yang minim nyeri, cepat sembuh, dan anak bisa langsung beraktivitas tanpa perban.",
-    imageUrl: "https://images.unsplash.com/photo-1581594693702-fbdc51b2763b?q=80&w=600&auto=format&fit=crop"
+    image_url: "https://images.unsplash.com/photo-1581594693702-fbdc51b2763b?q=80&w=600&auto=format&fit=crop"
   },
   {
     id: 3,
     title: "Kapan Sebaiknya Menghubungi Perawat Homecare ke Rumah?",
     slug: "kapan-hubungi-perawat-homecare",
     category: "Tips Kesehatan",
-    date: "05 Juni 2026",
-    readTime: "5 Min Baca",
+    published_date: "05 Juni 2026",
+    read_time: "5 Min Baca",
     excerpt: "Ketahui indikasi klinis kapan pasien membutuhkan pemantauan medis profesional di rumah seperti luka bedah pasca operasi, atau bantuan terapi cairan infus.",
-    imageUrl: "https://images.unsplash.com/photo-1584515979956-d9f6e5d09982?q=80&w=600&auto=format&fit=crop"
+    image_url: "https://images.unsplash.com/photo-1584515979956-d9f6e5d09982?q=80&w=600&auto=format&fit=crop"
   }
 ];
 
@@ -64,28 +76,37 @@ export default async function ClinicHomePage() {
   let services: Service[] = [];
   let doctors: Doctor[] = [];
   let heroPage: Page | null = null;
+  let articles: Article[] = [];
+  let branches: Branch[] = [];
+  let settings: Record<string, string> = {};
 
   try {
-    services = await fetchPublicServices();
-    doctors = await fetchPublicDoctors();
-    heroPage = await fetchPublicPage("home");
+    const [servicesData, doctorsData, heroData, articlesData, branchesData, settingsData] = await Promise.allSettled([
+      fetchPublicServices(),
+      fetchPublicDoctors(),
+      fetchPublicPage("home"),
+      fetchPublicArticles(),
+      fetchPublicBranches(),
+      fetchPublicSettings(),
+    ]);
+
+    if (servicesData.status === "fulfilled") services = servicesData.value;
+    if (doctorsData.status === "fulfilled") doctors = doctorsData.value;
+    if (heroData.status === "fulfilled") heroPage = heroData.value;
+    if (articlesData.status === "fulfilled" && articlesData.value.length > 0) articles = articlesData.value;
+    else articles = FALLBACK_ARTICLES;
+    if (branchesData.status === "fulfilled") branches = branchesData.value;
+    if (settingsData.status === "fulfilled") settings = settingsData.value;
   } catch (err) {
-    console.warn("Failed to load services, doctors, or hero dynamically.", err);
+    console.warn("Failed to load dynamic data for homepage.", err);
+    articles = FALLBACK_ARTICLES;
   }
 
-  // Filter services and doctors based on the selected IDs on the home page CMS record (disabled to show all 8 services)
-  /*
-  if (heroPage) {
-    if (heroPage.featured_services) {
-      const allowedServiceIds = heroPage.featured_services.split(",").map(Number);
-      services = services.filter(s => allowedServiceIds.includes(s.id));
-    }
-    if (heroPage.featured_doctors) {
-      const allowedDoctorIds = heroPage.featured_doctors.split(",").map(Number);
-      doctors = doctors.filter(d => allowedDoctorIds.includes(d.id));
-    }
-  }
-  */
+  const whatsappNumber = settings["whatsapp_number"] || "628983854000";
+  const defaultWaMessage = encodeURIComponent(
+    settings["whatsapp_default_message"] || "Halo Klinik Amelia Medica, saya ingin berkonsultasi mengenai layanan kesehatan."
+  );
+  const heroBadgeText = settings["hero_badge_text"] || "Klinik Pratama & Layanan Medis Terpercaya";
 
   return (
     <div className="space-y-24 py-6">
@@ -98,13 +119,13 @@ export default async function ClinicHomePage() {
           
           <div className="flex justify-start animate-fade-in-up">
             <span className="inline-flex items-center px-4 py-1.5 rounded-full text-xs font-bold bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-300 border border-blue-100 dark:border-blue-900/40 uppercase tracking-wider shadow-sm">
-              Jakarta&apos;s Trusted Homecare
+              {heroBadgeText}
             </span>
           </div>
 
           <div className="space-y-4 animate-fade-in-up" style={{ animationDelay: "0.1s" }}>
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-black font-outfit text-slate-800 dark:text-slate-100 tracking-tight leading-[1.15] uppercase relative inline-block pr-8">
-              {heroPage?.title || "Salam Homecare Layanan Perawatan Kesehatan di Rumah"}
+              {heroPage?.title || "Klinik Amelia Medica Layanan Perawatan Kesehatan & Klinik Pratama"}
               
               {/* Slanted sketch accent lines decoration */}
               <span className="absolute -right-3 top-1/2 -translate-y-1/2 w-8 h-8 text-blue-500 hidden sm:inline-block">
@@ -117,13 +138,13 @@ export default async function ClinicHomePage() {
             </h1>
 
             <p className="text-slate-500 dark:text-slate-400 text-sm md:text-base leading-relaxed font-semibold max-w-xl">
-              {heroPage?.content ? heroPage.content.split("\n\n")[0] : "Menghadirkan kenyamanan klinik langsung ke dalam rumah Anda. Didukung oleh perawat bersertifikasi, steril, aman, dan siaga 24 jam melayani kebutuhan Anda."}
+              {heroPage?.content ? heroPage.content.split("\n\n")[0] : "Menghadirkan pelayanan kesehatan prima dan profesional untuk Anda dan keluarga. Didukung oleh dokter berpengalaman, perawat bersertifikasi, steril, aman, dan siap melayani kebutuhan Anda."}
             </p>
           </div>
 
           <div className="flex flex-wrap gap-4 pt-2 animate-fade-in-up" style={{ animationDelay: "0.2s" }}>
             <a
-              href="https://wa.me/6287711303474?text=Halo%20Salam%20Homecare%2C%20saya%20ingin%20konsultasi%20mengenai%20layanan%20kesehatan%20di%20rumah."
+              href={`https://wa.me/${whatsappNumber}?text=${defaultWaMessage}`}
               target="_blank"
               rel="noopener noreferrer"
               className="px-6 py-3.5 rounded-2xl bg-[#00B16A] hover:bg-[#00965a] hover:scale-[1.03] active:scale-[0.97] text-white font-black text-xs md:text-sm shadow-md hover:shadow-emerald-900/10 transition-all uppercase tracking-wider flex items-center gap-2"
@@ -186,7 +207,7 @@ export default async function ClinicHomePage() {
             <div className="relative border-4 border-white dark:border-slate-850 rounded-3xl overflow-hidden shadow-xl w-full max-w-[350px] aspect-[4/5] bg-slate-200 hover:rotate-1 hover:scale-[1.02] transition-transform duration-300">
               <img
                 src="https://images.unsplash.com/photo-1576765608535-5f04d1e3f289?q=80&w=600&auto=format&fit=crop"
-                alt="Salam Homecare Nurse Care"
+                alt="Klinik Amelia Medica Nurse Care"
                 className="w-full h-full object-cover"
               />
               <div className="absolute bottom-4 left-4 right-4 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md rounded-2xl p-4 border border-white/20 dark:border-slate-800/30 shadow-lg">
@@ -206,14 +227,14 @@ export default async function ClinicHomePage() {
             </div>
 
             <p className="text-slate-500 dark:text-slate-400 text-sm md:text-base leading-relaxed font-semibold">
-              Salam Homecare adalah penyedia layanan medis profesional berkualitas tinggi yang berfokus pada pendampingan pasien di rumah. Kami menghadirkan tenaga medis berkompeten langsung ke kamar tidur Anda demi kelancaran pemulihan tanpa harus bepergian ke luar rumah.
+              Klinik Amelia Medica adalah penyedia layanan medis profesional berkualitas tinggi yang berfokus pada kesehatan keluarga dan pendampingan pasien di rumah. Kami menghadirkan fasilitas klinik dan tenaga medis berkompeten demi kelancaran pemulihan kesehatan Anda.
             </p>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-4">
               {[
                 { value: "30+", label: "Layanan Medis", desc: "Program perawatan kesehatan", color: "text-teal-700 bg-teal-50 border-teal-100 dark:text-teal-300 dark:bg-teal-950/30 dark:border-teal-900/50" },
                 { value: "100+", label: "Tenaga Medis", desc: "Dokter & perawat profesional", color: "text-rose-700 bg-rose-50 border-rose-100 dark:text-rose-300 dark:bg-rose-950/30 dark:border-rose-900/50" },
-                { value: "5+", label: "Cabang Wilayah", desc: "Kota operasional aktif", color: "text-sky-700 bg-sky-50 border-sky-100 dark:text-sky-300 dark:bg-sky-950/30 dark:border-sky-900/50" }
+                { value: `${branches.length || 6}+`, label: "Cabang Wilayah", desc: "Kota operasional aktif", color: "text-sky-700 bg-sky-50 border-sky-100 dark:text-sky-300 dark:bg-sky-950/30 dark:border-sky-900/50" }
               ].map((stat, i) => (
                 <div
                   key={i}
@@ -345,7 +366,7 @@ export default async function ClinicHomePage() {
 
             <div className="pt-4">
               <a
-                href="https://wa.me/6287711303474?text=Halo%20Salam%20Homecare%2C%20saya%20ingin%20berkonsultasi%20mengenai%20layanan%20kesehatan%20di%20rumah."
+                href={`https://wa.me/${whatsappNumber}?text=${defaultWaMessage}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex px-8 py-3.5 rounded-2xl bg-rose-600 hover:bg-rose-700 hover:scale-[1.03] active:scale-[0.97] text-white font-black text-xs md:text-sm shadow-lg hover:shadow-rose-900/15 transition-all uppercase tracking-wider font-outfit"
@@ -363,7 +384,7 @@ export default async function ClinicHomePage() {
         <div className="text-center space-y-2 max-w-2xl mx-auto">
           <span className="text-[10px] font-black uppercase tracking-widest text-teal-655 dark:text-teal-400">Dedikasi &amp; Pelayanan</span>
           <h2 className="text-3xl font-black font-outfit text-slate-800 dark:text-slate-100 tracking-tight leading-none uppercase">
-            Tim Medis &amp; Staf Salam Homecare
+            Tim Medis &amp; Staf Klinik Amelia Medica
           </h2>
           <div className="w-12 h-1 bg-teal-600 rounded-full mx-auto mt-2" />
         </div>
@@ -371,14 +392,14 @@ export default async function ClinicHomePage() {
         <div className="relative overflow-hidden rounded-[2.5rem] border border-slate-200 dark:border-slate-800/80 shadow-lg bg-slate-50 dark:bg-slate-900 group">
           <img
             src="https://images.unsplash.com/photo-1582213782179-e0d53f98f2ca?q=80&w=1200"
-            alt="Salam Homecare Medical Team & Staff Group Photo"
+            alt="Klinik Amelia Medica Medical Team & Staff Group Photo"
             className="w-full h-[350px] md:h-[450px] object-cover transition-transform duration-700 group-hover:scale-[1.01]"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/20 to-transparent flex flex-col justify-end p-8 md:p-12 text-left">
             <div className="max-w-2xl space-y-2.5">
               <span className="text-[10px] font-bold text-teal-350 uppercase tracking-widest block">Satu Komitmen Untuk Kesembuhan Keluarga Anda</span>
               <p className="text-white text-xs md:text-sm leading-relaxed font-semibold">
-                Seluruh dokter spesialis, bidan, perawat berlisensi, dan staf administrasi Salam Homecare berkolaborasi secara profesional dan amanah untuk mendampingi serta melayani pemulihan kesehatan pasien langsung di rumah.
+                Seluruh dokter spesialis, bidan, perawat berlisensi, dan staf administrasi Klinik Amelia Medica berkolaborasi secara profesional dan amanah untuk mendampingi serta melayani pemulihan kesehatan pasien.
               </p>
             </div>
           </div>
@@ -422,51 +443,49 @@ export default async function ClinicHomePage() {
         </div>
       </section>
 
-
-
       {/* 7. HEALTH ARTICLES GRID */}
       <section className="space-y-10 max-w-6xl mx-auto px-4 scroll-mt-24">
         <div className="text-center space-y-2">
-          <span className="text-[10px] font-black uppercase tracking-widest text-teal-650">Informasi Medis</span>
-          <h2 className="text-3xl font-black font-outfit text-slate-800 tracking-tight leading-none uppercase">
+          <span className="text-[10px] font-black uppercase tracking-widest text-teal-650 dark:text-teal-400">Informasi Medis</span>
+          <h2 className="text-3xl font-black font-outfit text-slate-800 dark:text-slate-100 tracking-tight leading-none uppercase">
             Artikel Kesehatan Terbaru
           </h2>
           <div className="w-12 h-1 bg-teal-600 rounded-full mx-auto mt-2" />
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-4">
-          {HEALTH_ARTICLES.map((article) => (
+          {articles.map((article) => (
             <article
               key={article.id}
-              className="group bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm hover:shadow-md hover:border-teal-500/20 transition-all duration-300 flex flex-col justify-between"
+              className="group bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden shadow-sm hover:shadow-md hover:border-teal-500/20 transition-all duration-300 flex flex-col justify-between"
             >
-              <div className="relative aspect-[16/10] overflow-hidden bg-slate-100">
+              <div className="relative aspect-[16/10] overflow-hidden bg-slate-100 dark:bg-slate-800">
                 <img
-                  src={article.imageUrl}
+                  src={article.image_url || "https://images.unsplash.com/photo-1584515979956-d9f6e5d09982?q=80&w=600"}
                   alt={article.title}
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                 />
-                <span className="absolute top-3 left-3 px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-wider bg-white/95 text-teal-700 shadow-sm border border-slate-200/50">
-                  {article.category}
+                <span className="absolute top-3 left-3 px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-wider bg-white/95 dark:bg-slate-900/95 text-teal-700 dark:text-teal-400 shadow-sm border border-slate-200/50 dark:border-slate-800/50">
+                  {article.category || "Tips Kesehatan"}
                 </span>
               </div>
 
               <div className="p-5 flex-1 flex flex-col justify-between gap-4">
                 <div className="space-y-2">
-                  <div className="flex items-center gap-3 text-[10px] font-bold text-slate-400">
-                    <span>{article.date}</span>
+                  <div className="flex items-center gap-3 text-[10px] font-bold text-slate-400 dark:text-slate-500">
+                    <span>{article.published_date || "Terbaru"}</span>
                     <span>•</span>
-                    <span>{article.readTime}</span>
+                    <span>{article.read_time || "3 Min Baca"}</span>
                   </div>
-                  <h3 className="font-outfit font-black text-slate-800 text-sm md:text-base leading-snug group-hover:text-teal-700 transition-colors uppercase tracking-tight">
+                  <h3 className="font-outfit font-black text-slate-800 dark:text-slate-100 text-sm md:text-base leading-snug group-hover:text-teal-700 dark:group-hover:text-teal-400 transition-colors uppercase tracking-tight">
                     {article.title}
                   </h3>
-                  <p className="text-slate-500 text-xs font-semibold leading-relaxed line-clamp-3">
+                  <p className="text-slate-500 dark:text-slate-400 text-xs font-semibold leading-relaxed line-clamp-3">
                     {article.excerpt}
                   </p>
                 </div>
 
-                <div className="pt-2 border-t border-slate-100/80 flex items-center justify-between text-xs font-black text-teal-700 group-hover:text-teal-900 transition-colors">
+                <div className="pt-2 border-t border-slate-100/80 dark:border-slate-800/80 flex items-center justify-between text-xs font-black text-teal-700 dark:text-teal-400 group-hover:text-teal-900 dark:group-hover:text-teal-300 transition-colors">
                   <span>Selengkapnya</span>
                   <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
                 </div>
@@ -480,7 +499,7 @@ export default async function ClinicHomePage() {
             href="/services"
             className="px-8 py-3.5 rounded-2xl bg-teal-700 hover:bg-teal-800 hover:scale-[1.02] active:scale-[0.98] text-white font-black text-xs md:text-sm shadow-md hover:shadow-teal-900/10 transition-all uppercase tracking-wider"
           >
-            Lihat Semua Artikel
+            Lihat Semua Layanan
           </Link>
         </div>
       </section>
@@ -506,20 +525,20 @@ export default async function ClinicHomePage() {
       </section>
 
       {/* 9. INDONESIAN COVERAGE MAP SECTION */}
-      <section className="space-y-8 max-w-6xl mx-auto px-4 scroll-mt-24 border-t border-slate-200/50 pt-16">
+      <section className="space-y-8 max-w-6xl mx-auto px-4 scroll-mt-24 border-t border-slate-200/50 dark:border-slate-800/50 pt-16">
         <div className="text-center space-y-2">
-          <span className="text-[10px] font-black uppercase tracking-widest text-teal-650">Wilayah Layanan</span>
-          <h2 className="text-3xl font-black font-outfit text-slate-800 tracking-tight leading-none uppercase">
+          <span className="text-[10px] font-black uppercase tracking-widest text-teal-650 dark:text-teal-400">Wilayah Layanan</span>
+          <h2 className="text-3xl font-black font-outfit text-slate-800 dark:text-slate-100 tracking-tight leading-none uppercase">
             Hub Kantor Layanan Kami
           </h2>
           <div className="w-12 h-1 bg-teal-600 rounded-full mx-auto mt-2" />
         </div>
 
-        <InteractiveIndonesianMap />
+        <InteractiveIndonesianMap initialBranches={branches} whatsappNumber={whatsappNumber} />
       </section>
 
       {/* 10. FLOATING UTILITIES */}
-      <FloatingActions />
+      <FloatingActions whatsappNumber={whatsappNumber} defaultMessage={settings["whatsapp_default_message"]} />
 
     </div>
   );

@@ -3,7 +3,7 @@ import { Inter, Outfit } from "next/font/google";
 import "./globals.css";
 import Link from "next/link";
 import * as Lucide from "lucide-react";
-import { fetchPublicPage, fetchPublicServices, Service } from "@/lib/api";
+import { fetchPublicPage, fetchPublicServices, fetchPublicSettings, Service } from "@/lib/api";
 import Header from "@/app/components/Header";
 
 export const dynamic = "force-dynamic";
@@ -19,8 +19,8 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Salam Homecare | Portal Layanan Medis & Keperawatan di Rumah",
-  description: "Menghadirkan layanan medis, perawat visit ke rumah, dan apotek online 24 jam untuk keluarga tercinta Anda secara praktis dan berlisensi resmi.",
+  title: "Klinik Amelia Medica | Layanan Perawatan Kesehatan & Klinik Pratama",
+  description: "Menghadirkan layanan medis, perawat visit ke rumah, dokter spesialis, dan klinik pratama untuk keluarga tercinta Anda secara praktis dan berlisensi resmi.",
 };
 
 export default async function RootLayout({
@@ -30,21 +30,25 @@ export default async function RootLayout({
 }>) {
   let homePage = null;
   let services: Service[] = [];
+  let settings: Record<string, string> = {};
 
   try {
-    homePage = await fetchPublicPage("home");
+    const [pageRes, servicesRes, settingsRes] = await Promise.allSettled([
+      fetchPublicPage("home"),
+      fetchPublicServices(),
+      fetchPublicSettings(),
+    ]);
+    if (pageRes.status === "fulfilled") homePage = pageRes.value;
+    if (servicesRes.status === "fulfilled") services = servicesRes.value;
+    if (settingsRes.status === "fulfilled") settings = settingsRes.value;
   } catch (e) {
-    console.warn("Failed to fetch home page for global settings:", e);
+    console.warn("Failed to fetch layout dependencies:", e);
   }
 
-  try {
-    services = await fetchPublicServices();
-  } catch (e) {
-    console.warn("Failed to fetch services list for header dropdown:", e);
-  }
-
-  const LogoIcon = (Lucide as any)[homePage?.logo_icon || "Activity"] || Lucide.Activity;
-  const companyName = homePage?.company_name || "Salam Homecare";
+  const companyName = settings["company_name"] || homePage?.company_name || "Klinik Amelia Medica";
+  const emergencyPhone = settings["emergency_phone"] || settings["whatsapp_number"] || "628983854000";
+  const siteLogo = settings["site_logo"] || "/Logo-Persegi-Panjang.jpeg";
+  const siteLogoSquare = settings["site_logo_square"] || settings["site_logo"] || "/Logo-Persegi.jpeg";
 
   return (
     <html lang="id" className={`${outfit.variable} ${inter.variable}`}>
@@ -54,7 +58,7 @@ export default async function RootLayout({
         <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-teal-500/5 rounded-full blur-3xl pointer-events-none -z-10" />
 
         {/* Global Navigation Header Component */}
-        <Header companyName={companyName} services={services} />
+        <Header companyName={companyName} services={services} emergencyPhone={emergencyPhone} logoUrl={siteLogo} />
 
         {/* Main Content Area */}
         <main className="flex-1 w-full max-w-7xl mx-auto px-6 py-8 relative">
@@ -64,11 +68,13 @@ export default async function RootLayout({
         {/* Global Footer (Image 1 footer links) */}
         <footer className="w-full border-t border-slate-200 dark:border-slate-800/80 bg-white dark:bg-slate-900 py-12 mt-auto">
           <div className="max-w-7xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-6 text-sm text-slate-500 dark:text-slate-400">
-            <div className="flex items-center gap-2">
-              <div className="w-6 h-6 rounded-md bg-teal-600 flex items-center justify-center opacity-75">
-                <LogoIcon className="w-3.5 h-3.5 text-white" />
-              </div>
-              <span className="font-outfit font-bold text-teal-800 dark:text-teal-400">{companyName}</span>
+            <div className="flex items-center gap-3">
+              <img
+                src={siteLogoSquare}
+                alt={companyName}
+                className="w-10 h-10 object-contain rounded-xl shadow-xs border border-slate-100 dark:border-slate-800 bg-white"
+              />
+              <span className="font-outfit font-bold text-teal-800 dark:text-teal-400 text-base">{companyName}</span>
             </div>
             
             {/* Clinical footer links */}

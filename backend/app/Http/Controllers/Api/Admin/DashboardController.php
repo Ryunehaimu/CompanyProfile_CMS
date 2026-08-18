@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Api\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Article;
+use App\Models\Branch;
 use App\Models\Doctor;
 use App\Models\Faq;
 use App\Models\Navigation;
@@ -10,6 +12,7 @@ use App\Models\Page;
 use App\Models\Product;
 use App\Models\PromoBanner;
 use App\Models\Service;
+use App\Models\SiteSetting;
 use App\Models\Testimonial;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
@@ -35,6 +38,9 @@ class DashboardController extends Controller
         $avgRating = Testimonial::avg('rating') ? round((float) Testimonial::avg('rating'), 1) : 5.0;
         $faqsCount = Faq::count();
         $navigationsCount = Navigation::count();
+        $articlesCount = Article::count();
+        $branchesCount = Branch::count();
+        $settingsCount = SiteSetting::count();
 
         // 2. Recent Updated Records
         $recentPages = Page::select('id', 'title', 'slug', 'updated_at')
@@ -83,6 +89,9 @@ class DashboardController extends Controller
                     'average_rating' => $avgRating,
                     'faqs' => $faqsCount,
                     'navigations' => $navigationsCount,
+                    'articles' => $articlesCount,
+                    'branches' => $branchesCount,
+                    'settings' => $settingsCount,
                 ],
                 'recent' => [
                     'pages' => $recentPages,
@@ -98,7 +107,7 @@ class DashboardController extends Controller
                     'laravel_version' => 'Laravel ' . app()->version(),
                     'environment' => strtoupper(config('app.env', 'production')),
                     'server_time' => now()->toIso8601String(),
-                    'sanctum_status' => 'Active & Enforced',
+                    'jwt_auth' => 'HMAC-SHA256 (RFC 7519) Active',
                 ]
             ]
         ]);

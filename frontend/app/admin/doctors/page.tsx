@@ -277,7 +277,7 @@ export default function AdminDoctorsPage() {
             </div>
           ) : doctors.length === 0 ? (
             <div className="p-12 text-center text-slate-400 text-sm">
-              No doctors registered in HealthLine profile. Register one to begin.
+              Belum ada dokter terdaftar di profil Klinik Amelia Medica. Daftarkan dokter baru untuk memulai.
             </div>
           ) : (
             <div className="overflow-x-auto">

@@ -20,8 +20,11 @@ import {
   RotateCcw,
   CheckCircle2,
   ShieldAlert,
+  Newspaper,
+  MapPin,
+  Sliders,
 } from "lucide-react";
-import { adminLogout, adminExtendSession } from "@/lib/api";
+import { adminLogout, adminExtendSession, fetchPublicSettings } from "@/lib/api";
 
 const SESSION_TIMEOUT_MS = 10 * 60 * 1000; // 10 minutes
 const COUNTDOWN_SECONDS = 60; // 60 seconds grace period before auto-redirect
@@ -34,6 +37,7 @@ export default function AdminShell({
   const router = useRouter();
   const pathname = usePathname();
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
+  const [logoUrl, setLogoUrl] = useState<string>("/Logo-Persegi.jpeg");
 
   // Session Timeout State
   const [showSessionModal, setShowSessionModal] = useState(false);
@@ -46,8 +50,14 @@ export default function AdminShell({
   const countdownTimerRef = useRef<NodeJS.Timeout | null>(null);
   const isLoginPath = pathname === "/admin/login";
 
-  // Check authentication on client-side mount
+  // Check authentication on client-side mount & load dynamic logo
   useEffect(() => {
+    fetchPublicSettings().then(st => {
+      if (st && (st["site_logo_square"] || st["site_logo"])) {
+        setLogoUrl(st["site_logo_square"] || st["site_logo"]);
+      }
+    }).catch(() => {});
+
     const token = localStorage.getItem("admin_token");
 
     if (!token) {
@@ -195,13 +205,16 @@ export default function AdminShell({
   const navItems = [
     { label: "Overview", href: "/admin", exact: true, icon: LayoutDashboard },
     { label: "Pages", href: "/admin/pages", exact: false, icon: FileText },
-    { label: "Products", href: "/admin/products", exact: false, icon: ShoppingBag },
     { label: "Services", href: "/admin/services", exact: false, icon: Layers },
     { label: "Doctors", href: "/admin/doctors", exact: false, icon: User },
+    { label: "Products", href: "/admin/products", exact: false, icon: ShoppingBag },
+    { label: "Articles", href: "/admin/articles", exact: false, icon: Newspaper },
+    { label: "Branch Hubs", href: "/admin/branches", exact: false, icon: MapPin },
     { label: "Promo Banners", href: "/admin/banners", exact: false, icon: Megaphone },
     { label: "Testimonials", href: "/admin/testimonials", exact: false, icon: MessageSquare },
     { label: "FAQs", href: "/admin/faqs", exact: false, icon: HelpCircle },
     { label: "Nav Menus", href: "/admin/navigations", exact: false, icon: Settings },
+    { label: "Site Settings", href: "/admin/settings", exact: false, icon: Sliders },
   ];
 
   return (
@@ -281,13 +294,23 @@ export default function AdminShell({
       {/* Admin Sidebar Navigation */}
       <aside className="w-full lg:w-64 shrink-0 flex flex-col gap-4">
         <div className="p-6 rounded-2xl bg-white border border-slate-200 shadow-sm flex flex-col gap-6">
-          <div>
-            <span className="text-[10px] font-mono font-bold tracking-widest text-slate-400 uppercase block mb-1">
-              DASHBOARD
-            </span>
-            <h2 className="font-outfit font-extrabold text-2xl text-slate-800">
-              Salam Admin
-            </h2>
+          <div className="flex items-center gap-3">
+            <img
+              src={logoUrl || "/Logo-Persegi.jpeg"}
+              alt="Amelia Medica Clinic"
+              className="w-10 h-10 object-contain rounded-xl shadow-xs border border-slate-100 bg-white"
+              onError={(e) => {
+                (e.currentTarget as HTMLImageElement).src = "/Logo-Persegi.jpeg";
+              }}
+            />
+            <div>
+              <span className="text-[10px] font-mono font-bold tracking-widest text-slate-400 uppercase block leading-tight">
+                DASHBOARD
+              </span>
+              <h2 className="font-outfit font-extrabold text-xl text-slate-850 leading-tight">
+                Amelia Admin
+              </h2>
+            </div>
           </div>
 
           <nav className="flex flex-col gap-1 text-sm font-semibold">

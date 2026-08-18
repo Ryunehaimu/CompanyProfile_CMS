@@ -467,7 +467,7 @@ export default function AdminServicesPage() {
             </div>
           ) : services.length === 0 ? (
             <div className="p-12 text-center text-slate-400 text-sm">
-              No services registered in HealthLine profile. Create one to begin.
+              Belum ada layanan terdaftar di profil Klinik Amelia Medica. Buat layanan baru untuk memulai.
             </div>
           ) : (
             <div className="overflow-x-auto">

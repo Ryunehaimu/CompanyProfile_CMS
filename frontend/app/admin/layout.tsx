@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import AdminShell from "@/app/admin/components/AdminShell";
 
 export const metadata: Metadata = {
-  title: "Admin Dashboard | Salam Homecare Portal",
+  title: "Admin Dashboard | Klinik Amelia Medica Portal",
   description: "Administrative control portal for managing dynamic pages, medical services, catalog products, and clinical profiles.",
 };
 
