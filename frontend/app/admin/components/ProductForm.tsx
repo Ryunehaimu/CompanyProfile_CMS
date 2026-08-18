@@ -396,9 +396,7 @@ export default function ProductForm({ initialProduct }: ProductFormProps) {
               </label>
               <input
                 type="text"
-                {...register("meta_title", {
-                  maxLength: { value: 60, message: "Exceeds recommended 60 characters limit." },
-                })}
+                {...register("meta_title")}
                 className="w-full px-4 py-3 rounded-xl border border-slate-200 hover:border-slate-300 focus:border-teal-500 focus:ring-1 focus:ring-teal-500/20 text-slate-800 text-sm outline-none transition-all"
                 placeholder="e.g., Buy Advanced Omega-3"
               />
@@ -406,12 +404,6 @@ export default function ProductForm({ initialProduct }: ProductFormProps) {
               <div className="text-right text-[10px] font-bold text-slate-400 font-mono mt-1">
                 {watchedMetaTitle.length}/60
               </div>
-              {errors.meta_title && (
-                <span className="text-xs text-amber-500 font-semibold flex items-center gap-1 mt-1">
-                  <AlertCircle className="w-3.5 h-3.5" />
-                  {errors.meta_title.message}
-                </span>
-              )}
             </div>
 
             {/* Meta Description with counters */}
@@ -421,9 +413,7 @@ export default function ProductForm({ initialProduct }: ProductFormProps) {
               </label>
               <textarea
                 rows={4}
-                {...register("meta_description", {
-                  maxLength: { value: 160, message: "Exceeds recommended 160 characters limit." },
-                })}
+                {...register("meta_description")}
                 className="w-full px-4 py-3 rounded-xl border border-slate-200 hover:border-slate-300 focus:border-teal-500 focus:ring-1 focus:ring-teal-500/20 text-slate-800 text-sm outline-none transition-all resize-none leading-relaxed"
                 placeholder="Brief description for search engine results..."
               />
@@ -431,12 +421,6 @@ export default function ProductForm({ initialProduct }: ProductFormProps) {
               <div className="text-right text-[10px] font-bold text-slate-400 font-mono mt-1">
                 {watchedMetaDescription.length}/160
               </div>
-              {errors.meta_description && (
-                <span className="text-xs text-amber-500 font-semibold flex items-center gap-1 mt-1">
-                  <AlertCircle className="w-3.5 h-3.5" />
-                  {errors.meta_description.message}
-                </span>
-              )}
             </div>
           </div>
 
