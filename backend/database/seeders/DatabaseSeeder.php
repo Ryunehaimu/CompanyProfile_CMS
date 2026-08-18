@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
 use App\Models\Page;
 use App\Models\Product;
 use App\Models\Service;
@@ -12,7 +11,6 @@ use App\Models\PromoBanner;
 use App\Models\Testimonial;
 use App\Models\Faq;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\Hash;
 
 class DatabaseSeeder extends Seeder
 {
@@ -21,33 +19,24 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // 1. Create Default Admin User
-        User::updateOrCreate(
-            ['email' => 'admin@cms.com'],
-            [
-                'name' => 'Admin HealthLine',
-                'password' => Hash::make('password'),
-            ]
-        );
-
-        // 2. Create Dynamic HealthLine Pages
+        // 1. Create Dynamic Pages
         Page::updateOrCreate(
             ['slug' => 'company-profile'],
             [
-                'title' => 'Advanced Medical Services & Specialized Professionals',
-                'content' => "Providing state-of-the-art clinical clarity and compassionate care. Explore our range of specialized departments and book a consultation with our leading doctors.\n\nAt HealthLine Pro, our team of board-certified specialists is dedicated to providing the highest standard of clinical excellence. We pair top-tier medical expertise with modern, secure digital health records.",
-                'meta_title' => 'Advanced Medical Services & Doctors | HealthLine Pro',
-                'meta_description' => 'Meet our team of board-certified clinical specialists and book consultation appointments in Cardiology, Laboratory, Radiology, and Pediatrics.',
+                'title' => 'Salam Homecare - Layanan Medis & Homecare Terpercaya',
+                'content' => "Salam Homecare menghadirkan layanan kesehatan klinis dan homecare berkualitas tinggi langsung ke tempat Anda. Kami didukung oleh tim dokter berpengalaman, perawat dan bidan berlisensi resmi Kemenkes RI.\n\nDengan 8 layanan spesialis terpadu mulai dari Poli Umum, Rumah Khitan, Poli Gigi, Homecare Gardenia, Perawatan Luka, Pelayanan Ibu & Anak, Beauty Clinic, hingga Physio & Pain Clinic, kami berkomitmen memberikan perawatan medis yang steril, aman, dan nyaman untuk seluruh keluarga.",
+                'meta_title' => 'Profil Perusahaan | Salam Homecare',
+                'meta_description' => 'Profil Salam Homecare, penyedia layanan medis dan perawatan kesehatan terpadu di rumah dengan tenaga medis berlisensi dan fasilitas higienis.',
             ]
         );
 
         Page::updateOrCreate(
             ['slug' => 'services'],
             [
-                'title' => 'Our Specialized Medical Care Departments',
-                'content' => "We offer comprehensive full-scale medical services across multiple specialties:\n\n1. **Cardiology**: Complete heart care including diagnostic imaging, preventative screenings, and advanced therapeutic interventions.\n2. **Laboratory**: State-of-the-art diagnostic testing with rapid turnaround times, ensuring accurate clinical clarity for optimal treatment planning.\n3. **Radiology**: Advanced imaging services including MRI, CT scans, and digital X-rays, providing detailed physiological insights.\n4. **Pediatrics**: Dedicated medical care for infants, children, and adolescents in a comforting environment designed to reduce anxiety.",
-                'meta_title' => 'Clinical Specialties & Lab Diagnostic Services - HealthLine Pro',
-                'meta_description' => 'Explore HealthLine Pro clinical services: advanced diagnostic cardiology, pathology lab screenings, high-definition radiology, and pediatric wellness.',
+                'title' => 'Layanan Medis & Perawatan Kesehatan Terpadu',
+                'content' => "Kami menyediakan 8 layanan kesehatan komprehensif dan terpercaya:\n\n1. **Poli Umum**: Pemeriksaan kesehatan umum, konsultasi medis primer, dan skrining awal.\n2. **Rumah Khitan**: Khitan modern anak dan dewasa metode klem & laser minim nyeri dan steril.\n3. **Poli Gigi**: Perawatan gigi dan mulut lengkap seperti scaling, tambal gigi, dan cabut gigi.\n4. **Homecare Gardenia**: Perawatan kesehatan intensif, pendampingan lansia, dan pasca rawat inap di rumah.\n5. **Perawatan Luka**: Spesialis perawatan luka diabetes (gangren), luka bakar, dan luka pasca bedah modern dressing.\n6. **Pelayanan Ibu dan Anak**: Pemeriksaan kehamilan, imunisasi, konsultasi laktasi, dan baby spa.\n7. **Beauty Clinic**: Perawatan estetika wajah premium seperti facial glowing, peeling, dan microneedling.\n8. **Physio and Pain Clinic**: Fisioterapi, terapi cedera olahraga, dan penanganan nyeri sendi kronis.",
+                'meta_title' => 'Layanan Kesehatan & Homecare Medis | Salam Homecare',
+                'meta_description' => 'Jelajahi 8 layanan medis unggulan: Poli Umum, Rumah Khitan, Poli Gigi, Homecare Gardenia, Perawatan Luka, Pelayanan Ibu dan Anak, Beauty Clinic, serta Physio and Pain Clinic.',
             ]
         );
 
@@ -64,11 +53,11 @@ class DatabaseSeeder extends Seeder
         Page::updateOrCreate(
             ['slug' => 'home'],
             [
-                'title' => 'Advanced Medical Services & Specialized Professionals',
-                'content' => 'Providing state-of-the-art clinical clarity and compassionate care. Explore our range of specialized departments and book a consultation with our leading doctors.',
-                'meta_title' => 'HealthLine Pro | Advanced Medical Clinic & Pharmacy',
-                'meta_description' => 'Providing state-of-the-art clinical clarity and compassionate care. Explore specialized departments and book a consultation with our leading doctors.',
-                'company_name' => 'HealthLine Pro',
+                'title' => 'Salam Homecare Layanan Perawatan Kesehatan di Rumah',
+                'content' => 'Menghadirkan kenyamanan klinik langsung ke dalam rumah Anda. Didukung oleh perawat bersertifikasi, steril, aman, dan siaga 24 jam melayani kebutuhan Anda.',
+                'meta_title' => 'Salam Homecare | Layanan Perawatan Kesehatan Premium di Rumah',
+                'meta_description' => 'Layanan homecare medis terlengkap dan terpercaya. Poli Umum, Rumah Khitan, Poli Gigi, Homecare Gardenia, Perawatan Luka, Pelayanan Ibu & Anak, Beauty Clinic, dan Physio & Pain Clinic.',
+                'company_name' => 'Salam Homecare',
                 'logo_icon' => 'Activity',
             ]
         );
@@ -170,7 +159,20 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        // 4. Create Clinical Services (Image 2)
+        // 4. Clean up any obsolete services and ensure ONLY the 8 authorized services exist in DB
+        $allowedSlugs = [
+            'poli-umum',
+            'rumah-khitan',
+            'poli-gigi',
+            'homecare-gardenia',
+            'perawatan-luka',
+            'pelayanan-ibu-anak',
+            'beauty-clinic',
+            'physio-pain-clinic',
+        ];
+        Service::whereNotIn('slug', $allowedSlugs)->delete();
+
+        // 4.1. Create/Update the 8 Clinical Services
         Service::updateOrCreate(
             ['slug' => 'poli-umum'],
             [
@@ -355,14 +357,14 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        // 5. Create Certified Doctor Specialists (Image 2)
+        // 5. Create Certified Doctor Specialists (matching the 8 clinical services)
         Doctor::updateOrCreate(
             ['name' => 'Dr. Sarah Jenkins'],
             [
                 'specialty' => 'Poli Umum',
                 'rating' => 4.8,
                 'reviews' => 120,
-                'availability' => "Mon, Wed, Fri\n09:00 AM - 04:30 PM",
+                'availability' => "Senin, Rabu, Jumat\n09:00 - 16:30 WIB",
                 'avatar' => 'https://images.unsplash.com/photo-1594824813573-246434e3b96f?q=80&w=200&auto=format&fit=crop',
             ]
         );
@@ -373,7 +375,7 @@ class DatabaseSeeder extends Seeder
                 'specialty' => 'Pelayanan Ibu dan Anak',
                 'rating' => 5.0,
                 'reviews' => 85,
-                'availability' => "Tue, Thu, Sat\n10:00 AM - 05:00 PM",
+                'availability' => "Selasa, Kamis, Sabtu\n10:00 - 17:00 WIB",
                 'avatar' => 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?q=80&w=200&auto=format&fit=crop',
             ]
         );
@@ -382,9 +384,9 @@ class DatabaseSeeder extends Seeder
             ['name' => 'Dr. Elena Rodriguez'],
             [
                 'specialty' => 'Beauty Clinic',
-                'rating' => 4.2,
+                'rating' => 4.9,
                 'reviews' => 60,
-                'availability' => "Mon - Thu\n08:00 AM - 02:00 PM",
+                'availability' => "Senin - Kamis\n08:00 - 14:00 WIB",
                 'avatar' => 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?q=80&w=200&auto=format&fit=crop',
             ]
         );
@@ -395,7 +397,18 @@ class DatabaseSeeder extends Seeder
                 'specialty' => 'Poli Umum',
                 'rating' => 4.9,
                 'reviews' => 210,
-                'availability' => "Weekdays\n09:00 AM - 05:00 PM",
+                'availability' => "Senin - Jumat\n09:00 - 17:00 WIB",
+                'avatar' => 'https://images.unsplash.com/photo-1537368910025-700350fe46c7?q=80&w=200&auto=format&fit=crop',
+            ]
+        );
+
+        Doctor::updateOrCreate(
+            ['name' => 'Dr. Hendra Pratama, Sp.B'],
+            [
+                'specialty' => 'Perawatan Luka',
+                'rating' => 4.9,
+                'reviews' => 115,
+                'availability' => "Senin, Rabu, Sabtu\n09:00 - 15:00 WIB",
                 'avatar' => 'https://images.unsplash.com/photo-1537368910025-700350fe46c7?q=80&w=200&auto=format&fit=crop',
             ]
         );
@@ -406,7 +419,7 @@ class DatabaseSeeder extends Seeder
                 'specialty' => 'Physio and Pain Clinic',
                 'rating' => 4.9,
                 'reviews' => 110,
-                'availability' => "Weekdays\n09:00 AM - 04:00 PM",
+                'availability' => "Senin - Jumat\n09:00 - 16:00 WIB",
                 'avatar' => 'https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?q=80&w=200&auto=format&fit=crop',
             ]
         );
@@ -417,7 +430,7 @@ class DatabaseSeeder extends Seeder
                 'specialty' => 'Beauty Clinic',
                 'rating' => 4.7,
                 'reviews' => 95,
-                'availability' => "Mon, Tue, Thu\n10:00 AM - 06:00 PM",
+                'availability' => "Senin, Selasa, Kamis\n10:00 - 18:00 WIB",
                 'avatar' => 'https://images.unsplash.com/photo-1591604021695-0c69b7c05981?q=80&w=200&auto=format&fit=crop',
             ]
         );
@@ -428,7 +441,7 @@ class DatabaseSeeder extends Seeder
                 'specialty' => 'Homecare Gardenia',
                 'rating' => 4.8,
                 'reviews' => 80,
-                'availability' => "Tue, Wed, Fri\n01:00 PM - 05:00 PM",
+                'availability' => "Selasa, Rabu, Jumat\n13:00 - 17:00 WIB",
                 'avatar' => 'https://images.unsplash.com/photo-1614608682850-e0d6ed316d47?q=80&w=200&auto=format&fit=crop',
             ]
         );
@@ -439,7 +452,7 @@ class DatabaseSeeder extends Seeder
                 'specialty' => 'Pelayanan Ibu dan Anak',
                 'rating' => 5.0,
                 'reviews' => 140,
-                'availability' => "Mon, Wed, Sat\n08:00 AM - 01:00 PM",
+                'availability' => "Senin, Rabu, Sabtu\n08:00 - 13:00 WIB",
                 'avatar' => 'https://images.unsplash.com/photo-1579684389782-64d84b5e901a?q=80&w=200&auto=format&fit=crop',
             ]
         );
@@ -450,7 +463,7 @@ class DatabaseSeeder extends Seeder
                 'specialty' => 'Physio and Pain Clinic',
                 'rating' => 4.6,
                 'reviews' => 75,
-                'availability' => "Wed, Thu\n09:00 AM - 03:00 PM",
+                'availability' => "Rabu, Kamis\n09:00 - 15:00 WIB",
                 'avatar' => 'https://images.unsplash.com/photo-1607990283143-e81e7a2c93ab?q=80&w=200&auto=format&fit=crop',
             ]
         );
@@ -461,7 +474,7 @@ class DatabaseSeeder extends Seeder
                 'specialty' => 'Poli Gigi',
                 'rating' => 4.9,
                 'reviews' => 90,
-                'availability' => "Tue, Fri\n10:00 AM - 04:00 PM",
+                'availability' => "Selasa, Jumat\n10:00 - 16:00 WIB",
                 'avatar' => 'https://images.unsplash.com/photo-1618498082410-b4aa22193b38?q=80&w=200&auto=format&fit=crop',
             ]
         );
@@ -472,7 +485,7 @@ class DatabaseSeeder extends Seeder
                 'specialty' => 'Rumah Khitan',
                 'rating' => 4.8,
                 'reviews' => 105,
-                'availability' => "Weekdays\n08:30 AM - 04:30 PM",
+                'availability' => "Senin - Jumat\n08:30 - 16:30 WIB",
                 'avatar' => 'https://images.unsplash.com/photo-1582750433449-6490e28c9f78?q=80&w=200&auto=format&fit=crop',
             ]
         );
@@ -573,7 +586,7 @@ class DatabaseSeeder extends Seeder
                 'role' => 'Keluarga Pasien Stroke',
                 'rating' => 5,
                 'content' => 'Keluarga kami sangat terbantu dengan layanan pasang selang NGT di rumah. Perawatnya sangat sabar, telaten, dan selalu menerapkan protokol steril dengan ketat. Kami tidak perlu lagi repot bolak-balik rumah sakit.',
-                'badge' => 'Layanan NGT',
+                'badge' => 'Homecare Gardenia',
             ]
         );
 
@@ -583,7 +596,7 @@ class DatabaseSeeder extends Seeder
                 'role' => 'Orang Tua Pasien Khitan',
                 'rating' => 5,
                 'content' => 'Dokter khitan homecare sangat ramah dan sabar. Anak saya awalnya ketakutan, tapi dengan teknik hipnoterapi dan tanpa jarum suntik, proses khitannya berjalan lancar sambil anak asyik main game. Luar biasa!',
-                'badge' => 'Khitan Homecare',
+                'badge' => 'Rumah Khitan',
             ]
         );
 
@@ -593,7 +606,7 @@ class DatabaseSeeder extends Seeder
                 'role' => 'Pasien Infus Booster',
                 'rating' => 5,
                 'content' => 'Setelah pulih dari sakit, saya mencoba infus Vitamin C multivitamin di rumah. Responnya sangat cepat, perawat langsung datang 1 jam setelah booking. Tubuh terasa segar kembali dan pegal-pegal langsung hilang.',
-                'badge' => 'Vitamin Booster',
+                'badge' => 'Poli Umum',
             ]
         );
 
@@ -603,7 +616,7 @@ class DatabaseSeeder extends Seeder
                 'role' => 'Keluarga Pasien Diabetes',
                 'rating' => 5,
                 'content' => 'Perawatan luka gangren diabetes ibu saya ditangani dengan sangat ahli oleh perawat Salam Homecare. Dengan balutan modern dressing, luka yang awalnya parah berangsur-angsur mengecil dan membaik.',
-                'badge' => 'Wound Care',
+                'badge' => 'Perawatan Luka',
             ]
         );
 
@@ -645,4 +658,3 @@ class DatabaseSeeder extends Seeder
         );
     }
 }
-

@@ -114,7 +114,7 @@ export default function AdminLoginPage() {
                   },
                 })}
                 className="w-full pl-11 pr-4 py-3 rounded-xl bg-slate-50/50 border border-slate-200 hover:border-slate-300 focus:border-teal-500 focus:ring-4 focus:ring-teal-500/10 text-slate-800 text-xs outline-none transition-all font-semibold placeholder-slate-400"
-                placeholder="admin@cms.com"
+                placeholder="name@example.com"
               />
             </div>
             {errors.email && (
@@ -167,18 +167,6 @@ export default function AdminLoginPage() {
             )}
           </button>
         </form>
-
-        {/* Demo Account Indicator Box */}
-        <div className="mt-8 pt-6 border-t border-slate-100 text-center text-[10px] text-slate-500 font-semibold flex flex-col items-center justify-center gap-1">
-          <span className="uppercase text-[8px] font-extrabold text-slate-400 tracking-wider">Clinical Demo Profile</span>
-          <div className="px-3 py-1.5 rounded-lg bg-teal-50/50 border border-teal-100/50 inline-flex items-center gap-1">
-            <span>Email: </span>
-            <span className="font-mono text-teal-800 font-bold">admin@cms.com</span>
-            <span className="mx-1 text-teal-300">|</span>
-            <span>Pass: </span>
-            <span className="font-mono text-teal-800 font-bold">password</span>
-          </div>
-        </div>
 
       </div>
     </div>
