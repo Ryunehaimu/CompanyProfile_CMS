@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\User;
 use App\Models\Page;
 use App\Models\Product;
 use App\Models\Service;
@@ -14,6 +15,7 @@ use App\Models\Article;
 use App\Models\Branch;
 use App\Models\SiteSetting;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
 
 class DatabaseSeeder extends Seeder
 {
@@ -22,6 +24,23 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        // 0. Default Admin Users
+        User::updateOrCreate(
+            ['email' => 'admin@ameliamedika.com'],
+            [
+                'name' => 'Admin Amelia Medika',
+                'password' => Hash::make('admin12345'),
+            ]
+        );
+
+        User::updateOrCreate(
+            ['email' => 'admin@klinikameliamedika.com'],
+            [
+                'name' => 'Admin Klinik Amelia Medika',
+                'password' => Hash::make('admin12345'),
+            ]
+        );
+
         // 1. Create Dynamic Pages
         Page::updateOrCreate(
             ['slug' => 'company-profile'],
