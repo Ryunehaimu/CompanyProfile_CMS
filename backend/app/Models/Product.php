@@ -28,14 +28,4 @@ class Product extends Model
         'stock_status',
         'publish_portal',
     ];
-
-    /**
-     * Get the route key for the model.
-     *
-     * @return string
-     */
-    public function getRouteKeyName()
-    {
-        return 'slug';
-    }
 }

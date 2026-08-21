@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\PublicController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\Admin\PageController as AdminPageController;
 use App\Http\Controllers\Api\Admin\ProductController as AdminProductController;
+use App\Http\Controllers\Api\Admin\ProductCategoryController as AdminProductCategoryController;
 use App\Http\Controllers\Api\Admin\NavigationController as AdminNavigationController;
 use App\Http\Controllers\Api\Admin\ServiceController as AdminServiceController;
 use App\Http\Controllers\Api\Admin\DoctorController as AdminDoctorController;
@@ -33,6 +34,7 @@ use Illuminate\Support\Facades\Route;
 // ==========================================
 Route::get('/pages/{slug}', [PublicController::class, 'getPage']);
 Route::get('/products', [PublicController::class, 'getProducts']);
+Route::get('/product-categories', [PublicController::class, 'getProductCategories']);
 Route::get('/navigations', [PublicController::class, 'getNavigations']);
 Route::get('/services', [PublicController::class, 'getServices']);
 Route::get('/doctors', [PublicController::class, 'getDoctors']);
@@ -64,6 +66,9 @@ Route::middleware('jwt.auth')->prefix('admin')->group(function () {
     
     // Product CRUD
     Route::apiResource('products', AdminProductController::class);
+
+    // Product Category CRUD
+    Route::apiResource('product-categories', AdminProductCategoryController::class);
 
     // Navigation CRUD
     Route::apiResource('navigations', AdminNavigationController::class);

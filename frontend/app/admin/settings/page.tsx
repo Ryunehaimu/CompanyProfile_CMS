@@ -340,17 +340,48 @@ export default function AdminSettingsPage() {
                   />
                 </div>
 
-                <div className="space-y-1.5 pt-1">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-5 pt-1">
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-bold text-slate-600 uppercase tracking-wider block">
+                      Tautan Google Maps (Tombol Petunjuk Arah)
+                    </label>
+                    <input
+                      type="text"
+                      value={settings["google_maps_url"] || ""}
+                      onChange={(e) => handleChange("google_maps_url", e.target.value)}
+                      placeholder="https://maps.app.goo.gl/..."
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-teal-500 focus:ring-1 focus:ring-teal-500/20 text-slate-800 font-mono text-xs"
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-bold text-slate-600 uppercase tracking-wider block">
+                      Catatan Fasilitas Parkir / Layanan
+                    </label>
+                    <input
+                      type="text"
+                      value={settings["clinic_parking_note"] || ""}
+                      onChange={(e) => handleChange("clinic_parking_note", e.target.value)}
+                      placeholder="Tersedia Area Parkir Nyaman & Gratis"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-teal-500 focus:ring-1 focus:ring-teal-500/20 text-slate-800 font-semibold outline-none text-xs"
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-1.5 pt-2">
                   <label className="text-xs font-bold text-slate-600 uppercase tracking-wider block">
-                    Tautan Google Maps
+                    Google Maps Embed Iframe URL (Peta Interaktif Halaman Profil)
                   </label>
                   <input
                     type="text"
-                    value={settings["google_maps_url"] || ""}
-                    onChange={(e) => handleChange("google_maps_url", e.target.value)}
-                    placeholder="https://maps.app.goo.gl/..."
+                    value={settings["google_maps_embed_url"] || ""}
+                    onChange={(e) => handleChange("google_maps_embed_url", e.target.value)}
+                    placeholder="https://www.google.com/maps/embed?pb=..."
                     className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-teal-500 focus:ring-1 focus:ring-teal-500/20 text-slate-800 font-mono text-xs"
                   />
+                  <p className="text-[11px] text-slate-400">
+                    Sematkan link embed dari Google Maps (hanya bagian URL di dalam <code>src=&quot;...&quot;</code>).
+                  </p>
                 </div>
               </div>
             </div>

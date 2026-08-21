@@ -252,9 +252,77 @@ export default async function DynamicPage({ params }: Props) {
   // PREMIUM CUSTOM LANDING PAGE FOR COMPANY-PROFILE (ABOUT US)
   // ========================================================
   if (slug === "company-profile") {
-    const paragraphs = page.content.split("\n\n").map(p => p.trim()).filter(Boolean);
-    const heroText = paragraphs[0] || "Providing state-of-the-art clinical clarity and compassionate care.";
-    const visionParagraphs = paragraphs.slice(1);
+    const paragraphs = page.content ? page.content.split("\n\n").map(p => p.trim()).filter(Boolean) : [];
+    const heroText = paragraphs[0] || "Menghadirkan pelayanan kesehatan komprehensif, bermutu tinggi, dan terjangkau bagi masyarakat.";
+    
+    // 1. Visi Misi
+    const visionBadge = settings["profile_vision_badge"] || "Tentang Kami";
+    const visionTitle = settings["profile_vision_title"] || "Visi & Dedikasi Pelayanan Kami";
+    const visionContentRaw = settings["profile_vision_content"] || (paragraphs.length > 1 ? paragraphs.slice(1).join("\n\n") : "");
+    const visionParagraphs = visionContentRaw
+      ? visionContentRaw.split("\n\n").map(p => p.trim()).filter(Boolean)
+      : (paragraphs.length > 1 ? paragraphs.slice(1) : []);
+    
+    const rawBenefits = settings["profile_vision_benefits"] || 
+      "Obat & vitamin bebas bersertifikat resmi BPOM\nPeralatan medis steril standar rumah sakit\nDokter & tenaga medis berlisensi Kemenkes aktif\nLayanan konsultasi dan tindakan medis profesional";
+    const visionBenefits = rawBenefits.split("\n").map(b => b.trim()).filter(Boolean);
+
+    // Strip Stats
+    const stripStats = [
+      { value: settings["profile_stat1_value"] || "15+", label: settings["profile_stat1_label"] || "Tahun Pengalaman", icon: Award },
+      { value: settings["profile_stat2_value"] || "10k+", label: settings["profile_stat2_label"] || "Pasien Terawat", icon: Users },
+      { value: settings["profile_stat3_value"] || "50+", label: settings["profile_stat3_label"] || "Tenaga Medis Profesional", icon: ShieldCheck },
+      { value: settings["profile_stat4_value"] || "24/7", label: settings["profile_stat4_label"] || "Layanan Siaga 24/7", icon: Activity }
+    ];
+
+    // 2. Jam Operasional
+    const hoursTitle = settings["profile_hours_title"] || "Jam Operasional Layanan";
+    const operationalHours = [
+      { day: settings["profile_hours_weekday_label"] || "Senin - Jumat", time: settings["profile_hours_weekday_time"] || "08:00 - 21:00 WIB" },
+      { day: settings["profile_hours_weekend_label"] || "Sabtu - Minggu", time: settings["profile_hours_weekend_time"] || "08:00 - 20:00 WIB" },
+      { day: settings["profile_hours_holiday_label"] || "Hari Libur Nasional", time: settings["profile_hours_holiday_time"] || "Buka (Sesuai Jadwal Siaga)" }
+    ];
+
+    // 3. Layanan Konsultasi & Janji Temu
+    const consultationTag = settings["profile_consultation_tag"] || "Layanan Konsultasi & Janji Temu";
+    const consultationNote = settings["profile_consultation_note"] || "Hubungi staf dan koordinator medis kami secara cepat melalui WhatsApp resmi.";
+    const consultationCta = settings["profile_consultation_cta"] || "Hubungi WhatsApp Kami";
+
+    // 4. Fasilitas & Galeri Klinik
+    const facilitiesBadge = settings["facilities_badge"] || "Fasilitas Kami";
+    const facilitiesTitle = settings["facilities_title"] || "Fasilitas & Galeri Klinik";
+    const facilitiesDesc = settings["facilities_description"] || "Kami menghadirkan kenyamanan klinik modern dengan standar kebersihan dan sterilisasi alat medis yang ketat.";
+    
+    const facilities = [
+      {
+        title: settings["facility_1_title"] || "Lobi & Resepsionis",
+        desc: settings["facility_1_desc"] || "Ruang tunggu yang luas, bersih, dan berpendingin udara demi kenyamanan Anda.",
+        img: settings["facility_1_image"] || "https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?q=80&w=600&auto=format&fit=crop"
+      },
+      {
+        title: settings["facility_2_title"] || "Ruang Tindakan Medis",
+        desc: settings["facility_2_desc"] || "Peralatan medis steril 100% berstandar tinggi untuk tindakan medis minor.",
+        img: settings["facility_2_image"] || "https://images.unsplash.com/photo-1516549655169-df83a0774514?q=80&w=600&auto=format&fit=crop"
+      },
+      {
+        title: settings["facility_3_title"] || "Poli Dental Estetika",
+        desc: settings["facility_3_desc"] || "Dilengkapi dental unit terbaru dan sistem sterilisasi dental modern.",
+        img: settings["facility_3_image"] || "https://images.unsplash.com/photo-1629909615184-74f495363b67?q=80&w=600&auto=format&fit=crop"
+      },
+      {
+        title: settings["facility_4_title"] || "Ruang Konsultasi Privat",
+        desc: settings["facility_4_desc"] || "Ruangan konsultasi yang nyaman untuk berkonsultasi secara privat dengan dokter.",
+        img: settings["facility_4_image"] || "https://images.unsplash.com/photo-1629909613654-28e377c37b09?q=80&w=600&auto=format&fit=crop"
+      }
+    ];
+
+    // 5. Lokasi & Alamat Klinik
+    const locationBadge = settings["location_badge"] || "Temukan Kami";
+    const locationTitle = settings["location_title"] || "Lokasi & Alamat Klinik";
+    const locationDesc = settings["location_description"] || `Lokasi ${siteName} berada di posisi strategis untuk memudahkan akses pelayanan kesehatan bagi seluruh masyarakat.`;
+    const googleMapsEmbedUrl = settings["google_maps_embed_url"] || "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3966.521260322283!2d106.9248!3d-6.1947!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zNsKwMTEnNDAuOSJTIDEwNsKwNTUnMjkuMyJF!5e0!3m2!1sid!2sid!4v1700000000000!5m2!1sid!2sid";
+    const googleMapsUrl = settings["google_maps_url"] || `https://maps.google.com/?q=${encodeURIComponent(siteName + " " + clinicAddress)}`;
+    const clinicParkingNote = settings["clinic_parking_note"] || "Tersedia Area Parkir Nyaman & Gratis";
 
     return (
       <div className="space-y-16 py-4 md:py-8 text-slate-700 max-w-6xl mx-auto">
@@ -297,12 +365,7 @@ export default async function DynamicPage({ params }: Props) {
 
         {/* CLINICAL STRIP STATS */}
         <section className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
-          {[
-            { value: "15+", label: "Tahun Pengalaman", icon: Award },
-            { value: "10k+", label: "Pasien Terawat", icon: Users },
-            { value: "50+", label: "Tenaga Medis Profesional", icon: ShieldCheck },
-            { value: "24/7", label: "Layanan Siaga 24/7", icon: Activity }
-          ].map((stat, i) => {
+          {stripStats.map((stat, i) => {
             const Icon = stat.icon;
             return (
               <div
@@ -324,9 +387,9 @@ export default async function DynamicPage({ params }: Props) {
 
           <div className="lg:col-span-7 space-y-6">
             <div className="space-y-2">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-teal-650">Tentang Kami</span>
+              <span className="text-[10px] font-bold uppercase tracking-wider text-teal-600">{visionBadge}</span>
               <h2 className="font-outfit font-extrabold text-3xl text-slate-800 tracking-tight">
-                Visi & Dedikasi Pelayanan Kami
+                {visionTitle}
               </h2>
             </div>
 
@@ -346,12 +409,7 @@ export default async function DynamicPage({ params }: Props) {
 
             {/* Quick checklist */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-4">
-              {[
-                "Obat & vitamin bebas bersertifikat resmi BPOM",
-                "Peralatan medis steril standar rumah sakit",
-                "Dokter & tenaga medis berlisensi Kemenkes aktif",
-                "Layanan konsultasi dan tindakan medis profesional"
-              ].map((text, i) => (
+              {visionBenefits.map((text, i) => (
                 <div key={i} className="flex items-center gap-2.5 text-xs md:text-sm text-slate-600 font-semibold">
                   <div className="w-5 h-5 rounded-full bg-teal-50 border border-teal-100 flex items-center justify-center shrink-0">
                     <span className="text-[10px] text-teal-700 font-extrabold">✓</span>
@@ -366,15 +424,11 @@ export default async function DynamicPage({ params }: Props) {
           <div className="lg:col-span-5 bg-gradient-to-tr from-teal-50/50 to-emerald-50/20 dark:from-slate-900/90 dark:to-slate-950/80 border border-teal-100/60 dark:border-slate-800/80 p-6 rounded-2xl space-y-6 shadow-sm">
             <h3 className="font-outfit font-extrabold text-lg text-teal-900 dark:text-teal-400 flex items-center gap-2 border-b border-teal-100/40 dark:border-slate-800/50 pb-3">
               <Clock className="w-5 h-5 text-teal-700 dark:text-teal-400 animate-pulse shrink-0" />
-              Jam Operasional Layanan
+              {hoursTitle}
             </h3>
 
             <div className="divide-y divide-teal-100/50 dark:divide-slate-800/60 text-xs font-semibold text-slate-700 dark:text-slate-350">
-              {[
-                { day: "Senin - Jumat", time: "08:00 - 21:00 WIB" },
-                { day: "Sabtu - Minggu", time: "08:00 - 20:00 WIB" },
-                { day: "Hari Libur Nasional", time: "Buka (Sesuai Jadwal Siaga)" }
-              ].map((item, i) => (
+              {operationalHours.map((item, i) => (
                 <div key={i} className="py-3 flex justify-between gap-4">
                   <span className="font-bold text-slate-600 dark:text-slate-400">{item.day}</span>
                   <span className="text-teal-800 dark:text-teal-400 font-mono font-bold">{item.time}</span>
@@ -383,10 +437,10 @@ export default async function DynamicPage({ params }: Props) {
             </div>
 
             <div className="p-4 rounded-xl bg-teal-700 text-white space-y-2 text-xs shadow-inner">
-              <span className="font-extrabold uppercase tracking-widest block text-[9px] text-teal-300">Layanan Konsultasi & Janji Temu</span>
-              <p className="font-medium text-teal-50/90 leading-relaxed">Hubungi staf dan koordinator medis kami secara cepat melalui WhatsApp resmi.</p>
+              <span className="font-extrabold uppercase tracking-widest block text-[9px] text-teal-300">{consultationTag}</span>
+              <p className="font-medium text-teal-50/90 leading-relaxed">{consultationNote}</p>
               <a href={`https://wa.me/${whatsappNumber}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-bold hover:underline pt-1 text-white">
-                Hubungi WhatsApp Kami <ChevronRight className="w-3.5 h-3.5 text-teal-300" />
+                {consultationCta} <ChevronRight className="w-3.5 h-3.5 text-teal-300" />
               </a>
             </div>
           </div>
@@ -395,38 +449,17 @@ export default async function DynamicPage({ params }: Props) {
         {/* FASILITAS & GALERI KLINIK */}
         <section className="space-y-8">
           <div className="space-y-2">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-teal-650">Fasilitas Kami</span>
+            <span className="text-[10px] font-bold uppercase tracking-wider text-teal-600">{facilitiesBadge}</span>
             <h2 className="font-outfit font-extrabold text-3xl text-slate-800 tracking-tight uppercase">
-              Fasilitas & Galeri Klinik
+              {facilitiesTitle}
             </h2>
             <p className="text-slate-500 text-sm">
-              Kami menghadirkan kenyamanan klinik modern dengan standar kebersihan dan sterilisasi alat medis yang ketat.
+              {facilitiesDesc}
             </p>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {[
-              {
-                title: "Lobi & Resepsionis",
-                desc: "Ruang tunggu yang luas, bersih, dan berpendingin udara demi kenyamanan Anda.",
-                img: "https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?q=80&w=600&auto=format&fit=crop"
-              },
-              {
-                title: "Ruang Tindakan Medis",
-                desc: "Peralatan medis steril 100% berstandar tinggi untuk tindakan medis minor.",
-                img: "https://images.unsplash.com/photo-1516549655169-df83a0774514?q=80&w=600&auto=format&fit=crop"
-              },
-              {
-                title: "Poli Dental Estetika",
-                desc: "Dilengkapi dental unit terbaru dan sistem sterilisasi dental modern.",
-                img: "https://images.unsplash.com/photo-1629909615184-74f495363b67?q=80&w=600&auto=format&fit=crop"
-              },
-              {
-                title: "Ruang Konsultasi Privat",
-                desc: "Ruangan konsultasi yang nyaman untuk berkonsultasi secara privat dengan dokter.",
-                img: "https://images.unsplash.com/photo-1629909613654-28e377c37b09?q=80&w=600&auto=format&fit=crop"
-              }
-            ].map((facility, i) => (
+            {facilities.map((facility, i) => (
               <div
                 key={i}
                 className="group bg-white border border-slate-200 rounded-3xl overflow-hidden shadow-sm hover:shadow-md transition-all duration-300 flex flex-col"
@@ -455,12 +488,12 @@ export default async function DynamicPage({ params }: Props) {
         {/* MAP & LOCATION EXPLANATION SECTION */}
         <section className="space-y-6">
           <div className="space-y-1">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-teal-650">Temukan Kami</span>
+            <span className="text-[10px] font-bold uppercase tracking-wider text-teal-600">{locationBadge}</span>
             <h2 className="font-outfit font-extrabold text-3xl text-slate-800 tracking-tight">
-              Lokasi & Alamat Klinik
+              {locationTitle}
             </h2>
             <p className="text-slate-500 text-sm">
-              Lokasi {siteName} berada di posisi strategis untuk memudahkan akses pelayanan kesehatan bagi seluruh masyarakat.
+              {locationDesc}
             </p>
           </div>
 
@@ -470,7 +503,7 @@ export default async function DynamicPage({ params }: Props) {
             <div className="lg:col-span-7 rounded-2xl overflow-hidden border border-slate-200 shadow-sm relative min-h-[350px] bg-slate-100 flex">
               <iframe
                 title="Clinic Location Map"
-                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3966.521260322283!2d106.9248!3d-6.1947!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zNsKwMTEnNDAuOSJTIDEwNsKwNTUnMjkuMyJF!5e0!3m2!1sid!2sid!4v1700000000000!5m2!1sid!2sid"
+                src={googleMapsEmbedUrl}
                 className="w-full h-full border-0 absolute inset-0"
                 allowFullScreen={true}
                 loading="lazy"
@@ -505,7 +538,7 @@ export default async function DynamicPage({ params }: Props) {
                   </div>
                   <div className="flex items-center gap-3 text-emerald-700">
                     <Clock className="w-4 h-4 text-emerald-600 shrink-0 animate-pulse" />
-                    <span>Tersedia Area Parkir Nyaman & Gratis</span>
+                    <span>{clinicParkingNote}</span>
                   </div>
                 </div>
               </div>
@@ -513,7 +546,7 @@ export default async function DynamicPage({ params }: Props) {
               {/* Action Buttons to trigger Directions or Public Navigation */}
               <div className="pt-4 border-t border-slate-100 flex gap-3">
                 <a
-                  href={`https://maps.google.com/?q=${encodeURIComponent(siteName + " " + clinicAddress)}`}
+                  href={googleMapsUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex-1 py-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-center font-bold text-xs text-slate-700 transition-colors flex items-center justify-center gap-2 shadow-sm"

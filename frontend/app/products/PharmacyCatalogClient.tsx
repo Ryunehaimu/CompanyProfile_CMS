@@ -1,16 +1,22 @@
 "use client";
 
 import { useState } from "react";
-import { Product } from "@/lib/api";
-import { ExternalLink, Search, X, ShoppingBag } from "lucide-react";
+import { Product, ProductCategory } from "@/lib/api";
+import { ExternalLink, Search, X, ShoppingBag, Tag } from "lucide-react";
 
 interface PharmacyCatalogClientProps {
   initialProducts: Product[];
+  initialCategories?: ProductCategory[];
   pageContent: any;
 }
 
-export default function PharmacyCatalogClient({ initialProducts, pageContent }: PharmacyCatalogClientProps) {
+export default function PharmacyCatalogClient({
+  initialProducts,
+  initialCategories = [],
+  pageContent,
+}: PharmacyCatalogClientProps) {
   const [products] = useState<Product[]>(initialProducts);
+  const [categories] = useState<ProductCategory[]>(initialCategories);
   const [activeCategory, setActiveCategory] = useState<string>("ALL");
   const [sortOption, setSortOption] = useState<string>("rekomendasi");
   const [searchQuery, setSearchQuery] = useState<string>("");
@@ -22,13 +28,14 @@ export default function PharmacyCatalogClient({ initialProducts, pageContent }: 
     return parseInt(clean, 10) || 0;
   };
 
-  // Categories list definition
-  const categories = [
-    { label: "Semua Produk", value: "ALL" },
-    { label: "Pereda Nyeri", value: "PEREDA NYERI" },
-    { label: "Batuk & Pilek", value: "BATUK & PILEK" },
-    { label: "Suplemen", value: "SUPLEMEN KESEHATAN" }
-  ];
+  // Helper to calculate product count for a given category name/slug
+  const getCategoryProductCount = (catName: string, catSlug?: string): number => {
+    return products.filter((p) => {
+      if (p.publish_portal === false) return false;
+      const pCat = (p.category || "").toLowerCase();
+      return pCat === catName.toLowerCase() || (catSlug && pCat === catSlug.toLowerCase());
+    }).length;
+  };
 
   // Filtering Logic
   const filteredProducts = products.filter((product) => {
@@ -36,16 +43,16 @@ export default function PharmacyCatalogClient({ initialProducts, pageContent }: 
     if (product.publish_portal === false) return false;
 
     // Search query check
-    const matchesSearch = 
-      product.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
+    const matchesSearch =
+      product.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
       (product.description || "").toLowerCase().includes(searchQuery.toLowerCase());
-    
+
     if (!matchesSearch) return false;
 
     // Category check
     if (activeCategory === "ALL") return true;
-    const category = product.category || "OBAT UMUM";
-    return category.toUpperCase() === activeCategory.toUpperCase();
+    const category = (product.category || "").toLowerCase();
+    return category === activeCategory.toLowerCase();
   });
 
   // Sorting Logic
@@ -64,6 +71,8 @@ export default function PharmacyCatalogClient({ initialProducts, pageContent }: 
     }
     return 0;
   });
+
+  const totalPublishedProducts = products.filter((p) => p.publish_portal !== false).length;
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
@@ -84,24 +93,56 @@ export default function PharmacyCatalogClient({ initialProducts, pageContent }: 
         {/* Categories Sidebar */}
         <div className="p-5 bg-white border border-slate-200 rounded-2xl shadow-sm space-y-4">
           <h3 className="font-outfit font-bold text-sm text-slate-800 uppercase tracking-wider border-b border-slate-100 pb-2.5 flex items-center gap-2">
-            <ShoppingBag className="w-4 h-4 text-teal-650" />
+            <ShoppingBag className="w-4 h-4 text-teal-600" />
             Kategori Produk
           </h3>
-          
+
           <nav className="flex flex-col gap-1.5 text-sm font-semibold">
+            {/* All Products button */}
+            <button
+              onClick={() => setActiveCategory("ALL")}
+              className={`w-full flex items-center justify-between px-4 py-2.5 rounded-xl transition-all font-bold text-xs ${
+                activeCategory === "ALL"
+                  ? "bg-teal-700 text-white shadow-sm"
+                  : "text-slate-600 hover:bg-slate-50 hover:text-slate-800"
+              }`}
+            >
+              <span>Semua Produk</span>
+              <span
+                className={`text-[10px] px-2 py-0.5 rounded-full font-mono ${
+                  activeCategory === "ALL"
+                    ? "bg-teal-800/80 text-teal-100"
+                    : "bg-slate-100 text-slate-500"
+                }`}
+              >
+                {totalPublishedProducts}
+              </span>
+            </button>
+
+            {/* Dynamic categories from DB */}
             {categories.map((cat) => {
-              const isActive = activeCategory === cat.value;
+              const isActive = activeCategory.toLowerCase() === cat.name.toLowerCase();
+              const count = getCategoryProductCount(cat.name, cat.slug);
               return (
                 <button
-                  key={cat.value}
-                  onClick={() => setActiveCategory(cat.value)}
-                  className={`w-full text-left px-4 py-2.5 rounded-xl transition-all font-bold ${
-                    isActive 
+                  key={cat.id}
+                  onClick={() => setActiveCategory(cat.name)}
+                  className={`w-full flex items-center justify-between px-4 py-2.5 rounded-xl transition-all font-bold text-xs ${
+                    isActive
                       ? "bg-teal-700 text-white shadow-sm"
                       : "text-slate-600 hover:bg-slate-50 hover:text-slate-800"
                   }`}
                 >
-                  {cat.label}
+                  <span className="truncate">{cat.name}</span>
+                  <span
+                    className={`text-[10px] px-2 py-0.5 rounded-full font-mono shrink-0 ml-2 ${
+                      isActive
+                        ? "bg-teal-800/80 text-teal-100"
+                        : "bg-slate-100 text-slate-500"
+                    }`}
+                  >
+                    {count}
+                  </span>
                 </button>
               );
             })}

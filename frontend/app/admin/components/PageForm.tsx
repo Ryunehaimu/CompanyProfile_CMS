@@ -28,7 +28,13 @@ import {
   CheckSquare,
   Square,
   ChevronRight,
-  ImageIcon
+  ImageIcon,
+  MapPin,
+  Clock,
+  Phone,
+  Mail,
+  Award,
+  ExternalLink
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -57,10 +63,16 @@ export default function PageForm({ initialPage }: PageFormProps) {
   } | null>(null);
 
   const isHomePage = initialPage?.slug === "home";
+  const isCompanyProfile = initialPage?.slug === "company-profile";
 
   // Tab state for Home page configuration
   const [homeTab, setHomeTab] = useState<
     "hero" | "about" | "problem_solution" | "team" | "services" | "articles"
+  >("hero");
+
+  // Tab state for Company Profile page configuration
+  const [profileTab, setProfileTab] = useState<
+    "hero" | "vision" | "hours" | "facilities" | "location"
   >("hero");
 
   // States for featured services and doctors on the homepage
@@ -69,57 +81,62 @@ export default function PageForm({ initialPage }: PageFormProps) {
   const [selectedServices, setSelectedServices] = useState<number[]>([]);
   const [selectedDoctors, setSelectedDoctors] = useState<number[]>([]);
 
-  // Homepage Site Settings State
+  // Homepage & Company Profile Site Settings State
   const [settings, setSettings] = useState<Record<string, string>>({});
 
   useEffect(() => {
-    if (isHomePage) {
-      const loadHomeData = async () => {
+    if (isHomePage || isCompanyProfile) {
+      const loadPageData = async () => {
         try {
-          const [svcs, docs, stData] = await Promise.all([
-            fetchAdminServices(),
-            fetchAdminDoctors(),
-            fetchAdminSettings(),
-          ]);
-
-          setAllServices(svcs);
-          setAllDoctors(docs);
-
-          // Set initial selected services
-          if (initialPage.featured_services && initialPage.featured_services.trim()) {
-            const sIds = initialPage.featured_services
-              .split(",")
-              .map((id) => parseInt(id.trim(), 10))
-              .filter((id) => !isNaN(id) && id > 0);
-            setSelectedServices(sIds);
-          } else {
-            setSelectedServices(svcs.map((s) => s.id));
+          const promises: Promise<any>[] = [fetchAdminSettings()];
+          if (isHomePage) {
+            promises.push(fetchAdminServices(), fetchAdminDoctors());
           }
+          const results = await Promise.all(promises);
+          const stData = results[0];
 
-          // Set initial selected doctors
-          if (initialPage.featured_doctors && initialPage.featured_doctors.trim()) {
-            const dIds = initialPage.featured_doctors
-              .split(",")
-              .map((id) => parseInt(id.trim(), 10))
-              .filter((id) => !isNaN(id) && id > 0);
-            setSelectedDoctors(dIds);
-          } else {
-            setSelectedDoctors(docs.map((d) => d.id));
+          if (isHomePage && results.length >= 3) {
+            const svcs = results[1];
+            const docs = results[2];
+            setAllServices(svcs);
+            setAllDoctors(docs);
+
+            // Set initial selected services
+            if (initialPage?.featured_services && initialPage.featured_services.trim()) {
+              const sIds = initialPage.featured_services
+                .split(",")
+                .map((id: string) => parseInt(id.trim(), 10))
+                .filter((id: number) => !isNaN(id) && id > 0);
+              setSelectedServices(sIds);
+            } else {
+              setSelectedServices(svcs.map((s: Service) => s.id));
+            }
+
+            // Set initial selected doctors
+            if (initialPage?.featured_doctors && initialPage.featured_doctors.trim()) {
+              const dIds = initialPage.featured_doctors
+                .split(",")
+                .map((id: string) => parseInt(id.trim(), 10))
+                .filter((id: number) => !isNaN(id) && id > 0);
+              setSelectedDoctors(dIds);
+            } else {
+              setSelectedDoctors(docs.map((d: Doctor) => d.id));
+            }
           }
 
           // Map settings
           const mapped: Record<string, string> = {};
-          stData.forEach((item) => {
+          stData.forEach((item: any) => {
             mapped[item.key] = item.value || "";
           });
           setSettings(mapped);
         } catch (e) {
-          console.error("Failed to load options for home page", e);
+          console.error("Failed to load options for page", e);
         }
       };
-      loadHomeData();
+      loadPageData();
     }
-  }, [initialPage, isHomePage]);
+  }, [initialPage, isHomePage, isCompanyProfile]);
 
   // Handle settings state change
   const handleSettingChange = (key: string, value: string) => {
@@ -206,8 +223,8 @@ export default function PageForm({ initialPage }: PageFormProps) {
         await createAdminPage(payload);
       }
 
-      // If home page, also save all section settings in bulk
-      if (isHomePage && Object.keys(settings).length > 0) {
+      // If home page or company profile, also save all section settings in bulk
+      if ((isHomePage || isCompanyProfile) && Object.keys(settings).length > 0) {
         await updateAdminSettingsBulk(settings);
       }
 
@@ -215,6 +232,8 @@ export default function PageForm({ initialPage }: PageFormProps) {
         success: true,
         message: isHomePage
           ? "Seluruh konfigurasi Beranda & Section CMS berhasil disimpan dan langsung aktif!"
+          : isCompanyProfile
+          ? "Seluruh konfigurasi Profil Klinik (Visi Misi, Jam Operasional, Fasilitas, dan Peta Lokasi) berhasil disimpan!"
           : "Halaman CMS berhasil disimpan di database backend!",
       });
 
@@ -281,11 +300,13 @@ export default function PageForm({ initialPage }: PageFormProps) {
             </span>
           </div>
           <h1 className="font-outfit font-extrabold text-3xl text-slate-800 tracking-tight">
-            {isHomePage ? "Konfigurasi Beranda Utama (Homepage CMS)" : initialPage ? `Configure ${initialPage.title}` : "Create Dynamic CMS Page"}
+            {isHomePage ? "Konfigurasi Beranda Utama (Homepage CMS)" : isCompanyProfile ? "Konfigurasi Profil Klinik (Company Profile CMS)" : initialPage ? `Configure ${initialPage.title}` : "Create Dynamic CMS Page"}
           </h1>
           <p className="text-slate-500 text-xs md:text-sm mt-1">
             {isHomePage
               ? "Kelola semua section, teks hero, checklist layanan unggulan, testimoni, dan banner beranda."
+              : isCompanyProfile
+              ? "Kelola visi misi, jam operasional, layanan janji temu WA, 4 fasilitas & galeri klinik, serta peta lokasi Google Maps."
               : "Kelola rute dinamis, teks konten, serta parameter Search Engine Optimization (SEO)."}
           </p>
         </div>
@@ -414,6 +435,76 @@ export default function PageForm({ initialPage }: PageFormProps) {
         </div>
       )}
 
+      {/* COMPANY PROFILE SECTION TABS */}
+      {isCompanyProfile && (
+        <div className="flex flex-wrap gap-2 border-b border-slate-200 pb-2">
+          <button
+            type="button"
+            onClick={() => setProfileTab("hero")}
+            className={`px-4 py-2.5 rounded-xl font-bold text-xs flex items-center gap-2 transition-all ${
+              profileTab === "hero"
+                ? "bg-teal-700 text-white shadow-sm"
+                : "bg-white text-slate-600 hover:bg-slate-100 border border-slate-200"
+            }`}
+          >
+            <Sparkles className="w-4 h-4" />
+            <span>1. Hero &amp; Pengantar</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setProfileTab("vision")}
+            className={`px-4 py-2.5 rounded-xl font-bold text-xs flex items-center gap-2 transition-all ${
+              profileTab === "vision"
+                ? "bg-teal-700 text-white shadow-sm"
+                : "bg-white text-slate-600 hover:bg-slate-100 border border-slate-200"
+            }`}
+          >
+            <Award className="w-4 h-4" />
+            <span>2. Visi, Misi &amp; Statistik</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setProfileTab("hours")}
+            className={`px-4 py-2.5 rounded-xl font-bold text-xs flex items-center gap-2 transition-all ${
+              profileTab === "hours"
+                ? "bg-teal-700 text-white shadow-sm"
+                : "bg-white text-slate-600 hover:bg-slate-100 border border-slate-200"
+            }`}
+          >
+            <Clock className="w-4 h-4" />
+            <span>3. Jam Operasional &amp; Janji Temu</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setProfileTab("facilities")}
+            className={`px-4 py-2.5 rounded-xl font-bold text-xs flex items-center gap-2 transition-all ${
+              profileTab === "facilities"
+                ? "bg-teal-700 text-white shadow-sm"
+                : "bg-white text-slate-600 hover:bg-slate-100 border border-slate-200"
+            }`}
+          >
+            <Building2 className="w-4 h-4" />
+            <span>4. Fasilitas &amp; Galeri</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setProfileTab("location")}
+            className={`px-4 py-2.5 rounded-xl font-bold text-xs flex items-center gap-2 transition-all ${
+              profileTab === "location"
+                ? "bg-teal-700 text-white shadow-sm"
+                : "bg-white text-slate-600 hover:bg-slate-100 border border-slate-200"
+            }`}
+          >
+            <MapPin className="w-4 h-4" />
+            <span>5. Lokasi, Peta &amp; Kontak</span>
+          </button>
+        </div>
+      )}
+
       {/* MAIN FORM GRID */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         {/* Left Side: Content Editor */}
@@ -422,16 +513,18 @@ export default function PageForm({ initialPage }: PageFormProps) {
           {/* ======================================================== */}
           {/* TAB 1: HERO HEADER & BRANDING (or Regular Page) */}
           {/* ======================================================== */}
-          {(!isHomePage || homeTab === "hero") && (
+          {((!isHomePage && !isCompanyProfile) || (isHomePage && homeTab === "hero") || (isCompanyProfile && profileTab === "hero")) && (
             <div className="p-6 bg-white border border-slate-200/80 rounded-2xl space-y-6 shadow-sm">
               <div className="border-b border-slate-100 pb-3 flex items-center justify-between">
                 <div>
                   <h3 className="font-outfit font-bold text-lg text-slate-800">
-                    {isHomePage ? "Hero Header & Branding Klinik" : "Core Page Content"}
+                    {isHomePage ? "Hero Header & Branding Klinik" : isCompanyProfile ? "Hero Header & Profil Klinik" : "Core Page Content"}
                   </h3>
                   <p className="text-xs text-slate-400">
                     {isHomePage
                       ? "Teks judul, badge tagline atas judul, pengantar hero, dan foto display."
+                      : isCompanyProfile
+                      ? "Judul profil klinik, ringkasan pengantar hero, dan branding."
                       : "Konten utama dan judul halaman dinamis."}
                   </p>
                 </div>
@@ -1214,6 +1307,593 @@ export default function PageForm({ initialPage }: PageFormProps) {
                   >
                     Buka Menu Kelola Artikel <ChevronRight className="w-3.5 h-3.5" />
                   </Link>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* ======================================================== */}
+          {/* COMPANY PROFILE TAB 2: VISI, MISI & STATISTIK */}
+          {/* ======================================================== */}
+          {isCompanyProfile && profileTab === "vision" && (
+            <div className="p-6 bg-white border border-slate-200/80 rounded-2xl space-y-6 shadow-sm">
+              <div className="border-b border-slate-100 pb-3 flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-lg bg-teal-50 text-teal-600 flex items-center justify-center">
+                  <Award className="w-4 h-4 text-teal-600" />
+                </div>
+                <div>
+                  <h3 className="font-outfit font-extrabold text-base text-slate-800">
+                    2. Visi, Misi &amp; Statistik Pengalaman
+                  </h3>
+                  <p className="text-xs text-slate-400">
+                    Kelola narasi visi pelayanan, daftar checklist keunggulan mutu, dan 4 angka statistik.
+                  </p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-slate-600 uppercase tracking-wider block">
+                    Badge Section Visi Misi
+                  </label>
+                  <input
+                    type="text"
+                    value={settings["profile_vision_badge"] || ""}
+                    onChange={(e) => handleSettingChange("profile_vision_badge", e.target.value)}
+                    placeholder="Tentang Kami"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-slate-800 font-semibold outline-none text-xs"
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-slate-600 uppercase tracking-wider block">
+                    Judul Section Visi Misi
+                  </label>
+                  <input
+                    type="text"
+                    value={settings["profile_vision_title"] || ""}
+                    onChange={(e) => handleSettingChange("profile_vision_title", e.target.value)}
+                    placeholder="Visi & Dedikasi Pelayanan Kami"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-slate-800 font-semibold outline-none text-xs"
+                  />
+                </div>
+              </div>
+
+              {/* Konten Paragraf Visi Misi */}
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold text-slate-600 uppercase tracking-wider block">
+                  Konten Paragraf Visi &amp; Dedikasi
+                </label>
+                <textarea
+                  rows={4}
+                  value={settings["profile_vision_content"] || ""}
+                  onChange={(e) => handleSettingChange("profile_vision_content", e.target.value)}
+                  placeholder="Di Klinik Amelia Medica, tim tenaga medis berlisensi kami berkomitmen tinggi memberikan pelayanan kesehatan..."
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-slate-800 font-semibold outline-none text-xs resize-y"
+                />
+                <p className="text-[11px] text-slate-400">
+                  Gunakan baris baru ganda untuk membuat paragraf terpisah.
+                </p>
+              </div>
+
+              {/* Checklist Keunggulan Visi Misi */}
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold text-slate-600 uppercase tracking-wider block">
+                  Daftar Checklist Keunggulan Medis (1 baris per poin)
+                </label>
+                <textarea
+                  rows={4}
+                  value={settings["profile_vision_benefits"] || ""}
+                  onChange={(e) => handleSettingChange("profile_vision_benefits", e.target.value)}
+                  placeholder="Obat & vitamin bebas bersertifikat resmi BPOM&#10;Peralatan medis steril standar rumah sakit&#10;Dokter & tenaga medis berlisensi Kemenkes aktif&#10;Layanan konsultasi dan tindakan medis profesional"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-slate-800 font-semibold outline-none text-xs resize-y font-mono"
+                />
+                <p className="text-[11px] text-slate-400">
+                  Setiap baris akan ditampilkan sebagai item bercentang hijau pada halaman profil klinik.
+                </p>
+              </div>
+
+              {/* 4 Statistik Pengalaman */}
+              <div className="space-y-3 pt-2 border-t border-slate-100">
+                <label className="text-xs font-bold text-slate-700 uppercase tracking-wider block">
+                  4 Angka &amp; Label Statistik Pengalaman Klinis
+                </label>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                  <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+                    <span className="text-[10px] font-bold text-slate-400 uppercase">Statistik 1</span>
+                    <input
+                      type="text"
+                      value={settings["profile_stat1_value"] || ""}
+                      onChange={(e) => handleSettingChange("profile_stat1_value", e.target.value)}
+                      placeholder="15+"
+                      className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-bold"
+                    />
+                    <input
+                      type="text"
+                      value={settings["profile_stat1_label"] || ""}
+                      onChange={(e) => handleSettingChange("profile_stat1_label", e.target.value)}
+                      placeholder="Tahun Pengalaman"
+                      className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs"
+                    />
+                  </div>
+
+                  <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+                    <span className="text-[10px] font-bold text-slate-400 uppercase">Statistik 2</span>
+                    <input
+                      type="text"
+                      value={settings["profile_stat2_value"] || ""}
+                      onChange={(e) => handleSettingChange("profile_stat2_value", e.target.value)}
+                      placeholder="10k+"
+                      className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-bold"
+                    />
+                    <input
+                      type="text"
+                      value={settings["profile_stat2_label"] || ""}
+                      onChange={(e) => handleSettingChange("profile_stat2_label", e.target.value)}
+                      placeholder="Pasien Terawat"
+                      className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs"
+                    />
+                  </div>
+
+                  <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+                    <span className="text-[10px] font-bold text-slate-400 uppercase">Statistik 3</span>
+                    <input
+                      type="text"
+                      value={settings["profile_stat3_value"] || ""}
+                      onChange={(e) => handleSettingChange("profile_stat3_value", e.target.value)}
+                      placeholder="50+"
+                      className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-bold"
+                    />
+                    <input
+                      type="text"
+                      value={settings["profile_stat3_label"] || ""}
+                      onChange={(e) => handleSettingChange("profile_stat3_label", e.target.value)}
+                      placeholder="Tenaga Medis Profesional"
+                      className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs"
+                    />
+                  </div>
+
+                  <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+                    <span className="text-[10px] font-bold text-slate-400 uppercase">Statistik 4</span>
+                    <input
+                      type="text"
+                      value={settings["profile_stat4_value"] || ""}
+                      onChange={(e) => handleSettingChange("profile_stat4_value", e.target.value)}
+                      placeholder="24/7"
+                      className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-bold"
+                    />
+                    <input
+                      type="text"
+                      value={settings["profile_stat4_label"] || ""}
+                      onChange={(e) => handleSettingChange("profile_stat4_label", e.target.value)}
+                      placeholder="Layanan Siaga 24/7"
+                      className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* ======================================================== */}
+          {/* COMPANY PROFILE TAB 3: JAM OPERASIONAL & JANJI TEMU */}
+          {/* ======================================================== */}
+          {isCompanyProfile && profileTab === "hours" && (
+            <div className="p-6 bg-white border border-slate-200/80 rounded-2xl space-y-6 shadow-sm">
+              <div className="border-b border-slate-100 pb-3 flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-lg bg-teal-50 text-teal-600 flex items-center justify-center">
+                  <Clock className="w-4 h-4 text-teal-600" />
+                </div>
+                <div>
+                  <h3 className="font-outfit font-extrabold text-base text-slate-800">
+                    3. Jam Operasional &amp; Box Janji Temu
+                  </h3>
+                  <p className="text-xs text-slate-400">
+                    Atur jadwal jam buka operasional klinik dan kartu tombol WhatsApp janji temu.
+                  </p>
+                </div>
+              </div>
+
+              {/* Judul Jam Operasional */}
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold text-slate-600 uppercase tracking-wider block">
+                  Judul Card Jam Operasional
+                </label>
+                <input
+                  type="text"
+                  value={settings["profile_hours_title"] || ""}
+                  onChange={(e) => handleSettingChange("profile_hours_title", e.target.value)}
+                  placeholder="Jam Operasional Layanan"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-slate-800 font-semibold outline-none text-xs"
+                />
+              </div>
+
+              {/* 3 Sesi Jam Operasional */}
+              <div className="space-y-3 p-4 bg-slate-50/70 rounded-xl border border-slate-200/70">
+                <span className="text-xs font-bold text-slate-700 uppercase tracking-wider block">
+                  Jadwal Operasional (3 Sesi)
+                </span>
+
+                {/* Sesi 1 */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-white p-3 rounded-lg border border-slate-200">
+                  <div>
+                    <label className="text-[11px] font-semibold text-slate-500 block mb-1">Hari Kerja (Label)</label>
+                    <input
+                      type="text"
+                      value={settings["profile_hours_weekday_label"] || ""}
+                      onChange={(e) => handleSettingChange("profile_hours_weekday_label", e.target.value)}
+                      placeholder="Senin - Jumat"
+                      className="w-full px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-medium"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-[11px] font-semibold text-slate-500 block mb-1">Jam Hari Kerja</label>
+                    <input
+                      type="text"
+                      value={settings["profile_hours_weekday_time"] || ""}
+                      onChange={(e) => handleSettingChange("profile_hours_weekday_time", e.target.value)}
+                      placeholder="08:00 - 21:00 WIB"
+                      className="w-full px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-medium font-mono"
+                    />
+                  </div>
+                </div>
+
+                {/* Sesi 2 */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-white p-3 rounded-lg border border-slate-200">
+                  <div>
+                    <label className="text-[11px] font-semibold text-slate-500 block mb-1">Akhir Pekan (Label)</label>
+                    <input
+                      type="text"
+                      value={settings["profile_hours_weekend_label"] || ""}
+                      onChange={(e) => handleSettingChange("profile_hours_weekend_label", e.target.value)}
+                      placeholder="Sabtu - Minggu"
+                      className="w-full px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-medium"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-[11px] font-semibold text-slate-500 block mb-1">Jam Akhir Pekan</label>
+                    <input
+                      type="text"
+                      value={settings["profile_hours_weekend_time"] || ""}
+                      onChange={(e) => handleSettingChange("profile_hours_weekend_time", e.target.value)}
+                      placeholder="08:00 - 20:00 WIB"
+                      className="w-full px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-medium font-mono"
+                    />
+                  </div>
+                </div>
+
+                {/* Sesi 3 */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-white p-3 rounded-lg border border-slate-200">
+                  <div>
+                    <label className="text-[11px] font-semibold text-slate-500 block mb-1">Hari Libur (Label)</label>
+                    <input
+                      type="text"
+                      value={settings["profile_hours_holiday_label"] || ""}
+                      onChange={(e) => handleSettingChange("profile_hours_holiday_label", e.target.value)}
+                      placeholder="Hari Libur Nasional"
+                      className="w-full px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-medium"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-[11px] font-semibold text-slate-500 block mb-1">Keterangan Hari Libur</label>
+                    <input
+                      type="text"
+                      value={settings["profile_hours_holiday_time"] || ""}
+                      onChange={(e) => handleSettingChange("profile_hours_holiday_time", e.target.value)}
+                      placeholder="Buka (Sesuai Jadwal Siaga)"
+                      className="w-full px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-medium font-mono"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Box Janji Temu WhatsApp */}
+              <div className="space-y-4 p-4 bg-teal-50/50 rounded-xl border border-teal-100">
+                <span className="text-xs font-bold text-teal-900 uppercase tracking-wider block">
+                  Box Kontak Janji Temu WhatsApp
+                </span>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="space-y-1">
+                    <label className="text-[11px] font-semibold text-slate-600 block">Tagline Box</label>
+                    <input
+                      type="text"
+                      value={settings["profile_consultation_tag"] || ""}
+                      onChange={(e) => handleSettingChange("profile_consultation_tag", e.target.value)}
+                      placeholder="Layanan Konsultasi & Janji Temu"
+                      className="w-full px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-medium"
+                    />
+                  </div>
+
+                  <div className="space-y-1">
+                    <label className="text-[11px] font-semibold text-slate-600 block">Teks Tombol CTA</label>
+                    <input
+                      type="text"
+                      value={settings["profile_consultation_cta"] || ""}
+                      onChange={(e) => handleSettingChange("profile_consultation_cta", e.target.value)}
+                      placeholder="Hubungi WhatsApp Kami"
+                      className="w-full px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-medium"
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-1">
+                  <label className="text-[11px] font-semibold text-slate-600 block">Deskripsi Box</label>
+                  <textarea
+                    rows={2}
+                    value={settings["profile_consultation_note"] || ""}
+                    onChange={(e) => handleSettingChange("profile_consultation_note", e.target.value)}
+                    placeholder="Hubungi staf dan koordinator medis kami secara cepat melalui WhatsApp resmi."
+                    className="w-full px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-medium resize-none"
+                  />
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* ======================================================== */}
+          {/* COMPANY PROFILE TAB 4: FASILITAS & GALERI KLINIK */}
+          {/* ======================================================== */}
+          {isCompanyProfile && profileTab === "facilities" && (
+            <div className="p-6 bg-white border border-slate-200/80 rounded-2xl space-y-6 shadow-sm">
+              <div className="border-b border-slate-100 pb-3 flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-lg bg-teal-50 text-teal-600 flex items-center justify-center">
+                  <Building2 className="w-4 h-4 text-teal-600" />
+                </div>
+                <div>
+                  <h3 className="font-outfit font-extrabold text-base text-slate-800">
+                    4. Fasilitas &amp; Galeri Foto Klinik
+                  </h3>
+                  <p className="text-xs text-slate-400">
+                    Kelola 4 kartu fasilitas medis lengkap dengan judul, deskripsi, dan upload foto.
+                  </p>
+                </div>
+              </div>
+
+              {/* Header Section Fasilitas */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-slate-600 uppercase tracking-wider block">
+                    Badge Section Fasilitas
+                  </label>
+                  <input
+                    type="text"
+                    value={settings["facilities_badge"] || ""}
+                    onChange={(e) => handleSettingChange("facilities_badge", e.target.value)}
+                    placeholder="Fasilitas Kami"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-slate-800 font-semibold outline-none text-xs"
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-slate-600 uppercase tracking-wider block">
+                    Judul Section Fasilitas
+                  </label>
+                  <input
+                    type="text"
+                    value={settings["facilities_title"] || ""}
+                    onChange={(e) => handleSettingChange("facilities_title", e.target.value)}
+                    placeholder="Fasilitas & Galeri Klinik"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-slate-800 font-semibold outline-none text-xs"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold text-slate-600 uppercase tracking-wider block">
+                  Deskripsi Pengantar Fasilitas
+                </label>
+                <textarea
+                  rows={2}
+                  value={settings["facilities_description"] || ""}
+                  onChange={(e) => handleSettingChange("facilities_description", e.target.value)}
+                  placeholder="Kami menghadirkan kenyamanan klinik modern dengan standar kebersihan dan sterilisasi alat medis yang ketat."
+                  className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-slate-800 font-semibold outline-none text-xs resize-none"
+                />
+              </div>
+
+              {/* 4 Cards Fasilitas */}
+              <div className="space-y-6 pt-4 border-t border-slate-100">
+                {[
+                  { num: 1, titleKey: "facility_1_title", descKey: "facility_1_desc", imgKey: "facility_1_image", defaultTitle: "Lobi & Resepsionis" },
+                  { num: 2, titleKey: "facility_2_title", descKey: "facility_2_desc", imgKey: "facility_2_image", defaultTitle: "Ruang Tindakan Medis" },
+                  { num: 3, titleKey: "facility_3_title", descKey: "facility_3_desc", imgKey: "facility_3_image", defaultTitle: "Poli Dental Estetika" },
+                  { num: 4, titleKey: "facility_4_title", descKey: "facility_4_desc", imgKey: "facility_4_image", defaultTitle: "Ruang Konsultasi Privat" }
+                ].map((f) => (
+                  <div key={f.num} className="p-5 bg-slate-50/70 border border-slate-200/80 rounded-2xl space-y-4">
+                    <span className="font-outfit font-bold text-sm text-teal-800 block">
+                      Fasilitas #{f.num}: {settings[f.titleKey] || f.defaultTitle}
+                    </span>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div className="space-y-1.5">
+                        <label className="text-xs font-bold text-slate-600 uppercase tracking-wider block">
+                          Judul Fasilitas #{f.num}
+                        </label>
+                        <input
+                          type="text"
+                          value={settings[f.titleKey] || ""}
+                          onChange={(e) => handleSettingChange(f.titleKey, e.target.value)}
+                          placeholder={f.defaultTitle}
+                          className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-800 font-semibold outline-none text-xs"
+                        />
+                      </div>
+
+                      <div className="space-y-1.5">
+                        <label className="text-xs font-bold text-slate-600 uppercase tracking-wider block">
+                          Deskripsi Fasilitas #{f.num}
+                        </label>
+                        <textarea
+                          rows={2}
+                          value={settings[f.descKey] || ""}
+                          onChange={(e) => handleSettingChange(f.descKey, e.target.value)}
+                          placeholder="Penjelasan singkat kenyamanan dan peralatan fasilitas..."
+                          className="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-slate-800 font-semibold outline-none text-xs resize-none"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="pt-2">
+                      <ImageInputWithUpload
+                        label={`Foto Fasilitas #${f.num}`}
+                        value={settings[f.imgKey] || ""}
+                        onChange={(url) => handleSettingChange(f.imgKey, url)}
+                        placeholder="https://images.unsplash.com/..."
+                        folder="general"
+                        helpText="Upload foto fasilitas klinik (PNG/JPG/WEBP) atau tempel URL gambar."
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* ======================================================== */}
+          {/* COMPANY PROFILE TAB 5: LOKASI, PETA & KONTAK */}
+          {/* ======================================================== */}
+          {isCompanyProfile && profileTab === "location" && (
+            <div className="p-6 bg-white border border-slate-200/80 rounded-2xl space-y-6 shadow-sm">
+              <div className="border-b border-slate-100 pb-3 flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-lg bg-teal-50 text-teal-600 flex items-center justify-center">
+                  <MapPin className="w-4 h-4 text-teal-600" />
+                </div>
+                <div>
+                  <h3 className="font-outfit font-extrabold text-base text-slate-800">
+                    5. Lokasi, Peta Google Maps &amp; Kontak Klinik
+                  </h3>
+                  <p className="text-xs text-slate-400">
+                    Kelola iframe Google Maps interaktif, tautan petunjuk arah, alamat, telepon, dan fasilitas parkir.
+                  </p>
+                </div>
+              </div>
+
+              {/* Badge & Title Lokasi */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-slate-600 uppercase tracking-wider block">
+                    Badge Section Lokasi
+                  </label>
+                  <input
+                    type="text"
+                    value={settings["location_badge"] || ""}
+                    onChange={(e) => handleSettingChange("location_badge", e.target.value)}
+                    placeholder="Temukan Kami"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-slate-800 font-semibold outline-none text-xs"
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-slate-600 uppercase tracking-wider block">
+                    Judul Section Lokasi
+                  </label>
+                  <input
+                    type="text"
+                    value={settings["location_title"] || ""}
+                    onChange={(e) => handleSettingChange("location_title", e.target.value)}
+                    placeholder="Lokasi & Alamat Klinik"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-slate-800 font-semibold outline-none text-xs"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold text-slate-600 uppercase tracking-wider block">
+                  Deskripsi Pengantar Lokasi
+                </label>
+                <textarea
+                  rows={2}
+                  value={settings["location_description"] || ""}
+                  onChange={(e) => handleSettingChange("location_description", e.target.value)}
+                  placeholder="Lokasi Klinik Amelia Medica berada di posisi strategis untuk memudahkan akses pelayanan kesehatan..."
+                  className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-slate-800 font-semibold outline-none text-xs resize-none"
+                />
+              </div>
+
+              {/* Google Maps Embed Iframe URL */}
+              <div className="space-y-1.5 p-4 rounded-xl bg-blue-50/50 border border-blue-100">
+                <label className="text-xs font-bold text-blue-900 uppercase tracking-wider block">
+                  Google Maps Embed Iframe URL (Peta Interaktif)
+                </label>
+                <input
+                  type="text"
+                  value={settings["google_maps_embed_url"] || ""}
+                  onChange={(e) => handleSettingChange("google_maps_embed_url", e.target.value)}
+                  placeholder="https://www.google.com/maps/embed?pb=..."
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-blue-200 bg-white text-slate-800 font-mono text-xs outline-none"
+                />
+                <p className="text-[11px] text-blue-600 leading-relaxed">
+                  💡 <strong>Cara Ambil:</strong> Buka Google Maps &rarr; Cari klinik &rarr; Klik <em>Share (Bagikan)</em> &rarr; Pilih tab <em>Embed a map (Sematkan peta)</em> &rarr; Copy link di dalam <code>src=&quot;...&quot;</code> lalu paste di sini.
+                </p>
+              </div>
+
+              {/* Link Direct Google Maps */}
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold text-slate-600 uppercase tracking-wider block">
+                  Link Google Maps Langsung (Tombol Petunjuk Arah)
+                </label>
+                <input
+                  type="text"
+                  value={settings["google_maps_url"] || ""}
+                  onChange={(e) => handleSettingChange("google_maps_url", e.target.value)}
+                  placeholder="https://maps.app.goo.gl/..."
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-slate-800 font-semibold outline-none text-xs"
+                />
+              </div>
+
+              {/* Alamat Lengkap */}
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold text-slate-600 uppercase tracking-wider block">
+                  Alamat Lengkap Klinik
+                </label>
+                <textarea
+                  rows={2}
+                  value={settings["company_address"] || ""}
+                  onChange={(e) => handleSettingChange("company_address", e.target.value)}
+                  placeholder="Jl. Raya Pulo Gebang No.Kel, RT.5/RW.4, Ujung Menteng, Kec. Cakung..."
+                  className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-slate-800 font-semibold outline-none text-xs resize-none"
+                />
+              </div>
+
+              {/* Telepon, Email, Parkir */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-slate-600 uppercase tracking-wider block">
+                    Telepon Kantor
+                  </label>
+                  <input
+                    type="text"
+                    value={settings["company_phone"] || ""}
+                    onChange={(e) => handleSettingChange("company_phone", e.target.value)}
+                    placeholder="(021) 480 9168"
+                    className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-slate-800 font-semibold outline-none text-xs"
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-slate-600 uppercase tracking-wider block">
+                    Email Resmi
+                  </label>
+                  <input
+                    type="text"
+                    value={settings["contact_email"] || ""}
+                    onChange={(e) => handleSettingChange("contact_email", e.target.value)}
+                    placeholder="info@ameliamedica.com"
+                    className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-slate-800 font-semibold outline-none text-xs"
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-slate-600 uppercase tracking-wider block">
+                    Info Fasilitas Parkir
+                  </label>
+                  <input
+                    type="text"
+                    value={settings["clinic_parking_note"] || ""}
+                    onChange={(e) => handleSettingChange("clinic_parking_note", e.target.value)}
+                    placeholder="Tersedia Area Parkir Nyaman & Gratis"
+                    className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-slate-800 font-semibold outline-none text-xs"
+                  />
                 </div>
               </div>
             </div>

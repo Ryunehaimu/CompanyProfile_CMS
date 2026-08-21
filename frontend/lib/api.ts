@@ -31,6 +31,16 @@ export interface Product {
   updated_at?: string;
 }
 
+export interface ProductCategory {
+  id: number;
+  name: string;
+  slug: string;
+  description?: string;
+  products_count?: number;
+  created_at?: string;
+  updated_at?: string;
+}
+
 export interface Navigation {
   id: number;
   label: string;
@@ -201,6 +211,45 @@ export interface DashboardStats {
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api";
 
+// Convert standard technical / Laravel validation messages to clear human-friendly Indonesian
+function toHumanFriendlyErrorMessage(msg: string): string {
+  if (!msg) return "Terjadi kendala pada sistem. Silakan coba beberapa saat lagi.";
+  const lower = msg.toLowerCase();
+
+  if (lower.includes("tokopedia url") || lower.includes("tokopedia_url")) {
+    return "Link Tokopedia tidak valid.";
+  }
+  if (lower.includes("shopee url") || lower.includes("shopee_url")) {
+    return "Link Shopee tidak valid.";
+  }
+  if (
+    lower.includes("slug has already been taken") ||
+    lower.includes("slug sudah digunakan") ||
+    lower.includes("slug ini sudah dipakai")
+  ) {
+    return "Slug URL ini sudah digunakan oleh data lain. Gunakan judul atau slug yang berbeda.";
+  }
+  if (lower.includes("name field is required") || lower.includes("nama wajib diisi")) {
+    return "Nama wajib diisi.";
+  }
+  if (lower.includes("title field is required") || lower.includes("judul wajib diisi")) {
+    return "Judul wajib diisi.";
+  }
+  if (lower.includes("image url") && lower.includes("valid url")) {
+    return "Link foto atau gambar tidak valid.";
+  }
+  if (lower.includes("price field is required") || lower.includes("harga wajib diisi")) {
+    return "Harga wajib diisi.";
+  }
+  if (lower.includes("description field is required") || lower.includes("deskripsi wajib diisi")) {
+    return "Deskripsi wajib diisi.";
+  }
+  if (lower.includes("unauthenticated") || lower.includes("token not provided")) {
+    return "Sesi login telah berakhir. Silakan login kembali.";
+  }
+  return msg;
+}
+
 // Helper for standard JSON fetching with Bearer JWT Auth Header
 async function apiFetch<T>(endpoint: string, options?: RequestInit): Promise<T> {
   const url = `${API_BASE_URL}${endpoint}`;
@@ -231,7 +280,23 @@ async function apiFetch<T>(endpoint: string, options?: RequestInit): Promise<T> 
       localStorage.removeItem("admin_last_activity");
       window.location.href = "/admin/login";
     }
-    throw new Error(`API error ${res.status}: ${res.statusText}`);
+
+    let errorMessage = `API error ${res.status}: ${res.statusText}`;
+    try {
+      const errorJson = await res.json();
+      if (errorJson) {
+        if (errorJson.errors && typeof errorJson.errors === "object") {
+          const messages = Object.values(errorJson.errors).flat().join(" ");
+          errorMessage = messages || errorJson.message || errorMessage;
+        } else if (errorJson.message) {
+          errorMessage = errorJson.message;
+        }
+      }
+    } catch {
+      // JSON parsing failed, keep fallback
+    }
+
+    throw new Error(toHumanFriendlyErrorMessage(errorMessage));
   }
 
   const json = await res.json();
@@ -248,6 +313,10 @@ export async function fetchPublicPage(slug: string): Promise<Page> {
 
 export async function fetchPublicProducts(): Promise<Product[]> {
   return await apiFetch<Product[]>("/products");
+}
+
+export async function fetchPublicProductCategories(): Promise<ProductCategory[]> {
+  return await apiFetch<ProductCategory[]>("/product-categories");
 }
 
 export async function fetchPublicNavigations(): Promise<Navigation[]> {
@@ -349,6 +418,35 @@ export async function createAdminProduct(data: Partial<Product>): Promise<Produc
 
 export async function deleteAdminProduct(id: number | string): Promise<void> {
   await apiFetch<void>(`/admin/products/${id}`, {
+    method: "DELETE",
+  });
+}
+
+// Product Categories Admin
+export async function fetchAdminProductCategories(): Promise<ProductCategory[]> {
+  return await apiFetch<ProductCategory[]>("/admin/product-categories");
+}
+
+export async function fetchAdminProductCategory(id: number | string): Promise<ProductCategory> {
+  return await apiFetch<ProductCategory>(`/admin/product-categories/${id}`);
+}
+
+export async function createAdminProductCategory(data: Partial<ProductCategory>): Promise<ProductCategory> {
+  return await apiFetch<ProductCategory>("/admin/product-categories", {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
+}
+
+export async function updateAdminProductCategory(id: number | string, data: Partial<ProductCategory>): Promise<ProductCategory> {
+  return await apiFetch<ProductCategory>(`/admin/product-categories/${id}`, {
+    method: "PUT",
+    body: JSON.stringify(data),
+  });
+}
+
+export async function deleteAdminProductCategory(id: number | string): Promise<void> {
+  await apiFetch<void>(`/admin/product-categories/${id}`, {
     method: "DELETE",
   });
 }

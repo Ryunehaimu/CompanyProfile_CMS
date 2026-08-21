@@ -80,11 +80,17 @@ export default function AdminServicesPage() {
   const [pkgFeatures, setPkgFeatures] = useState("");
   const [newGalleryImage, setNewGalleryImage] = useState("");
 
+  const handlePkgPriceChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const raw = e.target.value.replace(/[^0-9]/g, "");
+    setPkgPrice(raw ? parseInt(raw, 10).toLocaleString("id-ID") : "");
+  };
+
   const addPackage = () => {
     if (!pkgName || !pkgPrice) return;
+    const cleanPrice = pkgPrice.startsWith("Rp") ? pkgPrice : `Rp ${pkgPrice}`;
     const newPkg = {
       name: pkgName,
-      price: pkgPrice,
+      price: cleanPrice,
       description: pkgDesc,
       features: pkgFeatures.split(",").map((f) => f.trim()).filter(Boolean),
     };
@@ -733,13 +739,18 @@ export default function AdminServicesPage() {
                     placeholder="Nama Paket"
                     className="w-full px-2.5 py-2 rounded-lg border border-slate-200 focus:border-teal-500 outline-none font-semibold text-xs"
                   />
-                  <input
-                    type="text"
-                    value={pkgPrice}
-                    onChange={(e) => setPkgPrice(e.target.value)}
-                    placeholder="e.g. Rp 150.000"
-                    className="w-full px-2.5 py-2 rounded-lg border border-slate-200 focus:border-teal-500 outline-none font-semibold text-xs"
-                  />
+                  <div className="relative flex items-center">
+                    <span className="absolute left-2 top-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded bg-teal-50 text-teal-800 font-bold text-[10px] border border-teal-200 select-none">
+                      Rp
+                    </span>
+                    <input
+                      type="text"
+                      value={pkgPrice}
+                      onChange={handlePkgPriceChange}
+                      placeholder="150.000"
+                      className="w-full pl-9 pr-2.5 py-2 rounded-lg border border-slate-200 focus:border-teal-500 outline-none font-semibold text-xs"
+                    />
+                  </div>
                 </div>
 
                 <textarea

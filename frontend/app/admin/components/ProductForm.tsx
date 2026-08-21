@@ -1,7 +1,26 @@
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
-import { Product, updateAdminProduct, createAdminProduct } from "@/lib/api";
-import { AlertCircle, ArrowLeft, CheckCircle2, Globe, Image as ImageIcon, Link2, Search, Sparkles } from "lucide-react";
+import {
+  Product,
+  ProductCategory,
+  updateAdminProduct,
+  createAdminProduct,
+  fetchAdminProductCategories,
+  createAdminProductCategory,
+} from "@/lib/api";
+import {
+  AlertCircle,
+  ArrowLeft,
+  CheckCircle2,
+  Globe,
+  Image as ImageIcon,
+  Link2,
+  Search,
+  Sparkles,
+  Tag,
+  Plus,
+  X,
+} from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import ImageInputWithUpload from "@/app/admin/components/ImageInputWithUpload";
@@ -33,6 +52,31 @@ export default function ProductForm({ initialProduct }: ProductFormProps) {
     message: string;
   } | null>(null);
 
+  // Dynamic Categories state
+  const [categories, setCategories] = useState<ProductCategory[]>([]);
+  const [loadingCategories, setLoadingCategories] = useState(true);
+
+  // Quick Add Category Modal state
+  const [showAddCatModal, setShowAddCatModal] = useState(false);
+  const [newCatName, setNewCatName] = useState("");
+  const [isSubmittingCat, setIsSubmittingCat] = useState(false);
+  const [catError, setCatError] = useState("");
+
+  // Track if user manually typed in SEO fields
+  const [isMetaTitleManual, setIsMetaTitleManual] = useState(
+    Boolean(initialProduct?.meta_title)
+  );
+  const [isMetaDescManual, setIsMetaDescManual] = useState(
+    Boolean(initialProduct?.meta_description)
+  );
+
+  // Price Display state (formats numbers with thousands separators while embedding Rp)
+  const [priceDisplay, setPriceDisplay] = useState(() => {
+    if (!initialProduct?.price) return "";
+    const raw = initialProduct.price.replace(/[^0-9]/g, "");
+    return raw ? parseInt(raw, 10).toLocaleString("id-ID") : "";
+  });
+
   const {
     register,
     handleSubmit,
@@ -49,7 +93,7 @@ export default function ProductForm({ initialProduct }: ProductFormProps) {
       tokopedia_url: initialProduct?.tokopedia_url || "",
       shopee_url: initialProduct?.shopee_url || "",
       price: initialProduct?.price || "",
-      category: initialProduct?.category || "PEREDA NYERI",
+      category: initialProduct?.category || "Pereda Nyeri",
       stock_status: initialProduct?.stock_status || "Tersedia",
       meta_title: initialProduct?.meta_title || "",
       meta_description: initialProduct?.meta_description || "",
@@ -57,13 +101,71 @@ export default function ProductForm({ initialProduct }: ProductFormProps) {
     },
   });
 
+  // Handle Price Change with instant formatting
+  const handlePriceChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const raw = e.target.value.replace(/[^0-9]/g, "");
+    if (!raw) {
+      setPriceDisplay("");
+      setValue("price", "", { shouldValidate: true });
+      return;
+    }
+    const num = parseInt(raw, 10);
+    const formatted = num.toLocaleString("id-ID");
+    setPriceDisplay(formatted);
+    setValue("price", `Rp ${formatted}`, { shouldValidate: true });
+  };
+
+  // Load Categories on mount
+  useEffect(() => {
+    const loadCategories = async () => {
+      setLoadingCategories(true);
+      try {
+        const data = await fetchAdminProductCategories();
+        setCategories(data);
+        // If initialProduct has a category, ensure it's selected; otherwise default to first category if empty
+        if (!initialProduct?.category && data.length > 0) {
+          setValue("category", data[0].name);
+        }
+      } catch (err) {
+        console.error("Failed to load product categories", err);
+      } finally {
+        setLoadingCategories(false);
+      }
+    };
+    loadCategories();
+  }, [initialProduct, setValue]);
+
+  // Quick Create Category Handler
+  const handleQuickCreateCategory = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newCatName.trim()) {
+      setCatError("Nama kategori wajib diisi.");
+      return;
+    }
+
+    setIsSubmittingCat(true);
+    setCatError("");
+    try {
+      const created = await createAdminProductCategory({ name: newCatName.trim() });
+      setCategories((prev) => [...prev, created]);
+      setValue("category", created.name);
+      setNewCatName("");
+      setShowAddCatModal(false);
+    } catch (err: any) {
+      setCatError(err?.message || "Gagal membuat kategori baru.");
+    } finally {
+      setIsSubmittingCat(false);
+    }
+  };
+
   // Watch fields in real-time
   const watchedName = watch("name");
+  const watchedDescription = watch("description") || "";
   const watchedImageUrl = watch("image_url");
   const watchedMetaTitle = watch("meta_title") || "";
   const watchedMetaDescription = watch("meta_description") || "";
 
-  // Auto-generate slug on name change (only for new products)
+  // Auto-generate slug and live auto-fill SEO meta on name change
   useEffect(() => {
     if (!initialProduct && watchedName) {
       const generatedSlug = watchedName
@@ -72,14 +174,75 @@ export default function ProductForm({ initialProduct }: ProductFormProps) {
         .replace(/(^-|-$)+/g, "");
       setValue("slug", generatedSlug, { shouldValidate: true });
     }
-  }, [watchedName, initialProduct, setValue]);
+    if (!isMetaTitleManual) {
+      setValue(
+        "meta_title",
+        watchedName ? `${watchedName} | Apotek Klinik Amelia Medica` : ""
+      );
+    }
+  }, [watchedName, initialProduct, isMetaTitleManual, setValue]);
+
+  // Live auto-fill SEO meta description on description change
+  useEffect(() => {
+    if (!isMetaDescManual) {
+      const cleanDesc = watchedDescription.replace(/\s+/g, " ").trim();
+      setValue("meta_description", cleanDesc.slice(0, 155));
+    }
+  }, [watchedDescription, isMetaDescManual, setValue]);
+
+  // One-click Auto Fill SEO (reset manual override)
+  const handleAutoFillSEO = () => {
+    setIsMetaTitleManual(false);
+    setIsMetaDescManual(false);
+    const name = watch("name") || "";
+    const desc = watch("description") || "";
+    if (name) {
+      setValue("meta_title", `${name} | Apotek Klinik Amelia Medica`);
+    }
+    if (desc) {
+      const cleanDesc = desc.replace(/\s+/g, " ").trim();
+      setValue("meta_description", cleanDesc.slice(0, 155));
+    } else if (name) {
+      setValue("meta_description", `Beli ${name} asli dan berkualitas di Apotek Klinik Amelia Medica.`);
+    }
+  };
+
+  const formatUrl = (url?: string): string => {
+    if (!url || !url.trim()) return "";
+    const trimmed = url.trim();
+    if (!/^https?:\/\//i.test(trimmed)) {
+      return `https://${trimmed}`;
+    }
+    return trimmed;
+  };
 
   const onSubmit = async (data: ProductFormData) => {
     setIsSubmitting(true);
     setSubmitStatus(null);
     try {
-      const autoSlug = data.slug || data.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)+/g, "") || `product-${Date.now()}`;
-      const payload = { ...data, slug: autoSlug };
+      const autoSlug =
+        data.slug ||
+        data.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)+/g, "") ||
+        `product-${Date.now()}`;
+
+      const finalMetaTitle =
+        data.meta_title?.trim() ||
+        `${data.name} | Apotek Klinik Amelia Medica`;
+
+      const finalMetaDesc =
+        data.meta_description?.trim() ||
+        (data.description
+          ? data.description.replace(/\s+/g, " ").trim().slice(0, 155)
+          : `Beli ${data.name} di Apotek Klinik Amelia Medica. Produk asli, terjamin, dan berkualitas.`);
+
+      const payload = {
+        ...data,
+        slug: autoSlug,
+        meta_title: finalMetaTitle,
+        meta_description: finalMetaDesc,
+        tokopedia_url: formatUrl(data.tokopedia_url) || undefined,
+        shopee_url: formatUrl(data.shopee_url) || undefined,
+      };
 
       if (initialProduct?.id) {
         await updateAdminProduct(initialProduct.id, payload);
@@ -91,19 +254,23 @@ export default function ProductForm({ initialProduct }: ProductFormProps) {
         await createAdminProduct(payload);
         setSubmitStatus({
           success: true,
-          message: "New Dynamic Product catalog registered successfully!",
+          message: "Produk katalog baru berhasil ditambahkan!",
         });
         setTimeout(() => {
           router.push("/admin/products");
           router.refresh();
         }, 1500);
       }
-      // Clear alert after 4 seconds
-      setTimeout(() => setSubmitStatus(null), 4000);
-    } catch (error) {
+      // Clear alert after 5 seconds
+      setTimeout(() => setSubmitStatus(null), 5000);
+    } catch (error: any) {
+      const message =
+        error instanceof Error
+          ? error.message
+          : "Gagal menyimpan konfigurasi produk. Silakan periksa kembali isian form Anda.";
       setSubmitStatus({
         success: false,
-        message: "Failed to save product configurations. Connection error.",
+        message,
       });
     } finally {
       setIsSubmitting(false);
@@ -153,6 +320,7 @@ export default function ProductForm({ initialProduct }: ProductFormProps) {
   };
 
   return (
+    <>
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-6 text-slate-700">
       
       {/* Header Panel (Image 1 Layout) */}
@@ -287,16 +455,20 @@ export default function ProductForm({ initialProduct }: ProductFormProps) {
               {/* Price */}
               <div className="space-y-1.5">
                 <label className="text-xs font-bold text-slate-600 uppercase tracking-wider block">
-                  Product Price
+                  Harga Produk (Rp) <span className="text-red-500">*</span>
                 </label>
-                <input
-                  type="text"
-                  {...register("price", {
-                    required: "Product price is required.",
-                  })}
-                  className="w-full px-4 py-3 rounded-xl border border-slate-200 hover:border-slate-300 focus:border-teal-500 focus:ring-1 focus:ring-teal-500/20 text-slate-850 font-semibold outline-none text-sm"
-                  placeholder="e.g. Rp 35.000"
-                />
+                <div className="relative flex items-center">
+                  <span className="absolute left-3.5 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-lg bg-teal-50 text-teal-800 font-extrabold text-xs border border-teal-200/80 select-none shadow-xs">
+                    Rp
+                  </span>
+                  <input
+                    type="text"
+                    value={priceDisplay}
+                    onChange={handlePriceChange}
+                    placeholder="35.000"
+                    className="w-full pl-14 pr-4 py-3 rounded-xl border border-slate-200 hover:border-slate-300 focus:border-teal-500 focus:ring-1 focus:ring-teal-500/20 text-slate-850 font-bold outline-none text-sm"
+                  />
+                </div>
                 {errors.price && (
                   <span className="text-xs text-red-500 font-semibold flex items-center gap-1 mt-1">
                     <AlertCircle className="w-3.5 h-3.5" />
@@ -322,16 +494,39 @@ export default function ProductForm({ initialProduct }: ProductFormProps) {
 
             {/* Category */}
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-slate-600 uppercase tracking-wider block">
-                Product Category
-              </label>
+              <div className="flex items-center justify-between">
+                <label className="text-xs font-bold text-slate-600 uppercase tracking-wider block">
+                  Kategori Produk
+                </label>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setNewCatName("");
+                    setCatError("");
+                    setShowAddCatModal(true);
+                  }}
+                  className="text-xs font-bold text-teal-600 hover:text-teal-700 hover:underline flex items-center gap-1"
+                >
+                  <Plus className="w-3 h-3" />
+                  <span>Tambah Kategori Baru</span>
+                </button>
+              </div>
+
               <select
                 {...register("category")}
                 className="w-full px-4 py-3 rounded-xl border border-slate-200 hover:border-slate-300 focus:border-teal-500 focus:ring-1 focus:ring-teal-500/20 text-slate-850 font-semibold outline-none text-sm bg-white"
               >
-                <option value="PEREDA NYERI">Pereda Nyeri</option>
-                <option value="BATUK & PILEK">Batuk &amp; Pilek</option>
-                <option value="SUPLEMEN KESEHATAN">Suplemen Kesehatan</option>
+                {loadingCategories ? (
+                  <option value="">Memuat kategori...</option>
+                ) : categories.length === 0 ? (
+                  <option value="Umum">Umum</option>
+                ) : (
+                  categories.map((cat) => (
+                    <option key={cat.id} value={cat.name}>
+                      {cat.name}
+                    </option>
+                  ))
+                )}
               </select>
             </div>
 
@@ -384,10 +579,21 @@ export default function ProductForm({ initialProduct }: ProductFormProps) {
           
           {/* SEO Settings card */}
           <div className="p-6 bg-white border border-slate-200 rounded-2xl shadow-sm space-y-5">
-            <h3 className="font-outfit font-extrabold text-lg text-slate-800 border-b border-slate-100 pb-3 flex items-center gap-2">
-              <Search className="w-4 h-4 text-teal-600" />
-              SEO Settings
-            </h3>
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <h3 className="font-outfit font-extrabold text-lg text-slate-800 flex items-center gap-2">
+                <Search className="w-4 h-4 text-teal-600" />
+                SEO Settings
+              </h3>
+              <button
+                type="button"
+                onClick={handleAutoFillSEO}
+                className="text-[11px] font-bold text-teal-700 hover:text-teal-800 flex items-center gap-1 px-2.5 py-1 rounded-lg bg-teal-50 hover:bg-teal-100 border border-teal-200/60 transition-all"
+                title="Isi otomatis Meta Title & Meta Description dari nama dan deskripsi produk"
+              >
+                <Sparkles className="w-3 h-3 text-teal-600 animate-pulse" />
+                <span>Auto-Isi SEO</span>
+              </button>
+            </div>
 
             {/* Meta Title with character counters */}
             <div className="space-y-1.5 relative">
@@ -397,8 +603,12 @@ export default function ProductForm({ initialProduct }: ProductFormProps) {
               <input
                 type="text"
                 {...register("meta_title")}
+                onChange={(e) => {
+                  setIsMetaTitleManual(true);
+                  setValue("meta_title", e.target.value);
+                }}
                 className="w-full px-4 py-3 rounded-xl border border-slate-200 hover:border-slate-300 focus:border-teal-500 focus:ring-1 focus:ring-teal-500/20 text-slate-800 text-sm outline-none transition-all"
-                placeholder="e.g., Buy Advanced Omega-3"
+                placeholder="e.g., Beli Paracetamol 500mg"
               />
               {/* Dynamic counter */}
               <div className="text-right text-[10px] font-bold text-slate-400 font-mono mt-1">
@@ -414,8 +624,12 @@ export default function ProductForm({ initialProduct }: ProductFormProps) {
               <textarea
                 rows={4}
                 {...register("meta_description")}
+                onChange={(e) => {
+                  setIsMetaDescManual(true);
+                  setValue("meta_description", e.target.value);
+                }}
                 className="w-full px-4 py-3 rounded-xl border border-slate-200 hover:border-slate-300 focus:border-teal-500 focus:ring-1 focus:ring-teal-500/20 text-slate-800 text-sm outline-none transition-all resize-none leading-relaxed"
-                placeholder="Brief description for search engine results..."
+                placeholder="Deskripsi singkat untuk hasil pencarian Google..."
               />
               {/* Dynamic counter */}
               <div className="text-right text-[10px] font-bold text-slate-400 font-mono mt-1">
@@ -446,5 +660,77 @@ export default function ProductForm({ initialProduct }: ProductFormProps) {
 
       </div>
     </form>
+
+    {/* Quick Add Category Modal */}
+    {showAddCatModal && (
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4 animate-fade-in">
+        <div className="bg-white border border-slate-200 rounded-3xl p-6 max-w-md w-full shadow-2xl space-y-5 relative">
+          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div className="flex items-center gap-2">
+              <div className="w-8 h-8 rounded-lg bg-teal-50 text-teal-600 flex items-center justify-center border border-teal-100">
+                <Tag className="w-4 h-4 text-teal-600" />
+              </div>
+              <h3 className="font-outfit font-extrabold text-base text-slate-800">
+                Tambah Kategori Cepat
+              </h3>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowAddCatModal(false)}
+              className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+
+          {catError && (
+            <div className="p-3 rounded-xl border border-red-200 bg-red-50 text-red-700 text-xs font-semibold flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 shrink-0" />
+              <span>{catError}</span>
+            </div>
+          )}
+
+          <form onSubmit={handleQuickCreateCategory} className="space-y-4">
+            <div className="space-y-1.5">
+              <label className="text-xs font-bold text-slate-700 uppercase tracking-wider block">
+                Nama Kategori <span className="text-red-500">*</span>
+              </label>
+              <input
+                type="text"
+                autoFocus
+                required
+                value={newCatName}
+                onChange={(e) => setNewCatName(e.target.value)}
+                placeholder="e.g. Vitamin Anak, Perawatan Kulit"
+                className="w-full px-4 py-2.5 rounded-xl border border-slate-200 hover:border-slate-300 focus:border-teal-500 focus:ring-1 focus:ring-teal-500/20 text-slate-800 text-xs font-semibold outline-none"
+              />
+            </div>
+
+            <div className="flex items-center justify-end gap-2.5 pt-2">
+              <button
+                type="button"
+                onClick={() => setShowAddCatModal(false)}
+                className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50"
+              >
+                Batal
+              </button>
+              <button
+                type="submit"
+                disabled={isSubmittingCat}
+                className="flex items-center gap-1.5 px-5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs shadow-md disabled:opacity-50"
+              >
+                {isSubmittingCat ? (
+                  <span className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                ) : (
+                  <Plus className="w-3.5 h-3.5" />
+                )}
+                <span>Simpan Kategori</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    )}
+    </>
   );
 }

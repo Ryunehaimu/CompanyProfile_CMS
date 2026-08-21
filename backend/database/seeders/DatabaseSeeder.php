@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\User;
 use App\Models\Page;
 use App\Models\Product;
+use App\Models\ProductCategory;
 use App\Models\Service;
 use App\Models\Doctor;
 use App\Models\Navigation;
@@ -28,11 +29,50 @@ class DatabaseSeeder extends Seeder
         User::updateOrCreate(
             ['email' => 'admin@cms.com'],
             [
-                'name' => 'Admin CMS',
-                'password' => Hash::make('admin12345'),
+                'name' => 'Super Administrator',
+                'password' => Hash::make('password'),
             ]
         );
 
+        // 1. Seed Product Categories
+        $defaultCategories = [
+            [
+                'name' => 'Pereda Nyeri',
+                'slug' => 'pereda-nyeri',
+                'description' => 'Obat pereda rasa sakit, pusing, nyeri sendi, dan penurun demam.',
+            ],
+            [
+                'name' => 'Batuk & Pilek',
+                'slug' => 'batuk-pilek',
+                'description' => 'Sirup, tablet, dan pelega hidung untuk meredakan flu dan batuk.',
+            ],
+            [
+                'name' => 'Suplemen Kesehatan',
+                'slug' => 'suplemen-kesehatan',
+                'description' => 'Suplemen omega, kesehatan jantung, multivitamin, dan stamina.',
+            ],
+            [
+                'name' => 'Vitamin & Mineral',
+                'slug' => 'vitamin-mineral',
+                'description' => 'Vitamin harian dan suplemen daya tahan tubuh.',
+            ],
+            [
+                'name' => 'Antibiotik & Resep',
+                'slug' => 'antibiotik-resep',
+                'description' => 'Obat dengan pengawasan resep dokter klinik.',
+            ],
+            [
+                'name' => 'Perawatan Kulit & Luka',
+                'slug' => 'perawatan-kulit-luka',
+                'description' => 'Antiseptik, salep luka, perban steril, dan perawatan kulit.',
+            ],
+        ];
+
+        foreach ($defaultCategories as $cat) {
+            ProductCategory::updateOrCreate(['slug' => $cat['slug']], $cat);
+        }
+
+        // 2. Default Dynamic Pages
         User::updateOrCreate(
             ['email' => 'admin@ameliamedika.com'],
             [
@@ -1297,6 +1337,204 @@ class DatabaseSeeder extends Seeder
                 'label' => 'Pesan Default WhatsApp',
                 'group' => 'contact',
             ]
+        );
+
+        // 13. Create Company Profile Specific Settings
+        SiteSetting::updateOrCreate(
+            ['key' => 'profile_vision_badge'],
+            [
+                'value' => 'Tentang Kami',
+                'label' => 'Badge Section Visi Misi',
+                'group' => 'company_profile',
+            ]
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'profile_vision_title'],
+            [
+                'value' => 'Visi & Dedikasi Pelayanan Kami',
+                'label' => 'Judul Section Visi Misi',
+                'group' => 'company_profile',
+            ]
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'profile_vision_content'],
+            [
+                'value' => "Di Klinik Amelia Medica, tim tenaga medis berlisensi kami berkomitmen tinggi memberikan pelayanan kesehatan dan asuhan keperawatan berstandar klinis aman, steril, dan penuh kepedulian untuk Anda dan keluarga.\n\nKami mengintegrasikan teknologi medis modern, respon cepat tim ambulans/homecare, serta kenyamanan fasilitas klinik pratama untuk memberikan rasa tenang bagi setiap pasien.",
+                'label' => 'Paragraf Visi & Dedikasi',
+                'group' => 'company_profile',
+            ]
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'profile_vision_benefits'],
+            [
+                'value' => "Obat & vitamin bebas bersertifikat resmi BPOM\nPeralatan medis steril standar rumah sakit\nDokter & tenaga medis berlisensi Kemenkes aktif\nLayanan konsultasi dan tindakan medis profesional",
+                'label' => 'Daftar Checklist Keunggulan Visi Misi (1 per baris)',
+                'group' => 'company_profile',
+            ]
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'profile_stat1_value'],
+            ['value' => '15+', 'label' => 'Angka Statistik Pengalaman 1', 'group' => 'company_profile']
+        );
+        SiteSetting::updateOrCreate(
+            ['key' => 'profile_stat1_label'],
+            ['value' => 'Tahun Pengalaman', 'label' => 'Label Statistik Pengalaman 1', 'group' => 'company_profile']
+        );
+        SiteSetting::updateOrCreate(
+            ['key' => 'profile_stat2_value'],
+            ['value' => '10k+', 'label' => 'Angka Statistik Pengalaman 2', 'group' => 'company_profile']
+        );
+        SiteSetting::updateOrCreate(
+            ['key' => 'profile_stat2_label'],
+            ['value' => 'Pasien Terawat', 'label' => 'Label Statistik Pengalaman 2', 'group' => 'company_profile']
+        );
+        SiteSetting::updateOrCreate(
+            ['key' => 'profile_stat3_value'],
+            ['value' => '50+', 'label' => 'Angka Statistik Pengalaman 3', 'group' => 'company_profile']
+        );
+        SiteSetting::updateOrCreate(
+            ['key' => 'profile_stat3_label'],
+            ['value' => 'Tenaga Medis Profesional', 'label' => 'Label Statistik Pengalaman 3', 'group' => 'company_profile']
+        );
+        SiteSetting::updateOrCreate(
+            ['key' => 'profile_stat4_value'],
+            ['value' => '24/7', 'label' => 'Angka Statistik Pengalaman 4', 'group' => 'company_profile']
+        );
+        SiteSetting::updateOrCreate(
+            ['key' => 'profile_stat4_label'],
+            ['value' => 'Layanan Siaga 24/7', 'label' => 'Label Statistik Pengalaman 4', 'group' => 'company_profile']
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'profile_hours_title'],
+            ['value' => 'Jam Operasional Layanan', 'label' => 'Judul Card Jam Operasional', 'group' => 'company_profile']
+        );
+        SiteSetting::updateOrCreate(
+            ['key' => 'profile_hours_weekday_label'],
+            ['value' => 'Senin - Jumat', 'label' => 'Label Hari Kerja', 'group' => 'company_profile']
+        );
+        SiteSetting::updateOrCreate(
+            ['key' => 'profile_hours_weekday_time'],
+            ['value' => '08:00 - 21:00 WIB', 'label' => 'Jam Hari Kerja', 'group' => 'company_profile']
+        );
+        SiteSetting::updateOrCreate(
+            ['key' => 'profile_hours_weekend_label'],
+            ['value' => 'Sabtu - Minggu', 'label' => 'Label Akhir Pekan', 'group' => 'company_profile']
+        );
+        SiteSetting::updateOrCreate(
+            ['key' => 'profile_hours_weekend_time'],
+            ['value' => '08:00 - 20:00 WIB', 'label' => 'Jam Akhir Pekan', 'group' => 'company_profile']
+        );
+        SiteSetting::updateOrCreate(
+            ['key' => 'profile_hours_holiday_label'],
+            ['value' => 'Hari Libur Nasional', 'label' => 'Label Hari Libur', 'group' => 'company_profile']
+        );
+        SiteSetting::updateOrCreate(
+            ['key' => 'profile_hours_holiday_time'],
+            ['value' => 'Buka (Sesuai Jadwal Siaga)', 'label' => 'Keterangan Hari Libur', 'group' => 'company_profile']
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'profile_consultation_tag'],
+            ['value' => 'Layanan Konsultasi & Janji Temu', 'label' => 'Tagline Box Konsultasi', 'group' => 'company_profile']
+        );
+        SiteSetting::updateOrCreate(
+            ['key' => 'profile_consultation_note'],
+            ['value' => 'Hubungi staf dan koordinator medis kami secara cepat melalui WhatsApp resmi.', 'label' => 'Deskripsi Box Konsultasi', 'group' => 'company_profile']
+        );
+        SiteSetting::updateOrCreate(
+            ['key' => 'profile_consultation_cta'],
+            ['value' => 'Hubungi WhatsApp Kami', 'label' => 'Teks Tombol Konsultasi WA', 'group' => 'company_profile']
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'facilities_badge'],
+            ['value' => 'Fasilitas Kami', 'label' => 'Badge Section Fasilitas', 'group' => 'company_profile']
+        );
+        SiteSetting::updateOrCreate(
+            ['key' => 'facilities_title'],
+            ['value' => 'Fasilitas & Galeri Klinik', 'label' => 'Judul Section Fasilitas', 'group' => 'company_profile']
+        );
+        SiteSetting::updateOrCreate(
+            ['key' => 'facilities_description'],
+            ['value' => 'Kami menghadirkan kenyamanan klinik modern dengan standar kebersihan dan sterilisasi alat medis yang ketat.', 'label' => 'Deskripsi Section Fasilitas', 'group' => 'company_profile']
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'facility_1_title'],
+            ['value' => 'Lobi & Resepsionis', 'label' => 'Judul Fasilitas 1', 'group' => 'company_profile']
+        );
+        SiteSetting::updateOrCreate(
+            ['key' => 'facility_1_desc'],
+            ['value' => 'Ruang tunggu yang luas, bersih, dan berpendingin udara demi kenyamanan Anda.', 'label' => 'Deskripsi Fasilitas 1', 'group' => 'company_profile']
+        );
+        SiteSetting::updateOrCreate(
+            ['key' => 'facility_1_image'],
+            ['value' => 'https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?q=80&w=600&auto=format&fit=crop', 'label' => 'Foto Fasilitas 1', 'group' => 'company_profile']
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'facility_2_title'],
+            ['value' => 'Ruang Tindakan Medis', 'label' => 'Judul Fasilitas 2', 'group' => 'company_profile']
+        );
+        SiteSetting::updateOrCreate(
+            ['key' => 'facility_2_desc'],
+            ['value' => 'Peralatan medis steril 100% berstandar tinggi untuk tindakan medis minor.', 'label' => 'Deskripsi Fasilitas 2', 'group' => 'company_profile']
+        );
+        SiteSetting::updateOrCreate(
+            ['key' => 'facility_2_image'],
+            ['value' => 'https://images.unsplash.com/photo-1516549655169-df83a0774514?q=80&w=600&auto=format&fit=crop', 'label' => 'Foto Fasilitas 2', 'group' => 'company_profile']
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'facility_3_title'],
+            ['value' => 'Poli Dental Estetika', 'label' => 'Judul Fasilitas 3', 'group' => 'company_profile']
+        );
+        SiteSetting::updateOrCreate(
+            ['key' => 'facility_3_desc'],
+            ['value' => 'Dilengkapi dental unit terbaru dan sistem sterilisasi dental modern.', 'label' => 'Deskripsi Fasilitas 3', 'group' => 'company_profile']
+        );
+        SiteSetting::updateOrCreate(
+            ['key' => 'facility_3_image'],
+            ['value' => 'https://images.unsplash.com/photo-1629909615184-74f495363b67?q=80&w=600&auto=format&fit=crop', 'label' => 'Foto Fasilitas 3', 'group' => 'company_profile']
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'facility_4_title'],
+            ['value' => 'Ruang Konsultasi Privat', 'label' => 'Judul Fasilitas 4', 'group' => 'company_profile']
+        );
+        SiteSetting::updateOrCreate(
+            ['key' => 'facility_4_desc'],
+            ['value' => 'Ruangan konsultasi yang nyaman untuk berkonsultasi secara privat dengan dokter.', 'label' => 'Deskripsi Fasilitas 4', 'group' => 'company_profile']
+        );
+        SiteSetting::updateOrCreate(
+            ['key' => 'facility_4_image'],
+            ['value' => 'https://images.unsplash.com/photo-1629909613654-28e377c37b09?q=80&w=600&auto=format&fit=crop', 'label' => 'Foto Fasilitas 4', 'group' => 'company_profile']
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'location_badge'],
+            ['value' => 'Temukan Kami', 'label' => 'Badge Section Lokasi', 'group' => 'company_profile']
+        );
+        SiteSetting::updateOrCreate(
+            ['key' => 'location_title'],
+            ['value' => 'Lokasi & Alamat Klinik', 'label' => 'Judul Section Lokasi', 'group' => 'company_profile']
+        );
+        SiteSetting::updateOrCreate(
+            ['key' => 'location_description'],
+            ['value' => 'Lokasi Klinik Amelia Medica berada di posisi strategis untuk memudahkan akses pelayanan kesehatan bagi seluruh masyarakat.', 'label' => 'Deskripsi Section Lokasi', 'group' => 'company_profile']
+        );
+        SiteSetting::updateOrCreate(
+            ['key' => 'google_maps_embed_url'],
+            ['value' => 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3966.521260322283!2d106.9248!3d-6.1947!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zNsKwMTEnNDAuOSJTIDEwNsKwNTUnMjkuMyJF!5e0!3m2!1sid!2sid!4v1700000000000!5m2!1sid!2sid', 'label' => 'Google Maps Embed Iframe URL', 'group' => 'company_profile']
+        );
+        SiteSetting::updateOrCreate(
+            ['key' => 'clinic_parking_note'],
+            ['value' => 'Tersedia Area Parkir Nyaman & Gratis', 'label' => 'Keterangan Parkir & Layanan', 'group' => 'company_profile']
         );
     }
 }
