@@ -81,50 +81,52 @@ export default function TestimonialsCarousel() {
   };
 
   return (
-    <div className="space-y-8 max-w-5xl mx-auto text-center relative py-6">
+    <div className="space-y-6 md:space-y-8 max-w-5xl mx-auto text-center relative py-4 md:py-6">
       
       {/* Slider viewport */}
-      <div className="relative overflow-hidden min-h-[300px] flex items-center justify-center">
+      <div className="relative overflow-hidden min-h-[380px] sm:min-h-[320px] md:min-h-[280px] flex items-center justify-center">
         {testimonials.map((t, index) => {
           const isActive = index === currentIndex;
           return (
             <div
               key={t.id}
-              className={`absolute w-full max-w-3xl px-6 md:px-12 transition-all duration-700 ease-in-out flex flex-col items-center ${
+              className={`absolute w-full max-w-3xl px-4 sm:px-8 md:px-12 transition-all duration-700 ease-in-out flex flex-col items-center ${
                 isActive 
                   ? "opacity-100 translate-x-0 scale-100 z-10" 
                   : "opacity-0 translate-x-12 scale-95 pointer-events-none -z-10"
               }`}
             >
               {/* Quote Icon */}
-              <div className="w-14 h-14 rounded-full bg-teal-50 dark:bg-teal-950/40 flex items-center justify-center text-teal-600 mb-6 shadow-sm border border-teal-100/50 dark:border-teal-900/50">
-                <Quote className="w-6 h-6 rotate-180 text-teal-600 dark:text-teal-400" />
+              <div className="w-11 h-11 sm:w-14 sm:h-14 rounded-full bg-teal-50 dark:bg-teal-950/40 flex items-center justify-center text-teal-600 mb-4 sm:mb-6 shadow-sm border border-teal-100/50 dark:border-teal-900/50">
+                <Quote className="w-5 h-5 sm:w-6 sm:h-6 rotate-180 text-teal-600 dark:text-teal-400" />
               </div>
 
               {/* Stars */}
-              <div className="flex items-center gap-1.5 justify-center mb-4">
+              <div className="flex items-center gap-1 sm:gap-1.5 justify-center mb-3 sm:mb-4">
                 {[...Array(t.rating)].map((_, i) => (
-                  <Star key={i} className="w-5 h-5 fill-amber-400 text-amber-400 shrink-0" />
+                  <Star key={i} className="w-4 h-4 sm:w-5 sm:h-5 fill-amber-400 text-amber-400 shrink-0" />
                 ))}
               </div>
 
               {/* Content */}
-              <p className="text-slate-650 dark:text-slate-300 text-base md:text-xl font-medium leading-relaxed italic max-w-2xl text-center mb-8">
+              <p className="text-slate-650 dark:text-slate-300 text-sm sm:text-base md:text-xl font-medium leading-relaxed italic max-w-2xl text-center mb-6 sm:mb-8">
                 &ldquo;{t.content}&rdquo;
               </p>
 
               {/* Profile Card */}
-              <div className="flex items-center gap-3.5">
-                <div className="w-12 h-12 rounded-full bg-gradient-to-tr from-teal-650 to-teal-500 flex items-center justify-center shadow-md border-2 border-white dark:border-slate-800 text-white font-black text-sm uppercase">
+              <div className="flex flex-wrap sm:flex-nowrap items-center justify-center gap-2.5 sm:gap-3.5">
+                <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-gradient-to-tr from-teal-650 to-teal-500 flex items-center justify-center shadow-md border-2 border-white dark:border-slate-800 text-white font-black text-xs sm:text-sm uppercase">
                   {t.name.split(" ").map((n: string) => n[0]).join("")}
                 </div>
                 <div className="text-left">
-                  <h4 className="font-outfit font-extrabold text-slate-800 dark:text-slate-200 text-sm md:text-base leading-snug">{t.name}</h4>
-                  <span className="text-slate-450 dark:text-slate-400 text-[11px] font-bold uppercase tracking-wider block mt-0.5">{t.role}</span>
+                  <h4 className="font-outfit font-extrabold text-slate-800 dark:text-slate-200 text-xs sm:text-sm md:text-base leading-snug">{t.name}</h4>
+                  <span className="text-slate-450 dark:text-slate-400 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider block mt-0.5">{t.role}</span>
                 </div>
-                <span className="ml-4 px-2.5 py-0.5 rounded-full text-[9px] font-black bg-teal-50 dark:bg-teal-950/30 text-teal-700 dark:text-teal-350 uppercase tracking-widest border border-teal-200/50 dark:border-teal-900/45">
-                  {t.badge}
-                </span>
+                {t.badge && (
+                  <span className="sm:ml-3 px-2.5 py-0.5 rounded-full text-[9px] font-black bg-teal-50 dark:bg-teal-950/30 text-teal-700 dark:text-teal-350 uppercase tracking-widest border border-teal-200/50 dark:border-teal-900/45">
+                    {t.badge}
+                  </span>
+                )}
               </div>
 
             </div>
@@ -133,10 +135,10 @@ export default function TestimonialsCarousel() {
       </div>
 
       {/* Manual Controllers */}
-      <div className="flex items-center justify-center gap-4 pt-4">
+      <div className="flex items-center justify-center gap-4 pt-2 sm:pt-4">
         <button
           onClick={handlePrev}
-          className="p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-850 text-slate-600 dark:text-slate-300 transition-all hover:scale-105 active:scale-95 shadow-sm"
+          className="p-2 sm:p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-850 text-slate-600 dark:text-slate-300 transition-all hover:scale-105 active:scale-95 shadow-sm"
           title="Previous Testimonial"
         >
           <ChevronLeft className="w-4 h-4" />
@@ -160,7 +162,7 @@ export default function TestimonialsCarousel() {
 
         <button
           onClick={handleNext}
-          className="p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-850 text-slate-600 dark:text-slate-300 transition-all hover:scale-105 active:scale-95 shadow-sm"
+          className="p-2 sm:p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-850 text-slate-600 dark:text-slate-300 transition-all hover:scale-105 active:scale-95 shadow-sm"
           title="Next Testimonial"
         >
           <ChevronRight className="w-4 h-4" />

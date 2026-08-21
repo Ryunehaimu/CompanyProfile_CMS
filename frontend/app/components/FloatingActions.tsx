@@ -46,19 +46,19 @@ export default function FloatingActions({
   };
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-50 pointer-events-none p-6 flex justify-between items-end max-w-7xl mx-auto w-full">
+    <div className="fixed inset-x-0 bottom-0 z-50 pointer-events-none p-3 sm:p-6 flex justify-between items-end max-w-7xl mx-auto w-full">
 
       {/* Scroll to Top Button (Left Side) */}
       <div className="pointer-events-auto">
         <button
           onClick={scrollToTop}
-          className={`p-3.5 rounded-2xl bg-white border border-slate-200 text-slate-700 hover:text-teal-700 hover:border-teal-200 shadow-xl transition-all duration-300 transform flex items-center justify-center ${showScrollTop
+          className={`p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:text-teal-700 hover:border-teal-200 shadow-xl transition-all duration-300 transform flex items-center justify-center ${showScrollTop
             ? "opacity-100 translate-y-0 scale-100"
             : "opacity-0 translate-y-4 scale-90 pointer-events-none"
             }`}
           title="Scroll to Top"
         >
-          <ArrowUp className="w-5 h-5 animate-pulse" />
+          <ArrowUp className="w-4 h-4 sm:w-5 sm:h-5" />
         </button>
       </div>
 
@@ -67,35 +67,35 @@ export default function FloatingActions({
 
         {/* Help Tooltip */}
         {showTooltip && (
-          <div className="bg-slate-900 text-white px-4 py-2.5 rounded-2xl shadow-xl border border-slate-800 text-xs font-bold flex flex-col gap-1 max-w-[220px] animate-fade-in-up mr-2 text-right relative">
+          <div className="bg-slate-900 text-white px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-2xl shadow-xl border border-slate-800 text-xs font-bold flex flex-col gap-1 max-w-[190px] sm:max-w-[220px] animate-fade-in-up mr-1 sm:mr-2 text-right relative">
             <div className="flex items-center justify-between gap-2 border-b border-slate-800 pb-1">
-              <span className="text-[10px] text-teal-400 font-extrabold uppercase tracking-wider flex items-center gap-1">
+              <span className="text-[9px] sm:text-[10px] text-teal-400 font-extrabold uppercase tracking-wider flex items-center gap-1">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping" />
                 Online Now
               </span>
               <button
                 onClick={() => setShowTooltip(false)}
-                className="text-slate-500 hover:text-slate-300 font-normal px-1"
+                className="text-slate-500 hover:text-slate-300 font-normal px-1 text-xs"
               >
                 ✕
               </button>
             </div>
-            <p className="text-slate-300 text-[11px] font-normal leading-relaxed">
+            <p className="text-slate-300 text-[10px] sm:text-[11px] font-normal leading-relaxed">
               Butuh Perawat ke Rumah? Chat kami di WhatsApp!
             </p>
             {/* Arrow pointer */}
-            <div className="absolute right-6 -bottom-1.5 w-3 h-3 bg-slate-900 border-r border-b border-slate-800 transform rotate-45" />
+            <div className="absolute right-5 sm:right-6 -bottom-1.5 w-3 h-3 bg-slate-900 border-r border-b border-slate-800 transform rotate-45" />
           </div>
         )}
 
         {/* WhatsApp Icon Button */}
         <button
           onClick={openWhatsApp}
-          className="w-14 h-14 rounded-full bg-emerald-500 hover:bg-emerald-600 border border-emerald-400/20 text-white flex items-center justify-center shadow-2xl transition-all duration-300 hover:scale-110 active:scale-95 group relative"
+          className="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-emerald-500 hover:bg-emerald-600 border border-emerald-400/20 text-white flex items-center justify-center shadow-2xl transition-all duration-300 hover:scale-110 active:scale-95 group relative"
           title="Chat WhatsApp"
         >
           <span className="absolute inset-0 rounded-full bg-emerald-500 animate-ping opacity-25 group-hover:opacity-0 transition-opacity" />
-          <MessageCircle className="w-7 h-7 fill-white text-emerald-500" />
+          <MessageCircle className="w-6 h-6 sm:w-7 sm:h-7 fill-white text-emerald-500" />
         </button>
 
       </div>

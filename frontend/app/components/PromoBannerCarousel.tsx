@@ -141,7 +141,7 @@ export default function PromoBannerCarousel() {
     >
       {/* Slides Container */}
       <div
-        className="flex transition-transform duration-700 cubic-bezier(0.25, 1, 0.5, 1) h-[600px] md:h-[450px]"
+        className="flex items-stretch transition-transform duration-700 cubic-bezier(0.25, 1, 0.5, 1) min-h-[460px] md:h-[450px]"
         style={{ transform: `translateX(-${currentSlide * 100}%)` }}
       >
         {slides.map((slide) => {
@@ -153,69 +153,80 @@ export default function PromoBannerCarousel() {
           return (
             <div
               key={slide.id}
-              className={`w-full h-full shrink-0 bg-gradient-to-br ${slide.gradient} text-white p-6 md:p-12 flex flex-col md:flex-row items-center justify-between gap-6 md:gap-8 relative overflow-hidden`}
+              className={`w-full min-w-full shrink-0 self-stretch min-h-full bg-gradient-to-br ${slide.gradient} text-white p-5 sm:p-8 md:p-12 pb-14 md:pb-12 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-6 md:gap-8 relative overflow-hidden`}
             >
               {/* Backlight Glow Decoration */}
               <div className="absolute -top-24 -right-24 w-[350px] h-[350px] bg-white/10 rounded-full blur-3xl pointer-events-none animate-pulse-glow" />
               <div className="absolute -bottom-16 -left-16 w-[200px] h-[200px] bg-black/10 rounded-full blur-2xl pointer-events-none" />
 
               {/* Text / Details Container */}
-              <div className="flex-1 space-y-4 md:space-y-6 text-left z-10 w-full">
-                <div className="flex items-center gap-2">
-                  <span className="px-3.5 py-1 rounded-full text-[10px] md:text-xs font-black bg-white/20 text-white uppercase tracking-wider backdrop-blur-md border border-white/15">
-                    {slide.badge}
-                  </span>
-                  <div className="flex items-center gap-1 text-teal-200 text-xs font-bold bg-teal-950/20 px-2.5 py-1 rounded-full border border-teal-500/10">
-                    <Lucide.ShieldCheck className="w-3.5 h-3.5 shrink-0 text-emerald-300" />
-                    <span>Layanan Terverifikasi</span>
+              <div className="flex-1 flex flex-col justify-between space-y-3 sm:space-y-4 md:space-y-6 text-left z-10 w-full">
+                <div className="space-y-3 sm:space-y-4">
+                  {/* Badges & Mobile Price Highlight */}
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <span className="px-3 py-1 rounded-full text-[10px] md:text-xs font-black bg-white/20 text-white uppercase tracking-wider backdrop-blur-md border border-white/15">
+                        {slide.badge}
+                      </span>
+                      <div className="flex items-center gap-1 text-teal-200 text-[11px] md:text-xs font-bold bg-teal-950/20 px-2.5 py-1 rounded-full border border-teal-500/10">
+                        <Lucide.ShieldCheck className="w-3.5 h-3.5 shrink-0 text-emerald-300" />
+                        <span>Layanan Terverifikasi</span>
+                      </div>
+                    </div>
+
+                    {/* Mobile-only compact price badge */}
+                    <div className="md:hidden flex items-center gap-1.5 bg-black/20 backdrop-blur-md px-3 py-1 rounded-full border border-white/15">
+                      <span className="text-[10px] text-teal-100 font-bold">Mulai</span>
+                      <span className="text-xs font-black text-white font-outfit">{slide.price}</span>
+                    </div>
+                  </div>
+
+                  <div className="space-y-1 md:space-y-2">
+                    <h3 className="text-xl sm:text-2xl md:text-4xl lg:text-5xl font-black font-outfit tracking-tight leading-tight uppercase drop-shadow-sm">
+                      {slide.title}
+                    </h3>
+                    <p className="text-teal-100 font-semibold text-xs sm:text-sm md:text-base tracking-wide font-outfit">
+                      {slide.subtitle}
+                    </p>
+                  </div>
+
+                  <p className="text-slate-100/90 text-xs md:text-sm leading-relaxed max-w-xl font-normal">
+                    {slide.description}
+                  </p>
+
+                  {/* Benefits List */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 sm:gap-2 pb-1 md:pb-2">
+                    {benefitsList.map((benefit: string, i: number) => (
+                      <div key={i} className="flex items-center gap-2 text-[11px] sm:text-xs text-white/95 font-semibold">
+                        <Lucide.CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-300 shrink-0 shadow-sm" />
+                        <span>{benefit}</span>
+                      </div>
+                    ))}
                   </div>
                 </div>
 
-                <div className="space-y-1.5 md:space-y-2">
-                  <h3 className="text-2xl md:text-4xl lg:text-5xl font-black font-outfit tracking-tight leading-tight uppercase drop-shadow-sm">
-                    {slide.title}
-                  </h3>
-                  <p className="text-teal-100 font-semibold text-xs md:text-base tracking-wide font-outfit">
-                    {slide.subtitle}
-                  </p>
-                </div>
-
-                <p className="text-slate-100/90 text-xs md:text-sm leading-relaxed max-w-xl font-normal">
-                  {slide.description}
-                </p>
-
-                {/* Benefits List */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pb-2">
-                  {benefitsList.map((benefit: string, i: number) => (
-                    <div key={i} className="flex items-center gap-2 text-xs text-white/95 font-semibold">
-                      <Lucide.CheckCircle2 className="w-4 h-4 text-emerald-300 shrink-0 shadow-sm" />
-                      <span>{benefit}</span>
-                    </div>
-                  ))}
-                </div>
-
                 {/* Action Buttons */}
-                <div className="flex items-center flex-wrap gap-4 pt-1 md:pt-3">
+                <div className="flex items-center flex-wrap gap-2.5 sm:gap-4 pt-3 md:pt-3">
                   <button
                     onClick={() => handleWhatsAppRoute(slide.title)}
-                    className="px-6 py-3 md:px-8 md:py-3.5 rounded-xl bg-white hover:bg-slate-50 text-teal-950 font-black text-xs md:text-sm hover:scale-[1.03] active:scale-[0.97] transition-all shadow-lg hover:shadow-xl hover:shadow-teal-900/15"
+                    className="flex-1 sm:flex-none text-center px-5 py-2.5 sm:px-8 sm:py-3.5 rounded-xl bg-white dark:bg-white hover:bg-slate-100 dark:hover:bg-slate-100 text-teal-950 dark:text-teal-950 font-black text-xs md:text-sm hover:scale-[1.03] active:scale-[0.97] transition-all shadow-lg hover:shadow-xl hover:shadow-teal-900/15"
                   >
                     {buttonText}
                   </button>
                   <a
                     href="#doctor-directory"
-                    className="px-5 py-3 rounded-xl bg-teal-900/40 hover:bg-teal-950/40 border border-white/20 text-white font-bold text-xs md:text-sm hover:scale-[1.02] active:scale-[0.98] transition-all"
+                    className="flex-1 sm:flex-none text-center px-4 py-2.5 sm:px-5 sm:py-3 rounded-xl bg-teal-900/40 dark:bg-teal-900/40 hover:bg-teal-950/40 dark:hover:bg-teal-950/40 border border-white/20 text-white dark:text-white font-bold text-xs md:text-sm hover:scale-[1.02] active:scale-[0.98] transition-all"
                   >
                     Pelajari Detil
                   </a>
                 </div>
               </div>
 
-              {/* Price Tag & Image Display Container */}
-              <div className="z-10 bg-white/10 backdrop-blur-lg border border-white/25 rounded-3xl p-4 flex flex-col justify-between items-center text-center w-full md:w-[280px] lg:w-[320px] shrink-0 shadow-xl hover:scale-[1.02] transition-transform duration-300">
+              {/* Price Tag & Image Display Container (Desktop & Tablet) */}
+              <div className="hidden md:flex z-10 bg-white/10 backdrop-blur-lg border border-white/25 rounded-3xl p-4 flex-col justify-between items-center text-center w-[280px] lg:w-[320px] shrink-0 shadow-xl hover:scale-[1.02] transition-transform duration-300">
 
                 {/* Treatment/Procedure Image */}
-                <div className="relative w-full h-[150px] rounded-2xl overflow-hidden mb-3 border border-white/10 shadow-inner">
+                <div className="relative w-full h-[140px] lg:h-[150px] rounded-2xl overflow-hidden mb-3 border border-white/10 shadow-inner">
                   <img
                     src={imageUrl}
                     alt={slide.title}
@@ -227,7 +238,7 @@ export default function PromoBannerCarousel() {
                   </div>
                 </div>
 
-                <div className="space-y-3 w-full">
+                <div className="space-y-2.5 w-full">
                   <span className="text-[10px] font-bold text-teal-100 uppercase tracking-widest block">
                     Mulai Dari
                   </span>
@@ -271,14 +282,14 @@ export default function PromoBannerCarousel() {
       </button>
 
       {/* Pagination Dot Indicators */}
-      <div className="absolute bottom-6 left-1/2 -translate-x-1/2 flex items-center gap-2.5 z-20">
+      <div className="absolute bottom-3.5 md:bottom-6 left-1/2 -translate-x-1/2 flex items-center gap-2 z-20">
         {slides.map((_, i) => (
           <button
             key={i}
             onClick={() => setCurrentSlide(i)}
             className={`transition-all duration-300 rounded-full ${currentSlide === i
-              ? "w-6 h-2 bg-white"
-              : "w-2.5 h-2.5 bg-white/40 hover:bg-white/60"
+              ? "w-5 md:w-6 h-1.5 md:h-2 bg-white"
+              : "w-2 md:w-2.5 h-2 md:h-2.5 bg-white/40 hover:bg-white/60"
               }`}
             title={`Slide ${i + 1}`}
           />

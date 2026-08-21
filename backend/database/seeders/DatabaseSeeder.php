@@ -26,6 +26,14 @@ class DatabaseSeeder extends Seeder
     {
         // 0. Default Admin Users
         User::updateOrCreate(
+            ['email' => 'admin@cms.com'],
+            [
+                'name' => 'Admin CMS',
+                'password' => Hash::make('admin12345'),
+            ]
+        );
+
+        User::updateOrCreate(
             ['email' => 'admin@ameliamedika.com'],
             [
                 'name' => 'Admin Amelia Medika',
