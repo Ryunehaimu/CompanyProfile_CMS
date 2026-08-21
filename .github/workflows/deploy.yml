@@ -1,4 +1,4 @@
-name: Deploy to Hostinger Production
+name: Deploy to Hostinger Production (SSH)
 
 on:
   push:
@@ -8,10 +8,10 @@ on:
 
 jobs:
   # ==========================================
-  # 1. DEPLOY BACKEND (Laravel API)
+  # 1. DEPLOY BACKEND (Laravel API) via SSH
   # ==========================================
   deploy-backend:
-    name: 🚀 Deploy Backend (Laravel API)
+    name: 🚀 Deploy Backend (Laravel API via SSH)
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -21,45 +21,96 @@ jobs:
       - name: 📥 Checkout Repository
         uses: actions/checkout@v4
 
-      - name: 🐘 Setup PHP 8.3
-        uses: shivammathur/setup-php@v2
-        with:
-          php-version: '8.3'
-          extensions: mbstring, xml, ctype, iconv, intl, pdo_mysql, bcmath, fileinfo
-          coverage: none
-
-      - name: 📦 Install Composer Dependencies (Production)
+      - name: 🔑 Setup SSH Authentication
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST || '156.67.222.245' }}
+          SSH_PORT: ${{ secrets.SSH_PORT || '65002' }}
         run: |
-          composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist
+          mkdir -p ~/.ssh
+          ssh-keyscan -p $SSH_PORT -H $SSH_HOST >> ~/.ssh/known_hosts 2>/dev/null || true
+          if [ -n "${{ secrets.SSH_KEY }}" ]; then
+            echo "${{ secrets.SSH_KEY }}" | tr -d '\r' > ~/.ssh/deploy_key
+            chmod 600 ~/.ssh/deploy_key
+          else
+            sudo apt-get update -y && sudo apt-get install -y sshpass
+          fi
 
-      - name: 📤 Deploy Backend to Hostinger (FTP/FTPS)
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
-        with:
-          server: ${{ secrets.FTP_SERVER || '156.67.222.245' }}
-          username: ${{ secrets.FTP_USERNAME || 'u654140573' }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          server-dir: domains/klinikameliamedika.com/public_html/api/
-          local-dir: ./backend/
-          exclude: |
-            **/.git*
-            **/.git*/**
-            **/tests/**
-            **/phpunit.xml
-            **/.env
-            **/.env.example
-            **/node_modules/**
-            **/storage/logs/*.log
-            **/storage/framework/cache/**
-            **/storage/framework/sessions/**
-            **/storage/framework/views/**
-            **/.ddev/**
-            **/README.md
+      - name: 📤 Sync Backend Code via Rsync
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST || '156.67.222.245' }}
+          SSH_USER: ${{ secrets.SSH_USERNAME || 'u654140573' }}
+          SSH_PORT: ${{ secrets.SSH_PORT || '65002' }}
+          REMOTE_DIR: domains/klinikameliamedika.com/public_html/api/
+        run: |
+          echo "Syncing backend code to Hostinger (excluding vendor, env, git)..."
+          if [ -n "${{ secrets.SSH_KEY }}" ]; then
+            rsync -avz \
+              -e "ssh -p ${SSH_PORT} -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no" \
+              --exclude='.git*' \
+              --exclude='node_modules' \
+              --exclude='vendor' \
+              --exclude='tests' \
+              --exclude='phpunit.xml' \
+              --exclude='.env*' \
+              --exclude='storage/logs/*.log' \
+              --exclude='storage/framework/cache/data/*' \
+              --exclude='storage/framework/sessions/*' \
+              --exclude='storage/framework/views/*' \
+              --exclude='.ddev' \
+              --exclude='README.md' \
+              ./ ${SSH_USER}@${SSH_HOST}:${REMOTE_DIR}
+          else
+            SSHPASS="${{ secrets.SSH_PASSWORD }}" rsync -avz \
+              -e "sshpass -e ssh -p ${SSH_PORT} -o StrictHostKeyChecking=no" \
+              --exclude='.git*' \
+              --exclude='node_modules' \
+              --exclude='vendor' \
+              --exclude='tests' \
+              --exclude='phpunit.xml' \
+              --exclude='.env*' \
+              --exclude='storage/logs/*.log' \
+              --exclude='storage/framework/cache/data/*' \
+              --exclude='storage/framework/sessions/*' \
+              --exclude='storage/framework/views/*' \
+              --exclude='.ddev' \
+              --exclude='README.md' \
+              ./ ${SSH_USER}@${SSH_HOST}:${REMOTE_DIR}
+          fi
+
+      - name: ⚙️ Remote Composer & Artisan Commands on Server
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST || '156.67.222.245' }}
+          SSH_USER: ${{ secrets.SSH_USERNAME || 'u654140573' }}
+          SSH_PORT: ${{ secrets.SSH_PORT || '65002' }}
+          REMOTE_DIR: domains/klinikameliamedika.com/public_html/api
+        run: |
+          COMMANDS="
+            set -e
+            cd ${REMOTE_DIR}
+            echo '📦 Running Composer Install on server...'
+            composer install --no-dev --optimize-autoloader --no-interaction
+            echo '🗄️ Running Migrations...'
+            php artisan migrate --force
+            echo '🔗 Linking Storage...'
+            php artisan storage:link || true
+            echo '⚡ Optimizing Laravel caches...'
+            php artisan optimize:clear
+            php artisan config:cache
+            php artisan route:cache
+            php artisan view:cache
+            echo '✅ Backend deployment completed successfully!'
+          "
+          if [ -n "${{ secrets.SSH_KEY }}" ]; then
+            ssh -p ${SSH_PORT} -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no ${SSH_USER}@${SSH_HOST} "$COMMANDS"
+          else
+            sshpass -p "${{ secrets.SSH_PASSWORD }}" ssh -p ${SSH_PORT} -o StrictHostKeyChecking=no ${SSH_USER}@${SSH_HOST} "$COMMANDS"
+          fi
 
   # ==========================================
-  # 2. DEPLOY FRONTEND (Next.js)
+  # 2. DEPLOY FRONTEND (Next.js) via SSH
   # ==========================================
   deploy-frontend:
-    name: ⚡ Deploy Frontend (Next.js)
+    name: ⚡ Deploy Frontend (Next.js via SSH)
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -86,17 +137,64 @@ jobs:
         run: |
           npm run build
 
-      - name: 📤 Deploy Frontend to Hostinger (FTP/FTPS)
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
-        with:
-          server: ${{ secrets.FTP_SERVER || '156.67.222.245' }}
-          username: ${{ secrets.FTP_USERNAME || 'u654140573' }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          server-dir: domains/klinikameliamedika.com/public_html/
-          local-dir: ./frontend/
-          exclude: |
-            **/.git*
-            **/.git*/**
-            **/node_modules/**
-            **/.env.local
-            **/README.md
+      - name: 🔑 Setup SSH Authentication
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST || '156.67.222.245' }}
+          SSH_PORT: ${{ secrets.SSH_PORT || '65002' }}
+        run: |
+          mkdir -p ~/.ssh
+          ssh-keyscan -p $SSH_PORT -H $SSH_HOST >> ~/.ssh/known_hosts 2>/dev/null || true
+          if [ -n "${{ secrets.SSH_KEY }}" ]; then
+            echo "${{ secrets.SSH_KEY }}" | tr -d '\r' > ~/.ssh/deploy_key
+            chmod 600 ~/.ssh/deploy_key
+          else
+            sudo apt-get update -y && sudo apt-get install -y sshpass
+          fi
+
+      - name: 📤 Sync Frontend Code via Rsync
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST || '156.67.222.245' }}
+          SSH_USER: ${{ secrets.SSH_USERNAME || 'u654140573' }}
+          SSH_PORT: ${{ secrets.SSH_PORT || '65002' }}
+          REMOTE_DIR: domains/klinikameliamedika.com/public_html/
+        run: |
+          echo "Syncing frontend build (.next, public, configs) to Hostinger..."
+          if [ -n "${{ secrets.SSH_KEY }}" ]; then
+            rsync -avz \
+              -e "ssh -p ${SSH_PORT} -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no" \
+              --exclude='.git*' \
+              --exclude='node_modules' \
+              --exclude='.env*' \
+              --exclude='README.md' \
+              ./ ${SSH_USER}@${SSH_HOST}:${REMOTE_DIR}
+          else
+            SSHPASS="${{ secrets.SSH_PASSWORD }}" rsync -avz \
+              -e "sshpass -e ssh -p ${SSH_PORT} -o StrictHostKeyChecking=no" \
+              --exclude='.git*' \
+              --exclude='node_modules' \
+              --exclude='.env*' \
+              --exclude='README.md' \
+              ./ ${SSH_USER}@${SSH_HOST}:${REMOTE_DIR}
+          fi
+
+      - name: ⚙️ Remote Node.js Setup & Restart on Hostinger
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST || '156.67.222.245' }}
+          SSH_USER: ${{ secrets.SSH_USERNAME || 'u654140573' }}
+          SSH_PORT: ${{ secrets.SSH_PORT || '65002' }}
+          REMOTE_DIR: domains/klinikameliamedika.com/public_html
+        run: |
+          COMMANDS="
+            set -e
+            cd ${REMOTE_DIR}
+            echo '📦 Installing Production NPM dependencies on server...'
+            npm install --omit=dev --no-audit --no-fund || true
+            echo '🔄 Restarting Node.js application...'
+            mkdir -p tmp && touch tmp/restart.txt
+            echo '✅ Frontend deployment completed successfully!'
+          "
+          if [ -n "${{ secrets.SSH_KEY }}" ]; then
+            ssh -p ${SSH_PORT} -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no ${SSH_USER}@${SSH_HOST} "$COMMANDS"
+          else
+            sshpass -p "${{ secrets.SSH_PASSWORD }}" ssh -p ${SSH_PORT} -o StrictHostKeyChecking=no ${SSH_USER}@${SSH_HOST} "$COMMANDS"
+          fi
