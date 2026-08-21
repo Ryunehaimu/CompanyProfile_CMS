@@ -85,7 +85,6 @@ export default function AdminBannersPage() {
     setFormButtonText(banner.button_text || "Daftar Sekarang");
     setFormImageUrl(banner.image_url || "");
     setFormBenefits(banner.benefits || []);
-    setIsActive(banner.is_active);
   };
 
   const handleCancel = () => {
@@ -127,7 +126,6 @@ export default function AdminBannersPage() {
     setFormImageUrl("");
     setFormBenefits([]);
     setBenefitInput("");
-    setIsActive(true);
   };
 
   const addBenefit = () => {
@@ -170,7 +168,6 @@ export default function AdminBannersPage() {
       button_text: formButtonText || "Daftar Sekarang",
       image_url: formImageUrl || undefined,
       benefits: formBenefits,
-      is_active: isActive,
     };
 
     try {
@@ -184,7 +181,7 @@ export default function AdminBannersPage() {
         setSuccessMsg("New promo banner created successfully!");
         setBanners([created, ...banners]);
       }
-      clearForm();
+      resetForm();
       setTimeout(() => setSuccessMsg(""), 3500);
     } catch (err) {
       setErrorMsg("Failed to save promo banner. Verify URL syntax and fields.");
@@ -242,7 +239,7 @@ export default function AdminBannersPage() {
             {editingId ? "Edit Promo Banner" : "Create Promo Banner"}
           </h3>
 
-          <form onSubmit={handleSubmit} className="space-y-4 text-sm font-semibold">
+          <form onSubmit={handleSave} className="space-y-4 text-sm font-semibold">
             {/* Title */}
             <div className="space-y-1">
               <label className="text-xs font-bold text-slate-500 uppercase tracking-wider block">Title</label>
