@@ -26,7 +26,7 @@ export default function NewsletterSubscription() {
       />
       <button
         type="submit"
-        className="px-6 py-3 rounded-xl bg-white hover:bg-slate-50 text-teal-950 font-black text-xs uppercase tracking-wider shadow-md hover:scale-[1.02] active:scale-[0.98] transition-all"
+        className="px-6 py-3 rounded-xl bg-white dark:bg-white hover:bg-slate-100 dark:hover:bg-slate-100 text-teal-950 dark:text-teal-950 font-black text-xs uppercase tracking-wider shadow-md hover:scale-[1.02] active:scale-[0.98] transition-all"
       >
         Submit
       </button>

@@ -164,7 +164,7 @@ export default async function DynamicPage({ params }: Props) {
             <div className="flex flex-wrap gap-4 pt-2">
               <a
                 href="#clinical-departments"
-                className="px-6 py-3 rounded-xl bg-white text-teal-950 font-bold text-sm shadow-md hover:bg-teal-50 transition-all hover:scale-[1.02] active:scale-[0.98]"
+                className="px-6 py-3 rounded-xl bg-white dark:bg-white text-teal-950 dark:text-teal-950 font-bold text-sm shadow-md hover:bg-teal-50 dark:hover:bg-slate-100 transition-all hover:scale-[1.02] active:scale-[0.98]"
               >
                 Katalog Layanan
               </a>
@@ -281,7 +281,7 @@ export default async function DynamicPage({ params }: Props) {
             <div className="flex flex-wrap gap-4 pt-2">
               <Link
                 href="/services"
-                className="px-6 py-3 rounded-xl bg-white text-teal-950 font-bold text-sm shadow-md hover:bg-teal-50 transition-all hover:scale-[1.02] active:scale-[0.98]"
+                className="px-6 py-3 rounded-xl bg-white dark:bg-white text-teal-950 dark:text-teal-950 font-bold text-sm shadow-md hover:bg-teal-50 dark:hover:bg-slate-100 transition-all hover:scale-[1.02] active:scale-[0.98]"
               >
                 Spesialis Kami
               </Link>

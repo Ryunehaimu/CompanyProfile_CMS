@@ -221,7 +221,7 @@ export default async function ServiceDetailsPage({ params }: Props) {
             href={`https://wa.me/6287711303474?text=${encodeURIComponent(`Halo Salam Homecare, saya ingin melakukan pemesanan jadwal untuk layanan: *${service.name}*. Mohon dibantu untuk koordinasi jadwal visit perawat.`)}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="w-full py-3.5 rounded-2xl bg-white hover:bg-teal-50 text-teal-950 font-extrabold text-xs text-center block shadow-sm transition-all hover:scale-[1.02] active:scale-[0.98]"
+            className="w-full py-3.5 rounded-2xl bg-white dark:bg-white hover:bg-teal-50 dark:hover:bg-slate-100 text-teal-950 dark:text-teal-950 font-extrabold text-xs text-center block shadow-sm transition-all hover:scale-[1.02] active:scale-[0.98]"
           >
             Pesan Layanan via WhatsApp
           </a>
