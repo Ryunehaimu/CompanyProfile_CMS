@@ -58,6 +58,15 @@ export interface Service {
   equipments?: string;
   packages?: ServicePackage[];
   gallery_images?: string[];
+  service_type?: string;
+  location?: string;
+  operational_guide?: string;
+  booking_title?: string;
+  booking_note?: string;
+  booking_status_slot?: string;
+  booking_estimation?: string;
+  booking_cta_text?: string;
+  whatsapp_number?: string;
   testimonials?: Testimonial[];
   created_at?: string;
   updated_at?: string;

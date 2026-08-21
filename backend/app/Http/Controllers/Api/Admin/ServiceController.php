@@ -43,6 +43,15 @@ class ServiceController extends Controller
             'equipments' => 'nullable|string',
             'packages' => 'nullable|array',
             'gallery_images' => 'nullable|array',
+            'service_type' => 'nullable|string|max:255',
+            'location' => 'nullable|string|max:255',
+            'operational_guide' => 'nullable|string',
+            'booking_title' => 'nullable|string|max:255',
+            'booking_note' => 'nullable|string',
+            'booking_status_slot' => 'nullable|string|max:255',
+            'booking_estimation' => 'nullable|string|max:255',
+            'booking_cta_text' => 'nullable|string|max:255',
+            'whatsapp_number' => 'nullable|string|max:255',
         ]);
 
         $service = Service::create($validated);
@@ -110,6 +119,15 @@ class ServiceController extends Controller
             'equipments' => 'nullable|string',
             'packages' => 'nullable|array',
             'gallery_images' => 'nullable|array',
+            'service_type' => 'nullable|string|max:255',
+            'location' => 'nullable|string|max:255',
+            'operational_guide' => 'nullable|string',
+            'booking_title' => 'nullable|string|max:255',
+            'booking_note' => 'nullable|string',
+            'booking_status_slot' => 'nullable|string|max:255',
+            'booking_estimation' => 'nullable|string|max:255',
+            'booking_cta_text' => 'nullable|string|max:255',
+            'whatsapp_number' => 'nullable|string|max:255',
         ]);
 
         $service->update($validated);
