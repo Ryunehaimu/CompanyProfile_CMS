@@ -98,7 +98,7 @@ export default function ServicesSlider({ services, isPublicRoute = false }: Serv
           const Icon = ICON_MAP[service.icon || ""] || Stethoscope;
           const imgUrl = service.image_url || DEFAULT_IMAGE;
           const pkgCount = service.packages?.length || 0;
-          const isWide = service.is_wide === true || service.is_wide === 1 || service.is_wide === "1";
+          const isWide = Boolean(service.is_wide);
           
           return (
             <div
