@@ -13,6 +13,7 @@
 ehthumbs.db
 Thumbs.db
 desktop.ini
+*.zip
 
 # -------------------------------------------------------------------------
 # IDE / Editor Files

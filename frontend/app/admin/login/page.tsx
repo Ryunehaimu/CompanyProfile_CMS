@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { useRouter } from "next/navigation";
 import { AlertCircle, Activity, Lock, Mail, Sparkles } from "lucide-react";
-import { fetchPublicSettings } from "@/lib/api";
+import { fetchPublicSettings, getApiBaseUrl } from "@/lib/api";
 
 interface LoginFormData {
   email: string;
@@ -36,7 +36,7 @@ export default function AdminLoginPage() {
     setErrorMessage(null);
 
     try {
-      const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api";
+      const apiUrl = getApiBaseUrl();
       const response = await fetch(`${apiUrl}/login`, {
         method: "POST",
         headers: {
