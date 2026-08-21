@@ -21,6 +21,17 @@ jobs:
       - name: 📥 Checkout Repository
         uses: actions/checkout@v4
 
+      - name: 🐘 Setup PHP 8.3
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, xml, ctype, iconv, intl, pdo_mysql, bcmath, curl, zip
+          coverage: none
+
+      - name: 📦 Install Composer Dependencies (No Dev)
+        run: |
+          composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist
+
       - name: 🔑 Setup SSH Authentication
         env:
           SSH_HOST: ${{ secrets.SSH_HOST || '156.67.222.245' }}
@@ -42,13 +53,12 @@ jobs:
           SSH_PORT: ${{ secrets.SSH_PORT || '65002' }}
           REMOTE_DIR: domains/klinikameliamedika.com/public_html/api/
         run: |
-          echo "Syncing backend code to Hostinger (excluding vendor, env, git)..."
+          echo "Syncing backend code and vendor to Hostinger (excluding env, git, tests)..."
           if [ -n "${{ secrets.SSH_KEY }}" ]; then
             rsync -avz \
               -e "ssh -p ${SSH_PORT} -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no" \
               --exclude='.git*' \
               --exclude='node_modules' \
-              --exclude='vendor' \
               --exclude='tests' \
               --exclude='phpunit.xml' \
               --exclude='.env*' \
@@ -64,7 +74,6 @@ jobs:
               -e "sshpass -e ssh -p ${SSH_PORT} -o StrictHostKeyChecking=no" \
               --exclude='.git*' \
               --exclude='node_modules' \
-              --exclude='vendor' \
               --exclude='tests' \
               --exclude='phpunit.xml' \
               --exclude='.env*' \
@@ -77,7 +86,7 @@ jobs:
               ./ ${SSH_USER}@${SSH_HOST}:${REMOTE_DIR}
           fi
 
-      - name: ⚙️ Remote Composer & Artisan Commands on Server
+      - name: ⚙️ Remote Artisan Commands on Server
         env:
           SSH_HOST: ${{ secrets.SSH_HOST || '156.67.222.245' }}
           SSH_USER: ${{ secrets.SSH_USERNAME || 'u654140573' }}
@@ -87,17 +96,22 @@ jobs:
           COMMANDS="
             set -e
             cd ${REMOTE_DIR}
-            echo '📦 Running Composer Install on server...'
-            composer install --no-dev --optimize-autoloader --no-interaction
+            echo '📁 Ensuring required directories exist...'
+            mkdir -p resources/views
+            mkdir -p storage/framework/{sessions,views,cache,data} storage/logs storage/app/public
+
             echo '🗄️ Running Migrations...'
             php artisan migrate --force
+
             echo '🔗 Linking Storage...'
-            php artisan storage:link || true
+            rm -rf public/storage
+            ln -sfn ../storage/app/public public/storage || true
+
             echo '⚡ Optimizing Laravel caches...'
             php artisan optimize:clear
             php artisan config:cache
             php artisan route:cache
-            php artisan view:cache
+            php artisan view:cache || true
             echo '✅ Backend deployment completed successfully!'
           "
           if [ -n "${{ secrets.SSH_KEY }}" ]; then
