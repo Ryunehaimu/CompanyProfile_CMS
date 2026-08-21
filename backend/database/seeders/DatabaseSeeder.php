@@ -985,6 +985,312 @@ class DatabaseSeeder extends Seeder
         );
 
         SiteSetting::updateOrCreate(
+            ['key' => 'hero_image'],
+            [
+                'value' => 'https://images.unsplash.com/photo-1576765608535-5f04d1e3f289?q=80&w=800&auto=format&fit=crop',
+                'label' => 'Foto Header Hero',
+                'group' => 'homepage',
+            ]
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'services_section_badge'],
+            [
+                'value' => 'Services',
+                'label' => 'Badge Section Layanan',
+                'group' => 'homepage',
+            ]
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'services_section_title'],
+            [
+                'value' => 'Our Services',
+                'label' => 'Judul Section Layanan',
+                'group' => 'homepage',
+            ]
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'services_section_description'],
+            [
+                'value' => 'Setiap pelayanan dirancang dengan kasih sayang dan profesionalisme. Temukan bagaimana tim medis homecare kami membantu pemulihan kesehatan keluarga Anda secara optimal dan nyaman di rumah.',
+                'label' => 'Deskripsi Section Layanan',
+                'group' => 'homepage',
+            ]
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'about_badge'],
+            [
+                'value' => 'Siapa Kami',
+                'label' => 'Badge Tagline Siapa Kami',
+                'group' => 'homepage',
+            ]
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'about_title'],
+            [
+                'value' => 'Mereka yang Telah Mempercayakan Kesehatannya Kepada Kami',
+                'label' => 'Judul Section Siapa Kami',
+                'group' => 'homepage',
+            ]
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'about_description'],
+            [
+                'value' => 'Klinik Amelia Medica adalah penyedia layanan medis profesional berkualitas tinggi yang berfokus pada kesehatan keluarga dan pendampingan pasien di rumah. Kami menghadirkan fasilitas klinik dan tenaga medis berkompeten demi kelancaran pemulihan kesehatan Anda.',
+                'label' => 'Deskripsi Section Siapa Kami',
+                'group' => 'homepage',
+            ]
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'about_image'],
+            [
+                'value' => 'https://images.unsplash.com/photo-1576765608535-5f04d1e3f289?q=80&w=600&auto=format&fit=crop',
+                'label' => 'Foto Section Siapa Kami',
+                'group' => 'homepage',
+            ]
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'about_card_tag'],
+            [
+                'value' => 'Homecare Visit',
+                'label' => 'Tag Card Melayang Foto Siapa Kami',
+                'group' => 'homepage',
+            ]
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'about_card_title'],
+            [
+                'value' => 'Pendampingan Pasien 24 Jam Non-Stop',
+                'label' => 'Judul Card Melayang Foto Siapa Kami',
+                'group' => 'homepage',
+            ]
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'about_stat1_value'],
+            [
+                'value' => '30+',
+                'label' => 'Angka Statistik 1',
+                'group' => 'homepage',
+            ]
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'about_stat1_label'],
+            [
+                'value' => 'Layanan Medis',
+                'label' => 'Label Statistik 1',
+                'group' => 'homepage',
+            ]
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'about_stat1_desc'],
+            [
+                'value' => 'Program perawatan kesehatan',
+                'label' => 'Keterangan Statistik 1',
+                'group' => 'homepage',
+            ]
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'about_stat2_value'],
+            [
+                'value' => '100+',
+                'label' => 'Angka Statistik 2',
+                'group' => 'homepage',
+            ]
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'about_stat2_label'],
+            [
+                'value' => 'Tenaga Medis',
+                'label' => 'Label Statistik 2',
+                'group' => 'homepage',
+            ]
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'about_stat2_desc'],
+            [
+                'value' => 'Dokter & perawat profesional',
+                'label' => 'Keterangan Statistik 2',
+                'group' => 'homepage',
+            ]
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'about_stat3_value'],
+            [
+                'value' => '6+',
+                'label' => 'Angka Statistik 3',
+                'group' => 'homepage',
+            ]
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'about_stat3_label'],
+            [
+                'value' => 'Cabang Wilayah',
+                'label' => 'Label Statistik 3',
+                'group' => 'homepage',
+            ]
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'about_stat3_desc'],
+            [
+                'value' => 'Kota operasional aktif',
+                'label' => 'Keterangan Statistik 3',
+                'group' => 'homepage',
+            ]
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'about_benefits'],
+            [
+                'value' => "Perawat Tersertifikasi Kemenkes RI\nPeralatan & Obat-obatan Higienis\nKoordinasi & Rujukan Terintegrasi\nLayanan Siaga Respon Cepat",
+                'label' => 'Daftar Poin Keunggulan Siapa Kami',
+                'group' => 'homepage',
+            ]
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'problem_title'],
+            [
+                'value' => 'Apa anda pernah mengalami hal ini?',
+                'label' => 'Judul Section Masalah',
+                'group' => 'homepage',
+            ]
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'problem_items'],
+            [
+                'value' => "Ingin berobat tapi tidak punya waktu ke Rumah Sakit / Klinik?\nPernah dirawat di Rumah Sakit / Klinik tapi tidak nyaman?\nSedang sakit dan ingin segera konsultasi?\nSakit tapi sulit ke Rumah Sakit / Klinik?\nSudah beli obat tapi lama sembuh?",
+                'label' => 'Daftar Masalah/Keluhan (1 per baris)',
+                'group' => 'homepage',
+            ]
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'problem_image'],
+            [
+                'value' => 'https://images.unsplash.com/photo-1581056771107-24ca5f033842?q=80&w=600&auto=format&fit=crop',
+                'label' => 'Foto Section Masalah',
+                'group' => 'homepage',
+            ]
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'solution_title'],
+            [
+                'value' => 'Kami punya solusinya!',
+                'label' => 'Judul Section Solusi',
+                'group' => 'homepage',
+            ]
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'solution_items'],
+            [
+                'value' => "Dapatkan layanan nyaman dan terpercaya\nKami menyediakan jasa layanan ke tempat Anda\nTenaga kesehatan yang ahli dan profesional\nFasilitas lengkap sesuai dengan kebutuhan Anda\nKonsultasi gratis sepuasnya pasca layanan\nCepat dan sigap langsung ke tempat Anda",
+                'label' => 'Daftar Solusi (1 per baris)',
+                'group' => 'homepage',
+            ]
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'solution_image'],
+            [
+                'value' => 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?q=80&w=600&auto=format&fit=crop',
+                'label' => 'Foto Section Solusi',
+                'group' => 'homepage',
+            ]
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'solution_button_text'],
+            [
+                'value' => 'Konsultasi Sekarang',
+                'label' => 'Teks Tombol Solusi',
+                'group' => 'homepage',
+            ]
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'team_banner_badge'],
+            [
+                'value' => 'Dedikasi & Pelayanan',
+                'label' => 'Badge Banner Tim Medis',
+                'group' => 'homepage',
+            ]
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'team_banner_title'],
+            [
+                'value' => 'Tim Medis & Staf Klinik Amelia Medica',
+                'label' => 'Judul Banner Tim Medis',
+                'group' => 'homepage',
+            ]
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'team_banner_subtitle'],
+            [
+                'value' => 'Satu Komitmen Untuk Kesembuhan Keluarga Anda',
+                'label' => 'Subjudul Banner Tim Medis',
+                'group' => 'homepage',
+            ]
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'team_banner_description'],
+            [
+                'value' => 'Seluruh dokter spesialis, bidan, perawat berlisensi, dan staf administrasi Klinik Amelia Medica berkolaborasi secara profesional dan amanah untuk mendampingi serta melayani pemulihan kesehatan pasien.',
+                'label' => 'Deskripsi Banner Tim Medis',
+                'group' => 'homepage',
+            ]
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'team_banner_image'],
+            [
+                'value' => 'https://images.unsplash.com/photo-1582213782179-e0d53f98f2ca?q=80&w=1200',
+                'label' => 'Foto Banner Kelompok Tim Medis',
+                'group' => 'homepage',
+            ]
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'articles_section_badge'],
+            [
+                'value' => 'Informasi Medis',
+                'label' => 'Badge Section Artikel',
+                'group' => 'homepage',
+            ]
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'articles_section_title'],
+            [
+                'value' => 'Artikel Kesehatan Terbaru',
+                'label' => 'Judul Section Artikel',
+                'group' => 'homepage',
+            ]
+        );
+
+        SiteSetting::updateOrCreate(
             ['key' => 'whatsapp_default_message'],
             [
                 'value' => 'Halo Klinik Amelia Medica, saya ingin berkonsultasi mengenai layanan kesehatan dan perawatan.',

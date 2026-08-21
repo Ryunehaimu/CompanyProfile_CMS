@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import {
-  SiteSetting,
   fetchAdminSettings,
   updateAdminSettingsBulk,
 } from "@/lib/api";
@@ -10,19 +9,23 @@ import {
   AlertCircle,
   CheckCircle2,
   Phone,
-  MessageSquare,
   Mail,
   MapPin,
-  Clock,
   Sparkles,
   Save,
   Image as ImageIcon,
   Building2,
+  HelpCircle,
+  Users,
+  Newspaper,
+  Layers,
+  HeartHandshake
 } from "lucide-react";
 import ImageInputWithUpload from "@/app/admin/components/ImageInputWithUpload";
 
 export default function AdminSettingsPage() {
   const [settings, setSettings] = useState<Record<string, string>>({});
+  const [activeTab, setActiveTab] = useState<"general" | "hero_about" | "problem_solution" | "team_articles">("general");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
@@ -63,7 +66,7 @@ export default function AdminSettingsPage() {
 
     try {
       await updateAdminSettingsBulk(settings);
-      setSuccessMsg("Semua logo, identitas visual, kontak, dan pengaturan situs berhasil disimpan!");
+      setSuccessMsg("Semua pengaturan situs dan konten beranda berhasil disimpan!");
       setTimeout(() => setSuccessMsg(""), 3500);
     } catch (err) {
       setErrorMsg("Gagal menyimpan pengaturan situs.");
@@ -74,14 +77,69 @@ export default function AdminSettingsPage() {
 
   return (
     <div className="space-y-6 text-slate-700 max-w-5xl">
-      {/* Title */}
+      {/* Header Title */}
       <div>
         <h1 className="font-outfit font-extrabold text-3xl text-slate-800 tracking-tight">
-          Pengaturan Situs, Logo &amp; Kontak
+          Pengaturan Situs &amp; Konten Beranda
         </h1>
         <p className="text-slate-500 text-sm">
-          Kelola logo klinik (header &amp; footer), nama perusahaan, hotline WhatsApp, alamat, dan konfigurasi umum website.
+          Kelola identitas klinik, kontak WhatsApp, serta seluruh teks, foto, statistik, dan section pada halaman beranda website.
         </p>
+      </div>
+
+      {/* Navigation Tabs */}
+      <div className="flex flex-wrap gap-2 border-b border-slate-200 pb-2">
+        <button
+          type="button"
+          onClick={() => setActiveTab("general")}
+          className={`px-4 py-2.5 rounded-xl font-bold text-xs flex items-center gap-2 transition-all ${
+            activeTab === "general"
+              ? "bg-teal-700 text-white shadow-sm"
+              : "bg-white text-slate-600 hover:bg-slate-100 border border-slate-200"
+          }`}
+        >
+          <Building2 className="w-4 h-4" />
+          <span>Identitas &amp; Kontak</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveTab("hero_about")}
+          className={`px-4 py-2.5 rounded-xl font-bold text-xs flex items-center gap-2 transition-all ${
+            activeTab === "hero_about"
+              ? "bg-teal-700 text-white shadow-sm"
+              : "bg-white text-slate-600 hover:bg-slate-100 border border-slate-200"
+          }`}
+        >
+          <Sparkles className="w-4 h-4" />
+          <span>Hero &amp; Siapa Kami</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveTab("problem_solution")}
+          className={`px-4 py-2.5 rounded-xl font-bold text-xs flex items-center gap-2 transition-all ${
+            activeTab === "problem_solution"
+              ? "bg-teal-700 text-white shadow-sm"
+              : "bg-white text-slate-600 hover:bg-slate-100 border border-slate-200"
+          }`}
+        >
+          <HelpCircle className="w-4 h-4" />
+          <span>Gejala &amp; Solusi</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveTab("team_articles")}
+          className={`px-4 py-2.5 rounded-xl font-bold text-xs flex items-center gap-2 transition-all ${
+            activeTab === "team_articles"
+              ? "bg-teal-700 text-white shadow-sm"
+              : "bg-white text-slate-600 hover:bg-slate-100 border border-slate-200"
+          }`}
+        >
+          <Users className="w-4 h-4" />
+          <span>Tim Medis &amp; Artikel</span>
+        </button>
       </div>
 
       {/* Alerts */}
@@ -107,217 +165,768 @@ export default function AdminSettingsPage() {
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="space-y-8">
-          {/* 1. Identitas Visual & Logo Website */}
-          <div className="p-6 md:p-8 bg-white border border-slate-200 rounded-2xl shadow-sm space-y-6">
-            <div className="border-b border-slate-100 pb-3 flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-lg bg-teal-50 text-teal-650 flex items-center justify-center">
-                <ImageIcon className="w-4 h-4 text-teal-600" />
-              </div>
-              <div>
-                <h3 className="font-outfit font-extrabold text-base text-slate-800">
-                  Identitas Visual &amp; Logo Website
-                </h3>
-                <p className="text-xs text-slate-400">
-                  Upload file logo baru atau masukkan tautan URL. Logo ini otomatis tampil di Header Navbar, Footer, dan Panel Admin.
-                </p>
-              </div>
-            </div>
+          
+          {/* ========================================================= */}
+          {/* TAB 1: IDENTITAS, LOGO & KONTAK */}
+          {/* ========================================================= */}
+          {activeTab === "general" && (
+            <div className="space-y-6">
+              {/* 1.1 Logo & Nama Perusahaan */}
+              <div className="p-6 md:p-8 bg-white border border-slate-200 rounded-2xl shadow-sm space-y-6">
+                <div className="border-b border-slate-100 pb-3 flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-lg bg-teal-50 text-teal-650 flex items-center justify-center">
+                    <ImageIcon className="w-4 h-4 text-teal-600" />
+                  </div>
+                  <div>
+                    <h3 className="font-outfit font-extrabold text-base text-slate-800">
+                      Identitas Visual &amp; Logo Website
+                    </h3>
+                    <p className="text-xs text-slate-400">
+                      Logo ini otomatis diterapkan di Header Navbar, Footer, dan Sidebar Admin.
+                    </p>
+                  </div>
+                </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {/* Logo Utama (Landscape / Horizontal) */}
-              <div className="space-y-2">
-                <ImageInputWithUpload
-                  label="Logo Utama (Header Navbar & Banner)"
-                  value={settings["site_logo"] || "/Logo-Persegi-Panjang.jpeg"}
-                  onChange={(url) => handleChange("site_logo", url)}
-                  folder="general"
-                  placeholder="/Logo-Persegi-Panjang.jpeg"
-                  helpText="Direkomendasikan format horizontal / landscape dengan rasio memanjang untuk navbar utama."
-                />
-              </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="space-y-2">
+                    <ImageInputWithUpload
+                      label="Logo Utama (Header Navbar & Banner)"
+                      value={settings["site_logo"] || "/Logo-Persegi-Panjang.jpeg"}
+                      onChange={(url) => handleChange("site_logo", url)}
+                      folder="general"
+                      placeholder="/Logo-Persegi-Panjang.jpeg"
+                      helpText="Format horizontal / landscape memanjang untuk navbar utama."
+                    />
+                  </div>
 
-              {/* Logo Ikon (Square / Kotak) */}
-              <div className="space-y-2">
-                <ImageInputWithUpload
-                  label="Logo Ikon (Footer, Sidebar Admin & Favicon)"
-                  value={settings["site_logo_square"] || "/Logo-Persegi.jpeg"}
-                  onChange={(url) => handleChange("site_logo_square", url)}
-                  folder="general"
-                  placeholder="/Logo-Persegi.jpeg"
-                  helpText="Direkomendasikan format rasio kotak 1:1 untuk icon footer dan sidebar CMS."
-                />
-              </div>
-            </div>
+                  <div className="space-y-2">
+                    <ImageInputWithUpload
+                      label="Logo Ikon (Footer & Sidebar CMS)"
+                      value={settings["site_logo_square"] || "/Logo-Persegi.jpeg"}
+                      onChange={(url) => handleChange("site_logo_square", url)}
+                      folder="general"
+                      placeholder="/Logo-Persegi.jpeg"
+                      helpText="Format rasio kotak 1:1 untuk icon footer dan sidebar."
+                    />
+                  </div>
+                </div>
 
-            {/* Company Name */}
-            <div className="space-y-1.5 pt-2 border-t border-slate-100">
-              <label className="text-xs font-bold text-slate-600 uppercase tracking-wider block">
-                Nama Resmi Klinik / Perusahaan
-              </label>
-              <input
-                type="text"
-                value={settings["company_name"] || ""}
-                onChange={(e) => handleChange("company_name", e.target.value)}
-                placeholder="e.g. Klinik Amelia Medica"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-teal-500 focus:ring-1 focus:ring-teal-500/20 text-slate-800 font-semibold outline-none text-xs"
-              />
-            </div>
-          </div>
-
-          {/* 2. Kontak & WhatsApp */}
-          <div className="p-6 md:p-8 bg-white border border-slate-200 rounded-2xl shadow-sm space-y-5">
-            <div className="border-b border-slate-100 pb-3 flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-650 flex items-center justify-center">
-                <Phone className="w-4 h-4 text-emerald-600" />
-              </div>
-              <div>
-                <h3 className="font-outfit font-extrabold text-base text-slate-800">
-                  Kontak WhatsApp &amp; Panggilan Darurat
-                </h3>
-                <p className="text-xs text-slate-400">
-                  Nomor ini akan otomatis diterapkan ke seluruh tombol booking dan floating widget WhatsApp.
-                </p>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-              {/* WhatsApp Number */}
-              <div className="space-y-1.5">
-                <label className="text-xs font-bold text-slate-600 uppercase tracking-wider block">
-                  Nomor WhatsApp Utama (Format: 628xxxxxxxxxx)
-                </label>
-                <input
-                  type="text"
-                  value={settings["whatsapp_number"] || ""}
-                  onChange={(e) => handleChange("whatsapp_number", e.target.value)}
-                  placeholder="e.g. 628983854000"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-teal-500 focus:ring-1 focus:ring-teal-500/20 text-slate-800 font-semibold outline-none text-xs"
-                />
+                <div className="space-y-1.5 pt-2 border-t border-slate-100">
+                  <label className="text-xs font-bold text-slate-600 uppercase tracking-wider block">
+                    Nama Resmi Klinik / Perusahaan
+                  </label>
+                  <input
+                    type="text"
+                    value={settings["company_name"] || ""}
+                    onChange={(e) => handleChange("company_name", e.target.value)}
+                    placeholder="e.g. Klinik Amelia Medica"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-teal-500 focus:ring-1 focus:ring-teal-500/20 text-slate-800 font-semibold outline-none text-xs"
+                  />
+                </div>
               </div>
 
-              {/* Emergency Phone */}
-              <div className="space-y-1.5">
-                <label className="text-xs font-bold text-slate-600 uppercase tracking-wider block">
-                  Hotline Panggilan Darurat (Tombol Header &amp; Telepon)
-                </label>
-                <input
-                  type="text"
-                  value={settings["emergency_phone"] || ""}
-                  onChange={(e) => handleChange("emergency_phone", e.target.value)}
-                  placeholder="e.g. 628983854000"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-teal-500 focus:ring-1 focus:ring-teal-500/20 text-slate-800 font-semibold outline-none text-xs"
-                />
-              </div>
-            </div>
+              {/* 1.2 Kontak & WhatsApp */}
+              <div className="p-6 md:p-8 bg-white border border-slate-200 rounded-2xl shadow-sm space-y-5">
+                <div className="border-b border-slate-100 pb-3 flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-650 flex items-center justify-center">
+                    <Phone className="w-4 h-4 text-emerald-600" />
+                  </div>
+                  <div>
+                    <h3 className="font-outfit font-extrabold text-base text-slate-800">
+                      Kontak WhatsApp &amp; Hotline Darurat
+                    </h3>
+                    <p className="text-xs text-slate-400">
+                      Nomor ini otomatis terhubung ke seluruh tombol booking dan floating widget WhatsApp.
+                    </p>
+                  </div>
+                </div>
 
-            {/* Default WhatsApp Message */}
-            <div className="space-y-1.5 pt-2">
-              <label className="text-xs font-bold text-slate-600 uppercase tracking-wider block">
-                Pesan Pembuka Default WhatsApp
-              </label>
-              <textarea
-                value={settings["whatsapp_default_message"] || ""}
-                onChange={(e) => handleChange("whatsapp_default_message", e.target.value)}
-                placeholder="Halo Klinik Amelia Medica, saya ingin berkonsultasi mengenai layanan kesehatan..."
-                rows={2}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-teal-500 focus:ring-1 focus:ring-teal-500/20 text-slate-800 font-normal outline-none text-xs leading-relaxed"
-              />
-            </div>
-          </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-bold text-slate-600 uppercase tracking-wider block">
+                      Nomor WhatsApp Utama (Format: 628xxxxxxxxxx)
+                    </label>
+                    <input
+                      type="text"
+                      value={settings["whatsapp_number"] || ""}
+                      onChange={(e) => handleChange("whatsapp_number", e.target.value)}
+                      placeholder="e.g. 628983854000"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-teal-500 focus:ring-1 focus:ring-teal-500/20 text-slate-800 font-semibold outline-none text-xs"
+                    />
+                  </div>
 
-          {/* 3. Identitas, Alamat & Informasi Tambahan */}
-          <div className="p-6 md:p-8 bg-white border border-slate-200 rounded-2xl shadow-sm space-y-5">
-            <div className="border-b border-slate-100 pb-3 flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-lg bg-teal-50 text-teal-650 flex items-center justify-center">
-                <MapPin className="w-4 h-4 text-teal-600" />
-              </div>
-              <div>
-                <h3 className="font-outfit font-extrabold text-base text-slate-800">
-                  Alamat Klinik, Telepon &amp; Lokasi Maps
-                </h3>
-                <p className="text-xs text-slate-400">
-                  Alamat resmi dan titik lokasi yang ditampilkan pada profil perusahaan dan navigasi peta.
-                </p>
-              </div>
-            </div>
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-bold text-slate-600 uppercase tracking-wider block">
+                      Hotline Panggilan Darurat (Tombol Header)
+                    </label>
+                    <input
+                      type="text"
+                      value={settings["emergency_phone"] || ""}
+                      onChange={(e) => handleChange("emergency_phone", e.target.value)}
+                      placeholder="e.g. 628983854000"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-teal-500 focus:ring-1 focus:ring-teal-500/20 text-slate-800 font-semibold outline-none text-xs"
+                    />
+                  </div>
+                </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-              {/* Company Phone */}
-              <div className="space-y-1.5">
-                <label className="text-xs font-bold text-slate-600 uppercase tracking-wider block">
-                  Nomor Telepon Kantor / Klinik
-                </label>
-                <input
-                  type="text"
-                  value={settings["company_phone"] || ""}
-                  onChange={(e) => handleChange("company_phone", e.target.value)}
-                  placeholder="e.g. (021) 480 9168"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-teal-500 focus:ring-1 focus:ring-teal-500/20 text-slate-800 font-semibold outline-none text-xs"
-                />
+                <div className="space-y-1.5 pt-2">
+                  <label className="text-xs font-bold text-slate-600 uppercase tracking-wider block">
+                    Pesan Pembuka Default WhatsApp
+                  </label>
+                  <textarea
+                    value={settings["whatsapp_default_message"] || ""}
+                    onChange={(e) => handleChange("whatsapp_default_message", e.target.value)}
+                    placeholder="Halo Klinik Amelia Medica, saya ingin berkonsultasi mengenai layanan kesehatan..."
+                    rows={2}
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-teal-500 focus:ring-1 focus:ring-teal-500/20 text-slate-800 font-normal outline-none text-xs leading-relaxed"
+                  />
+                </div>
               </div>
 
-              {/* Contact Email */}
-              <div className="space-y-1.5">
-                <label className="text-xs font-bold text-slate-600 uppercase tracking-wider block">
-                  Email Resmi Klinik
-                </label>
-                <input
-                  type="email"
-                  value={settings["contact_email"] || ""}
-                  onChange={(e) => handleChange("contact_email", e.target.value)}
-                  placeholder="e.g. info@ameliamedica.com"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-teal-500 focus:ring-1 focus:ring-teal-500/20 text-slate-800 font-semibold outline-none text-xs"
-                />
-              </div>
-            </div>
+              {/* 1.3 Alamat & Lokasi Maps */}
+              <div className="p-6 md:p-8 bg-white border border-slate-200 rounded-2xl shadow-sm space-y-5">
+                <div className="border-b border-slate-100 pb-3 flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-lg bg-teal-50 text-teal-650 flex items-center justify-center">
+                    <MapPin className="w-4 h-4 text-teal-600" />
+                  </div>
+                  <div>
+                    <h3 className="font-outfit font-extrabold text-base text-slate-800">
+                      Alamat Klinik, Telepon &amp; Google Maps
+                    </h3>
+                    <p className="text-xs text-slate-400">
+                      Alamat resmi dan titik lokasi yang ditampilkan pada profil dan peta.
+                    </p>
+                  </div>
+                </div>
 
-            {/* Clinic Address */}
-            <div className="space-y-1.5 pt-1">
-              <label className="text-xs font-bold text-slate-600 uppercase tracking-wider block">
-                Alamat Lengkap Klinik
-              </label>
-              <textarea
-                value={settings["company_address"] || ""}
-                onChange={(e) => handleChange("company_address", e.target.value)}
-                placeholder="Jl. Raya Pulo Gebang No.Kel, RT.5/RW.4, Ujung Menteng, Kec. Cakung, Kota Jakarta Timur, Daerah Khusus Ibukota Jakarta 13960"
-                rows={2}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-teal-500 focus:ring-1 focus:ring-teal-500/20 text-slate-800 font-normal outline-none text-xs leading-relaxed"
-              />
-            </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-bold text-slate-600 uppercase tracking-wider block">
+                      Nomor Telepon Kantor / Klinik
+                    </label>
+                    <input
+                      type="text"
+                      value={settings["company_phone"] || ""}
+                      onChange={(e) => handleChange("company_phone", e.target.value)}
+                      placeholder="e.g. (021) 480 9168"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-teal-500 focus:ring-1 focus:ring-teal-500/20 text-slate-800 font-semibold outline-none text-xs"
+                    />
+                  </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5 pt-1">
-              {/* Google Maps URL */}
-              <div className="space-y-1.5">
-                <label className="text-xs font-bold text-slate-600 uppercase tracking-wider block">
-                  Tautan Google Maps
-                </label>
-                <input
-                  type="text"
-                  value={settings["google_maps_url"] || ""}
-                  onChange={(e) => handleChange("google_maps_url", e.target.value)}
-                  placeholder="https://maps.app.goo.gl/hUxfCRysZnQ7wtqA9"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-teal-500 focus:ring-1 focus:ring-teal-500/20 text-slate-800 font-mono text-xs"
-                />
-              </div>
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-bold text-slate-600 uppercase tracking-wider block">
+                      Email Resmi Klinik
+                    </label>
+                    <input
+                      type="email"
+                      value={settings["contact_email"] || ""}
+                      onChange={(e) => handleChange("contact_email", e.target.value)}
+                      placeholder="e.g. info@ameliamedica.com"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-teal-500 focus:ring-1 focus:ring-teal-500/20 text-slate-800 font-semibold outline-none text-xs"
+                    />
+                  </div>
+                </div>
 
-              {/* Hero Badge Text */}
-              <div className="space-y-1.5">
-                <label className="text-xs font-bold text-slate-600 uppercase tracking-wider block">
-                  Hero Badge Tagline (Pill atas judul)
-                </label>
-                <input
-                  type="text"
-                  value={settings["hero_badge_text"] || ""}
-                  onChange={(e) => handleChange("hero_badge_text", e.target.value)}
-                  placeholder="e.g. Klinik Pratama & Layanan Medis Terpercaya"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-teal-500 focus:ring-1 focus:ring-teal-500/20 text-slate-800 font-semibold outline-none text-xs"
-                />
+                <div className="space-y-1.5 pt-1">
+                  <label className="text-xs font-bold text-slate-600 uppercase tracking-wider block">
+                    Alamat Lengkap Klinik
+                  </label>
+                  <textarea
+                    value={settings["company_address"] || ""}
+                    onChange={(e) => handleChange("company_address", e.target.value)}
+                    placeholder="Jl. Raya Pulo Gebang No.Kel..."
+                    rows={2}
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-teal-500 focus:ring-1 focus:ring-teal-500/20 text-slate-800 font-normal outline-none text-xs leading-relaxed"
+                  />
+                </div>
+
+                <div className="space-y-1.5 pt-1">
+                  <label className="text-xs font-bold text-slate-600 uppercase tracking-wider block">
+                    Tautan Google Maps
+                  </label>
+                  <input
+                    type="text"
+                    value={settings["google_maps_url"] || ""}
+                    onChange={(e) => handleChange("google_maps_url", e.target.value)}
+                    placeholder="https://maps.app.goo.gl/..."
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-teal-500 focus:ring-1 focus:ring-teal-500/20 text-slate-800 font-mono text-xs"
+                  />
+                </div>
               </div>
             </div>
-          </div>
+          )}
 
-          {/* Submit Action */}
-          <div className="flex justify-end">
+          {/* ========================================================= */}
+          {/* TAB 2: BERANDA - HERO & SIAPA KAMI */}
+          {/* ========================================================= */}
+          {activeTab === "hero_about" && (
+            <div className="space-y-6">
+              {/* 2.1 Hero Badge & Foto Hero */}
+              <div className="p-6 md:p-8 bg-white border border-slate-200 rounded-2xl shadow-sm space-y-5">
+                <div className="border-b border-slate-100 pb-3 flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-lg bg-blue-50 text-blue-650 flex items-center justify-center">
+                    <Sparkles className="w-4 h-4 text-blue-600" />
+                  </div>
+                  <div>
+                    <h3 className="font-outfit font-extrabold text-base text-slate-800">
+                      Header Hero Utama (Badge Tagline &amp; Foto Hero)
+                    </h3>
+                    <p className="text-xs text-slate-400">
+                      Teks badge pill kecil berwarna biru di atas judul hero beranda dan foto display di samping hero.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-bold text-slate-600 uppercase tracking-wider block">
+                      Teks Badge Hero Tagline
+                    </label>
+                    <input
+                      type="text"
+                      value={settings["hero_badge_text"] || ""}
+                      onChange={(e) => handleChange("hero_badge_text", e.target.value)}
+                      placeholder="Klinik Pratama & Layanan Medis Terpercaya"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-teal-500 focus:ring-1 focus:ring-teal-500/20 text-slate-800 font-semibold outline-none text-xs"
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <ImageInputWithUpload
+                      label="Foto Display Hero (Samping Kanan)"
+                      value={settings["hero_image"] || "https://images.unsplash.com/photo-1576765608535-5f04d1e3f289?q=80&w=800&auto=format&fit=crop"}
+                      onChange={(url) => handleChange("hero_image", url)}
+                      folder="general"
+                      helpText="Foto profesional klinik / perawat yang tampil di samping judul hero."
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* 2.2 Section Siapa Kami */}
+              <div className="p-6 md:p-8 bg-white border border-slate-200 rounded-2xl shadow-sm space-y-6">
+                <div className="border-b border-slate-100 pb-3 flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-lg bg-teal-50 text-teal-650 flex items-center justify-center">
+                    <HeartHandshake className="w-4 h-4 text-teal-600" />
+                  </div>
+                  <div>
+                    <h3 className="font-outfit font-extrabold text-base text-slate-800">
+                      Section Siapa Kami &amp; Statistik Kepercayaan
+                    </h3>
+                    <p className="text-xs text-slate-400">
+                      Kelola teks, foto perawat, card melayang, 3 angka statistik, dan 4 poin keunggulan.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-bold text-slate-600 uppercase tracking-wider block">
+                      Badge Tagline Section
+                    </label>
+                    <input
+                      type="text"
+                      value={settings["about_badge"] || ""}
+                      onChange={(e) => handleChange("about_badge", e.target.value)}
+                      placeholder="Siapa Kami"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-teal-500 focus:ring-1 focus:ring-teal-500/20 text-slate-800 font-semibold outline-none text-xs"
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-bold text-slate-600 uppercase tracking-wider block">
+                      Judul Utama Section
+                    </label>
+                    <input
+                      type="text"
+                      value={settings["about_title"] || ""}
+                      onChange={(e) => handleChange("about_title", e.target.value)}
+                      placeholder="Mereka yang Telah Mempercayakan Kesehatannya Kepada Kami"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-teal-500 focus:ring-1 focus:ring-teal-500/20 text-slate-800 font-semibold outline-none text-xs"
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-slate-600 uppercase tracking-wider block">
+                    Deskripsi Profil / Komitmen Klinik
+                  </label>
+                  <textarea
+                    value={settings["about_description"] || ""}
+                    onChange={(e) => handleChange("about_description", e.target.value)}
+                    placeholder="Klinik Amelia Medica adalah penyedia layanan medis profesional..."
+                    rows={3}
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-teal-500 focus:ring-1 focus:ring-teal-500/20 text-slate-800 font-normal outline-none text-xs leading-relaxed"
+                  />
+                </div>
+
+                {/* Foto & Card Melayang */}
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-5 pt-2 border-t border-slate-100">
+                  <div className="md:col-span-1 space-y-2">
+                    <ImageInputWithUpload
+                      label="Foto Perawat / Klinik (Siapa Kami)"
+                      value={settings["about_image"] || "https://images.unsplash.com/photo-1576765608535-5f04d1e3f289?q=80&w=600&auto=format&fit=crop"}
+                      onChange={(url) => handleChange("about_image", url)}
+                      folder="general"
+                    />
+                  </div>
+
+                  <div className="md:col-span-2 space-y-4">
+                    <div className="space-y-1.5">
+                      <label className="text-xs font-bold text-slate-600 uppercase tracking-wider block">
+                        Tag Card Melayang pada Foto
+                      </label>
+                      <input
+                        type="text"
+                        value={settings["about_card_tag"] || ""}
+                        onChange={(e) => handleChange("about_card_tag", e.target.value)}
+                        placeholder="Homecare Visit"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-teal-500 focus:ring-1 focus:ring-teal-500/20 text-slate-800 font-semibold outline-none text-xs"
+                      />
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <label className="text-xs font-bold text-slate-600 uppercase tracking-wider block">
+                        Judul Card Melayang pada Foto
+                      </label>
+                      <input
+                        type="text"
+                        value={settings["about_card_title"] || ""}
+                        onChange={(e) => handleChange("about_card_title", e.target.value)}
+                        placeholder="Pendampingan Pasien 24 Jam Non-Stop"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-teal-500 focus:ring-1 focus:ring-teal-500/20 text-slate-800 font-semibold outline-none text-xs"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* 3 Statistik Counter */}
+                <div className="space-y-3 pt-2 border-t border-slate-100">
+                  <span className="text-xs font-extrabold text-slate-700 uppercase tracking-wider block">
+                    3 Kotak Statistik Kepercayaan
+                  </span>
+                  
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    {/* Stat 1 */}
+                    <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+                      <span className="text-[10px] font-bold text-teal-700 uppercase tracking-wider block">Statistik 1 (Layanan)</span>
+                      <input
+                        type="text"
+                        value={settings["about_stat1_value"] || ""}
+                        onChange={(e) => handleChange("about_stat1_value", e.target.value)}
+                        placeholder="30+"
+                        className="w-full px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-bold"
+                      />
+                      <input
+                        type="text"
+                        value={settings["about_stat1_label"] || ""}
+                        onChange={(e) => handleChange("about_stat1_label", e.target.value)}
+                        placeholder="Layanan Medis"
+                        className="w-full px-3 py-1.5 rounded-lg border border-slate-200 text-xs"
+                      />
+                      <input
+                        type="text"
+                        value={settings["about_stat1_desc"] || ""}
+                        onChange={(e) => handleChange("about_stat1_desc", e.target.value)}
+                        placeholder="Program perawatan kesehatan"
+                        className="w-full px-3 py-1.5 rounded-lg border border-slate-200 text-xs text-slate-500"
+                      />
+                    </div>
+
+                    {/* Stat 2 */}
+                    <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+                      <span className="text-[10px] font-bold text-rose-700 uppercase tracking-wider block">Statistik 2 (Tenaga Medis)</span>
+                      <input
+                        type="text"
+                        value={settings["about_stat2_value"] || ""}
+                        onChange={(e) => handleChange("about_stat2_value", e.target.value)}
+                        placeholder="100+"
+                        className="w-full px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-bold"
+                      />
+                      <input
+                        type="text"
+                        value={settings["about_stat2_label"] || ""}
+                        onChange={(e) => handleChange("about_stat2_label", e.target.value)}
+                        placeholder="Tenaga Medis"
+                        className="w-full px-3 py-1.5 rounded-lg border border-slate-200 text-xs"
+                      />
+                      <input
+                        type="text"
+                        value={settings["about_stat2_desc"] || ""}
+                        onChange={(e) => handleChange("about_stat2_desc", e.target.value)}
+                        placeholder="Dokter & perawat profesional"
+                        className="w-full px-3 py-1.5 rounded-lg border border-slate-200 text-xs text-slate-500"
+                      />
+                    </div>
+
+                    {/* Stat 3 */}
+                    <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+                      <span className="text-[10px] font-bold text-sky-700 uppercase tracking-wider block">Statistik 3 (Cabang)</span>
+                      <input
+                        type="text"
+                        value={settings["about_stat3_value"] || ""}
+                        onChange={(e) => handleChange("about_stat3_value", e.target.value)}
+                        placeholder="6+"
+                        className="w-full px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-bold"
+                      />
+                      <input
+                        type="text"
+                        value={settings["about_stat3_label"] || ""}
+                        onChange={(e) => handleChange("about_stat3_label", e.target.value)}
+                        placeholder="Cabang Wilayah"
+                        className="w-full px-3 py-1.5 rounded-lg border border-slate-200 text-xs"
+                      />
+                      <input
+                        type="text"
+                        value={settings["about_stat3_desc"] || ""}
+                        onChange={(e) => handleChange("about_stat3_desc", e.target.value)}
+                        placeholder="Kota operasional aktif"
+                        className="w-full px-3 py-1.5 rounded-lg border border-slate-200 text-xs text-slate-500"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Poin Keunggulan (Checklist) */}
+                <div className="space-y-1.5 pt-2 border-t border-slate-100">
+                  <label className="text-xs font-bold text-slate-600 uppercase tracking-wider block">
+                    Daftar Poin Keunggulan (Tulis 1 poin per baris)
+                  </label>
+                  <textarea
+                    value={settings["about_benefits"] || ""}
+                    onChange={(e) => handleChange("about_benefits", e.target.value)}
+                    placeholder="Perawat Tersertifikasi Kemenkes RI&#10;Peralatan & Obat-obatan Higienis&#10;Koordinasi & Rujukan Terintegrasi&#10;Layanan Siaga Respon Cepat"
+                    rows={4}
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-teal-500 focus:ring-1 focus:ring-teal-500/20 text-slate-800 font-normal outline-none text-xs leading-relaxed font-mono"
+                  />
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* ========================================================= */}
+          {/* TAB 3: BERANDA - GEJALA & SOLUSI */}
+          {/* ========================================================= */}
+          {activeTab === "problem_solution" && (
+            <div className="space-y-6">
+              {/* 3.1 Section Masalah / Apa anda pernah mengalami hal ini? */}
+              <div className="p-6 md:p-8 bg-white border border-slate-200 rounded-2xl shadow-sm space-y-5">
+                <div className="border-b border-slate-100 pb-3 flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-lg bg-teal-50 text-teal-650 flex items-center justify-center">
+                    <HelpCircle className="w-4 h-4 text-teal-600" />
+                  </div>
+                  <div>
+                    <h3 className="font-outfit font-extrabold text-base text-slate-800">
+                      Section Masalah ("Apa anda pernah mengalami hal ini?")
+                    </h3>
+                    <p className="text-xs text-slate-400">
+                      Daftar pertanyaan keluhan pasien yang sering dialami sebelum menghubungi layanan kesehatan.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-slate-600 uppercase tracking-wider block">
+                    Judul Section Masalah
+                  </label>
+                  <input
+                    type="text"
+                    value={settings["problem_title"] || ""}
+                    onChange={(e) => handleChange("problem_title", e.target.value)}
+                    placeholder="Apa anda pernah mengalami hal ini?"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-teal-500 focus:ring-1 focus:ring-teal-500/20 text-slate-800 font-semibold outline-none text-xs"
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                  <div className="md:col-span-1 space-y-2">
+                    <ImageInputWithUpload
+                      label="Foto Perawat Perempuan (Section Masalah)"
+                      value={settings["problem_image"] || "https://images.unsplash.com/photo-1581056771107-24ca5f033842?q=80&w=600&auto=format&fit=crop"}
+                      onChange={(url) => handleChange("problem_image", url)}
+                      folder="general"
+                    />
+                  </div>
+
+                  <div className="md:col-span-2 space-y-1.5">
+                    <label className="text-xs font-bold text-slate-600 uppercase tracking-wider block">
+                      Daftar Pertanyaan / Keluhan (Tulis 1 pertanyaan per baris)
+                    </label>
+                    <textarea
+                      value={settings["problem_items"] || ""}
+                      onChange={(e) => handleChange("problem_items", e.target.value)}
+                      placeholder="Ingin berobat tapi tidak punya waktu ke Rumah Sakit / Klinik?&#10;Pernah dirawat di Rumah Sakit / Klinik tapi tidak nyaman?&#10;Sedang sakit dan ingin segera konsultasi?&#10;Sakit tapi sulit ke Rumah Sakit / Klinik?&#10;Sudah beli obat tapi lama sembuh?"
+                      rows={5}
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-teal-500 focus:ring-1 focus:ring-teal-500/20 text-slate-800 font-normal outline-none text-xs leading-relaxed font-mono"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* 3.2 Section Solusi / Kami punya solusinya! */}
+              <div className="p-6 md:p-8 bg-white border border-slate-200 rounded-2xl shadow-sm space-y-5">
+                <div className="border-b border-slate-100 pb-3 flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-lg bg-rose-50 text-rose-650 flex items-center justify-center">
+                    <CheckCircle2 className="w-4 h-4 text-rose-600" />
+                  </div>
+                  <div>
+                    <h3 className="font-outfit font-extrabold text-base text-slate-800">
+                      Section Solusi ("Kami punya solusinya!")
+                    </h3>
+                    <p className="text-xs text-slate-400">
+                      Daftar poin solusi dan tombol aksi konsultasi WhatsApp.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-bold text-slate-600 uppercase tracking-wider block">
+                      Judul Section Solusi
+                    </label>
+                    <input
+                      type="text"
+                      value={settings["solution_title"] || ""}
+                      onChange={(e) => handleChange("solution_title", e.target.value)}
+                      placeholder="Kami punya solusinya!"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-teal-500 focus:ring-1 focus:ring-teal-500/20 text-slate-800 font-semibold outline-none text-xs"
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-bold text-slate-600 uppercase tracking-wider block">
+                      Teks Tombol Konsultasi
+                    </label>
+                    <input
+                      type="text"
+                      value={settings["solution_button_text"] || ""}
+                      onChange={(e) => handleChange("solution_button_text", e.target.value)}
+                      placeholder="Konsultasi Sekarang"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-teal-500 focus:ring-1 focus:ring-teal-500/20 text-slate-800 font-semibold outline-none text-xs"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                  <div className="md:col-span-1 space-y-2">
+                    <ImageInputWithUpload
+                      label="Foto Tim Medis / Dokter (Section Solusi)"
+                      value={settings["solution_image"] || "https://images.unsplash.com/photo-1622253692010-333f2da6031d?q=80&w=600&auto=format&fit=crop"}
+                      onChange={(url) => handleChange("solution_image", url)}
+                      folder="general"
+                    />
+                  </div>
+
+                  <div className="md:col-span-2 space-y-1.5">
+                    <label className="text-xs font-bold text-slate-600 uppercase tracking-wider block">
+                      Daftar Poin Solusi (Tulis 1 poin per baris)
+                    </label>
+                    <textarea
+                      value={settings["solution_items"] || ""}
+                      onChange={(e) => handleChange("solution_items", e.target.value)}
+                      placeholder="Dapatkan layanan nyaman dan terpercaya&#10;Kami menyediakan jasa layanan ke tempat Anda&#10;Tenaga kesehatan yang ahli dan profesional&#10;Fasilitas lengkap sesuai dengan kebutuhan Anda&#10;Konsultasi gratis sepuasnya pasca layanan&#10;Cepat dan sigap langsung ke tempat Anda"
+                      rows={6}
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-teal-500 focus:ring-1 focus:ring-teal-500/20 text-slate-800 font-normal outline-none text-xs leading-relaxed font-mono"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* ========================================================= */}
+          {/* TAB 4: BERANDA - TIM MEDIS & ARTIKEL */}
+          {/* ========================================================= */}
+          {activeTab === "team_articles" && (
+            <div className="space-y-6">
+              {/* 4.1 Banner Dedikasi Tim Medis */}
+              <div className="p-6 md:p-8 bg-white border border-slate-200 rounded-2xl shadow-sm space-y-5">
+                <div className="border-b border-slate-100 pb-3 flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-lg bg-teal-50 text-teal-650 flex items-center justify-center">
+                    <Users className="w-4 h-4 text-teal-600" />
+                  </div>
+                  <div>
+                    <h3 className="font-outfit font-extrabold text-base text-slate-800">
+                      Banner Dedikasi &amp; Foto Kelompok Tim Medis
+                    </h3>
+                    <p className="text-xs text-slate-400">
+                      Foto banner kelompok dokter, perawat, dan staf klinik di halaman beranda.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-bold text-slate-600 uppercase tracking-wider block">
+                      Badge Banner Tagline
+                    </label>
+                    <input
+                      type="text"
+                      value={settings["team_banner_badge"] || ""}
+                      onChange={(e) => handleChange("team_banner_badge", e.target.value)}
+                      placeholder="Dedikasi & Pelayanan"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-teal-500 focus:ring-1 focus:ring-teal-500/20 text-slate-800 font-semibold outline-none text-xs"
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-bold text-slate-600 uppercase tracking-wider block">
+                      Judul Banner Utama
+                    </label>
+                    <input
+                      type="text"
+                      value={settings["team_banner_title"] || ""}
+                      onChange={(e) => handleChange("team_banner_title", e.target.value)}
+                      placeholder="Tim Medis & Staf Klinik Amelia Medica"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-teal-500 focus:ring-1 focus:ring-teal-500/20 text-slate-800 font-semibold outline-none text-xs"
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-slate-600 uppercase tracking-wider block">
+                    Subjudul / Tagline Komitmen
+                  </label>
+                  <input
+                    type="text"
+                    value={settings["team_banner_subtitle"] || ""}
+                    onChange={(e) => handleChange("team_banner_subtitle", e.target.value)}
+                    placeholder="Satu Komitmen Untuk Kesembuhan Keluarga Anda"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-teal-500 focus:ring-1 focus:ring-teal-500/20 text-slate-800 font-semibold outline-none text-xs"
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-slate-600 uppercase tracking-wider block">
+                    Deskripsi Komitmen Tim Medis
+                  </label>
+                  <textarea
+                    value={settings["team_banner_description"] || ""}
+                    onChange={(e) => handleChange("team_banner_description", e.target.value)}
+                    placeholder="Seluruh dokter spesialis, bidan, perawat berlisensi, dan staf administrasi..."
+                    rows={3}
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-teal-500 focus:ring-1 focus:ring-teal-500/20 text-slate-800 font-normal outline-none text-xs leading-relaxed"
+                  />
+                </div>
+
+                <div className="space-y-2 pt-1 border-t border-slate-100">
+                  <ImageInputWithUpload
+                    label="Foto Banner Kelompok Tim Medis (Landscape Besar)"
+                    value={settings["team_banner_image"] || "https://images.unsplash.com/photo-1582213782179-e0d53f98f2ca?q=80&w=1200"}
+                    onChange={(url) => handleChange("team_banner_image", url)}
+                    folder="general"
+                    helpText="Direkomendasikan rasio landscape lebar (16:9 / panorama) resolusi tinggi."
+                  />
+                </div>
+              </div>
+
+              {/* 4.2 Section Layanan Unggulan (Our Services) */}
+              <div className="p-6 md:p-8 bg-white border border-slate-200 rounded-2xl shadow-sm space-y-5">
+                <div className="border-b border-slate-100 pb-3 flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-lg bg-teal-50 text-teal-650 flex items-center justify-center">
+                    <Layers className="w-4 h-4 text-teal-600" />
+                  </div>
+                  <div>
+                    <h3 className="font-outfit font-extrabold text-base text-slate-800">
+                      Header Section Layanan Medis (Our Services)
+                    </h3>
+                    <p className="text-xs text-slate-400">
+                      Kelola teks badge, judul, dan deskripsi pengantar pada carousel layanan beranda.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-bold text-slate-600 uppercase tracking-wider block">
+                      Badge Section Layanan
+                    </label>
+                    <input
+                      type="text"
+                      value={settings["services_section_badge"] || ""}
+                      onChange={(e) => handleChange("services_section_badge", e.target.value)}
+                      placeholder="Services"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-teal-500 focus:ring-1 focus:ring-teal-500/20 text-slate-800 font-semibold outline-none text-xs"
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-bold text-slate-600 uppercase tracking-wider block">
+                      Judul Section Layanan
+                    </label>
+                    <input
+                      type="text"
+                      value={settings["services_section_title"] || ""}
+                      onChange={(e) => handleChange("services_section_title", e.target.value)}
+                      placeholder="Our Services"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-teal-500 focus:ring-1 focus:ring-teal-500/20 text-slate-800 font-semibold outline-none text-xs"
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-slate-600 uppercase tracking-wider block">
+                    Deskripsi Pengantar Section Layanan
+                  </label>
+                  <textarea
+                    value={settings["services_section_description"] || ""}
+                    onChange={(e) => handleChange("services_section_description", e.target.value)}
+                    placeholder="Setiap pelayanan dirancang dengan kasih sayang dan profesionalisme..."
+                    rows={3}
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-teal-500 focus:ring-1 focus:ring-teal-500/20 text-slate-800 font-normal outline-none text-xs leading-relaxed"
+                  />
+                </div>
+              </div>
+
+              {/* 4.3 Section Artikel Kesehatan */}
+              <div className="p-6 md:p-8 bg-white border border-slate-200 rounded-2xl shadow-sm space-y-5">
+                <div className="border-b border-slate-100 pb-3 flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-lg bg-teal-50 text-teal-650 flex items-center justify-center">
+                    <Newspaper className="w-4 h-4 text-teal-600" />
+                  </div>
+                  <div>
+                    <h3 className="font-outfit font-extrabold text-base text-slate-800">
+                      Header Section Artikel Kesehatan
+                    </h3>
+                    <p className="text-xs text-slate-400">
+                      Kelola judul dan badge untuk daftar artikel kesehatan di beranda. Artikel dikelola pada menu Artikel.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-bold text-slate-600 uppercase tracking-wider block">
+                      Badge Section Artikel
+                    </label>
+                    <input
+                      type="text"
+                      value={settings["articles_section_badge"] || ""}
+                      onChange={(e) => handleChange("articles_section_badge", e.target.value)}
+                      placeholder="Informasi Medis"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-teal-500 focus:ring-1 focus:ring-teal-500/20 text-slate-800 font-semibold outline-none text-xs"
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-bold text-slate-600 uppercase tracking-wider block">
+                      Judul Section Artikel
+                    </label>
+                    <input
+                      type="text"
+                      value={settings["articles_section_title"] || ""}
+                      onChange={(e) => handleChange("articles_section_title", e.target.value)}
+                      placeholder="Artikel Kesehatan Terbaru"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-teal-500 focus:ring-1 focus:ring-teal-500/20 text-slate-800 font-semibold outline-none text-xs"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Bottom Save Action Button */}
+          <div className="flex justify-end pt-4 border-t border-slate-200">
             <button
               type="submit"
               disabled={saving}

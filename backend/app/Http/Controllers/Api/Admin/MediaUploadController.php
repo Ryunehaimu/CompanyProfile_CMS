@@ -18,12 +18,12 @@ class MediaUploadController extends Controller
     public function upload(Request $request): JsonResponse
     {
         $request->validate([
-            'image' => 'required|file|mimes:png,jpg,jpeg,webp|max:10240', // 10MB max
+            'image' => 'required|file|mimes:png,jpg,jpeg,webp,avif,svg,gif,jfif|max:10240', // 10MB max
             'folder' => 'nullable|string|max:50',
         ], [
             'image.required' => 'Please select an image file to upload.',
             'image.file' => 'The uploaded item must be a valid file.',
-            'image.mimes' => 'Only PNG, JPG, JPEG, and WEBP image formats are supported.',
+            'image.mimes' => 'Only PNG, JPG, JPEG, WEBP, AVIF, SVG, and GIF image formats are supported.',
             'image.max' => 'Image size cannot exceed 10 MB.',
         ]);
 

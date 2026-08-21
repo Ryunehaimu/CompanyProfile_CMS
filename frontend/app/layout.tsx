@@ -45,6 +45,21 @@ export default async function RootLayout({
     console.warn("Failed to fetch layout dependencies:", e);
   }
 
+  // Filter services for Navbar dropdown to follow the checklist in Home page CMS
+  let displayedServices = services;
+  if (homePage?.featured_services && homePage.featured_services.trim()) {
+    const selectedServiceIds = homePage.featured_services
+      .split(",")
+      .map((id) => parseInt(id.trim(), 10))
+      .filter((id) => !isNaN(id) && id > 0);
+    if (selectedServiceIds.length > 0) {
+      const filtered = services.filter((s) => selectedServiceIds.includes(s.id));
+      if (filtered.length > 0) {
+        displayedServices = filtered;
+      }
+    }
+  }
+
   const companyName = settings["company_name"] || homePage?.company_name || "Klinik Amelia Medica";
   const emergencyPhone = settings["emergency_phone"] || settings["whatsapp_number"] || "628983854000";
   const siteLogo = settings["site_logo"] || "/Logo-Persegi-Panjang.jpeg";
@@ -58,7 +73,7 @@ export default async function RootLayout({
         <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-teal-500/5 rounded-full blur-3xl pointer-events-none -z-10" />
 
         {/* Global Navigation Header Component */}
-        <Header companyName={companyName} services={services} emergencyPhone={emergencyPhone} logoUrl={siteLogo} />
+        <Header companyName={companyName} services={displayedServices} emergencyPhone={emergencyPhone} logoUrl={siteLogo} />
 
         {/* Main Content Area */}
         <main className="flex-1 w-full max-w-7xl mx-auto px-6 py-8 relative">
