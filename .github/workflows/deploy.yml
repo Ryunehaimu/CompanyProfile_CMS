@@ -171,6 +171,7 @@ jobs:
           SSH_USER: ${{ secrets.SSH_USERNAME || 'u654140573' }}
           SSH_PORT: ${{ secrets.SSH_PORT || '65002' }}
           REMOTE_DIR: domains/klinikameliamedika.com/public_html/
+          HBUILDS_DIR: domains/klinikameliamedika.com/hbuilds/current/nodejs/
         run: |
           echo "Syncing frontend build (.next, public, configs) to Hostinger..."
           if [ -n "${{ secrets.SSH_KEY }}" ]; then
@@ -181,6 +182,13 @@ jobs:
               --exclude='.env*' \
               --exclude='README.md' \
               ./ ${SSH_USER}@${SSH_HOST}:${REMOTE_DIR}
+            rsync -avz \
+              -e "ssh -p ${SSH_PORT} -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no" \
+              --exclude='.git*' \
+              --exclude='node_modules' \
+              --exclude='.env*' \
+              --exclude='README.md' \
+              ./ ${SSH_USER}@${SSH_HOST}:${HBUILDS_DIR} || true
           else
             SSHPASS="${{ secrets.SSH_PASSWORD }}" rsync -avz \
               -e "sshpass -e ssh -p ${SSH_PORT} -o StrictHostKeyChecking=no" \
@@ -189,6 +197,13 @@ jobs:
               --exclude='.env*' \
               --exclude='README.md' \
               ./ ${SSH_USER}@${SSH_HOST}:${REMOTE_DIR}
+            SSHPASS="${{ secrets.SSH_PASSWORD }}" rsync -avz \
+              -e "sshpass -e ssh -p ${SSH_PORT} -o StrictHostKeyChecking=no" \
+              --exclude='.git*' \
+              --exclude='node_modules' \
+              --exclude='.env*' \
+              --exclude='README.md' \
+              ./ ${SSH_USER}@${SSH_HOST}:${HBUILDS_DIR} || true
           fi
 
       - name: ⚙️ Remote Node.js Setup & Restart on Hostinger
@@ -196,15 +211,12 @@ jobs:
           SSH_HOST: ${{ secrets.SSH_HOST || '156.67.222.245' }}
           SSH_USER: ${{ secrets.SSH_USERNAME || 'u654140573' }}
           SSH_PORT: ${{ secrets.SSH_PORT || '65002' }}
-          REMOTE_DIR: domains/klinikameliamedika.com/public_html
         run: |
           COMMANDS="
             set -e
-            cd ${REMOTE_DIR}
-            echo '📦 Installing Production NPM dependencies on server...'
-            npm install --omit=dev --no-audit --no-fund || true
             echo '🔄 Restarting Node.js application...'
-            mkdir -p tmp && touch tmp/restart.txt
+            mkdir -p domains/klinikameliamedika.com/public_html/tmp && touch domains/klinikameliamedika.com/public_html/tmp/restart.txt
+            mkdir -p domains/klinikameliamedika.com/hbuilds/current/nodejs/tmp && touch domains/klinikameliamedika.com/hbuilds/current/nodejs/tmp/restart.txt || true
             echo '✅ Frontend deployment completed successfully!'
           "
           if [ -n "${{ secrets.SSH_KEY }}" ]; then
