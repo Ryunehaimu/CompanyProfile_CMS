@@ -26,6 +26,24 @@ class ProductController extends Controller
     }
 
     /**
+     * Helper to clean, trim, and ensure protocol for outbound URLs
+     */
+    private function sanitizeUrl(?string $url): ?string
+    {
+        if ($url === null) {
+            return null;
+        }
+        $url = trim($url);
+        if ($url === '') {
+            return null;
+        }
+        if (!preg_match('/^https?:\/\//i', $url)) {
+            $url = 'https://' . $url;
+        }
+        return $url;
+    }
+
+    /**
      * Store a newly created product in storage.
      *
      * @param Request $request
@@ -37,16 +55,23 @@ class ProductController extends Controller
             'name' => 'required|string|max:255',
             'slug' => 'required|string|max:255|unique:products,slug',
             'description' => 'nullable|string',
-            'image_url' => 'nullable|string|max:1000',
-            'tokopedia_url' => 'nullable|url|max:255',
-            'shopee_url' => 'nullable|url|max:255',
+            'image_url' => 'nullable|string|max:5000',
+            'tokopedia_url' => 'nullable|string|max:5000',
+            'shopee_url' => 'nullable|string|max:5000',
             'meta_title' => 'nullable|string|max:255',
             'meta_description' => 'nullable|string|max:500',
             'price' => 'nullable|string|max:255',
             'category' => 'nullable|string|max:255',
             'stock_status' => 'nullable|string|max:255',
             'publish_portal' => 'nullable|boolean',
+        ], [
+            'name.required' => 'Nama produk wajib diisi.',
+            'slug.required' => 'Slug produk wajib diisi.',
+            'slug.unique' => 'Slug ini sudah dipakai produk lain.',
         ]);
+
+        $validated['tokopedia_url'] = $this->sanitizeUrl($validated['tokopedia_url'] ?? null);
+        $validated['shopee_url'] = $this->sanitizeUrl($validated['shopee_url'] ?? null);
 
         $product = Product::create($validated);
 
@@ -107,16 +132,23 @@ class ProductController extends Controller
                 Rule::unique('products')->ignore($product->id),
             ],
             'description' => 'nullable|string',
-            'image_url' => 'nullable|string|max:1000',
-            'tokopedia_url' => 'nullable|url|max:255',
-            'shopee_url' => 'nullable|url|max:255',
+            'image_url' => 'nullable|string|max:5000',
+            'tokopedia_url' => 'nullable|string|max:5000',
+            'shopee_url' => 'nullable|string|max:5000',
             'meta_title' => 'nullable|string|max:255',
             'meta_description' => 'nullable|string|max:500',
             'price' => 'nullable|string|max:255',
             'category' => 'nullable|string|max:255',
             'stock_status' => 'nullable|string|max:255',
             'publish_portal' => 'nullable|boolean',
+        ], [
+            'name.required' => 'Nama produk wajib diisi.',
+            'slug.required' => 'Slug produk wajib diisi.',
+            'slug.unique' => 'Slug ini sudah dipakai produk lain.',
         ]);
+
+        $validated['tokopedia_url'] = $this->sanitizeUrl($validated['tokopedia_url'] ?? null);
+        $validated['shopee_url'] = $this->sanitizeUrl($validated['shopee_url'] ?? null);
 
         $product->update($validated);
 

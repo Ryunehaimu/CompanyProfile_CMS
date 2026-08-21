@@ -280,7 +280,7 @@ export default function AdminShell({
               <button
                 onClick={handleExtendSession}
                 disabled={isExtending || isLoggingOut}
-                className="w-full py-3 rounded-xl bg-teal-650 hover:bg-teal-700 text-white text-xs font-bold transition-all shadow-sm hover:shadow hover:scale-[1.02] active:scale-[0.98] flex items-center justify-center gap-2 disabled:opacity-50"
+                className="w-full py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold transition-all shadow-sm hover:shadow hover:scale-[1.02] active:scale-[0.98] flex items-center justify-center gap-2 disabled:opacity-50"
               >
                 <RotateCcw className={`w-3.5 h-3.5 ${isExtending ? "animate-spin" : ""}`} />
                 <span>{isExtending ? "Memperpanjang..." : "Perpanjang Sesi"}</span>

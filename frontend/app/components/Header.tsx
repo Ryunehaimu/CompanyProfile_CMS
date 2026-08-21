@@ -247,7 +247,7 @@ export default function Header({
           <div className="pt-4 border-t border-slate-100 dark:border-slate-800 sm:hidden">
             <a
               href={`tel:${emergencyPhone}`}
-              className="w-full py-3 rounded-xl bg-red-650 hover:bg-red-700 text-white font-black text-xs text-center flex items-center justify-center gap-2 shadow-md uppercase tracking-wider"
+              className="w-full py-3 rounded-xl bg-red-600 hover:bg-red-700 text-white font-black text-xs text-center flex items-center justify-center gap-2 shadow-md uppercase tracking-wider"
             >
               <Phone className="w-3.5 h-3.5" />
               <span>Panggilan Darurat</span>

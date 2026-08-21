@@ -60,12 +60,24 @@ export default function AdminBannersPage() {
     }
   };
 
+  const handlePromoPriceChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const raw = e.target.value.replace(/[^0-9]/g, "");
+    setFormPrice(raw ? parseInt(raw, 10).toLocaleString("id-ID") : "");
+  };
+
+  const handleOriginalPriceChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const raw = e.target.value.replace(/[^0-9]/g, "");
+    setFormOriginalPrice(raw ? parseInt(raw, 10).toLocaleString("id-ID") : "");
+  };
+
   const handleEdit = (banner: PromoBanner) => {
     setEditingId(banner.id);
     setFormTitle(banner.title);
     setFormSubtitle(banner.subtitle || "");
-    setFormPrice(banner.price);
-    setFormOriginalPrice(banner.original_price || "");
+    const rawPrice = banner.price ? banner.price.replace(/[^0-9]/g, "") : "";
+    setFormPrice(rawPrice ? parseInt(rawPrice, 10).toLocaleString("id-ID") : banner.price || "");
+    const rawOrig = banner.original_price ? banner.original_price.replace(/[^0-9]/g, "") : "";
+    setFormOriginalPrice(rawOrig ? parseInt(rawOrig, 10).toLocaleString("id-ID") : banner.original_price || "");
     setFormBadge(banner.badge || "");
     setFormDescription(banner.description || "");
     setFormGradient(banner.gradient || "from-teal-650 to-emerald-600");
@@ -73,37 +85,36 @@ export default function AdminBannersPage() {
     setFormButtonText(banner.button_text || "Daftar Sekarang");
     setFormImageUrl(banner.image_url || "");
     setFormBenefits(banner.benefits || []);
-    setErrorMsg("");
+    setIsActive(banner.is_active);
   };
 
   const handleCancel = () => {
     if (editingId) {
       setEditingId(null);
-      clearForm();
-      setErrorMsg("");
+      resetForm();
     } else {
-      const isFormEmpty =
-        !formTitle &&
-        !formSubtitle &&
-        !formPrice &&
-        !formOriginalPrice &&
-        !formBadge &&
-        !formDescription &&
-        !formImageUrl &&
-        formBenefits.length === 0;
+      const isDirty =
+        formTitle ||
+        formSubtitle ||
+        formPrice ||
+        formOriginalPrice ||
+        formBadge ||
+        formDescription ||
+        formImageUrl ||
+        formBenefits.length > 0;
 
-      if (isFormEmpty) {
-        router.back();
-      } else {
-        if (confirm("Apakah Anda yakin ingin membatalkan dan mengosongkan form?")) {
-          clearForm();
-          setErrorMsg("");
+      if (isDirty) {
+        if (confirm("Are you sure you want to cancel? All unsaved inputs will be lost.")) {
+          resetForm();
         }
+      } else {
+        resetForm();
       }
     }
   };
 
-  const clearForm = () => {
+  const resetForm = () => {
+    setEditingId(null);
     setFormTitle("");
     setFormSubtitle("");
     setFormPrice("");
@@ -116,6 +127,7 @@ export default function AdminBannersPage() {
     setFormImageUrl("");
     setFormBenefits([]);
     setBenefitInput("");
+    setIsActive(true);
   };
 
   const addBenefit = () => {
@@ -128,7 +140,7 @@ export default function AdminBannersPage() {
     setFormBenefits(formBenefits.filter((_, i) => i !== index));
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formTitle || !formPrice) {
       setErrorMsg("Title and Price are required.");
@@ -139,18 +151,26 @@ export default function AdminBannersPage() {
     setErrorMsg("");
     setSuccessMsg("");
 
-    const payload: Partial<PromoBanner> = {
+    const cleanPromoPrice = formPrice.startsWith("Rp") ? formPrice : `Rp ${formPrice}`;
+    const cleanOriginalPrice = formOriginalPrice
+      ? formOriginalPrice.startsWith("Rp")
+        ? formOriginalPrice
+        : `Rp ${formOriginalPrice}`
+      : undefined;
+
+    const payload = {
       title: formTitle,
       subtitle: formSubtitle || undefined,
-      price: formPrice,
-      original_price: formOriginalPrice || undefined,
+      price: cleanPromoPrice,
+      original_price: cleanOriginalPrice,
       badge: formBadge || undefined,
       description: formDescription || undefined,
-      gradient: formGradient,
-      icon: formIcon,
-      button_text: formButtonText || undefined,
+      gradient: formGradient || "from-teal-650 to-emerald-600",
+      icon: formIcon || "Sparkles",
+      button_text: formButtonText || "Daftar Sekarang",
       image_url: formImageUrl || undefined,
       benefits: formBenefits,
+      is_active: isActive,
     };
 
     try {
@@ -250,26 +270,36 @@ export default function AdminBannersPage() {
             <div className="grid grid-cols-2 gap-3">
               {/* Promo Price */}
               <div className="space-y-1">
-                <label className="text-xs font-bold text-slate-500 uppercase tracking-wider block">Promo Price</label>
-                <input
-                  type="text"
-                  value={formPrice}
-                  onChange={e => setFormPrice(e.target.value)}
-                  placeholder="e.g. Rp 499.000"
-                  className="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:border-teal-500 focus:ring-1 focus:ring-teal-500/20 text-slate-800 font-semibold outline-none text-xs"
-                />
+                <label className="text-xs font-bold text-slate-500 uppercase tracking-wider block">Harga Promo (Rp) *</label>
+                <div className="relative flex items-center">
+                  <span className="absolute left-2.5 top-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded bg-teal-50 text-teal-800 font-bold text-[10px] border border-teal-200 select-none">
+                    Rp
+                  </span>
+                  <input
+                    type="text"
+                    value={formPrice}
+                    onChange={handlePromoPriceChange}
+                    placeholder="499.000"
+                    className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-200 focus:border-teal-500 focus:ring-1 focus:ring-teal-500/20 text-slate-800 font-bold outline-none text-xs"
+                  />
+                </div>
               </div>
 
               {/* Original Price */}
               <div className="space-y-1">
-                <label className="text-xs font-bold text-slate-500 uppercase tracking-wider block">Original Price</label>
-                <input
-                  type="text"
-                  value={formOriginalPrice}
-                  onChange={e => setFormOriginalPrice(e.target.value)}
-                  placeholder="e.g. Rp 850.000"
-                  className="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:border-teal-500 focus:ring-1 focus:ring-teal-500/20 text-slate-800 font-semibold outline-none text-xs"
-                />
+                <label className="text-xs font-bold text-slate-500 uppercase tracking-wider block">Harga Asli / Coret (Rp)</label>
+                <div className="relative flex items-center">
+                  <span className="absolute left-2.5 top-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded bg-teal-50 text-teal-800 font-bold text-[10px] border border-teal-200 select-none">
+                    Rp
+                  </span>
+                  <input
+                    type="text"
+                    value={formOriginalPrice}
+                    onChange={handleOriginalPriceChange}
+                    placeholder="850.000"
+                    className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-200 focus:border-teal-500 focus:ring-1 focus:ring-teal-500/20 text-slate-800 font-bold outline-none text-xs"
+                  />
+                </div>
               </div>
             </div>
 

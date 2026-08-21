@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\User;
 use App\Models\Page;
 use App\Models\Product;
+use App\Models\ProductCategory;
 use App\Models\Service;
 use App\Models\Doctor;
 use App\Models\Navigation;
@@ -28,11 +29,50 @@ class DatabaseSeeder extends Seeder
         User::updateOrCreate(
             ['email' => 'admin@cms.com'],
             [
-                'name' => 'Admin CMS',
-                'password' => Hash::make('admin12345'),
+                'name' => 'Super Administrator',
+                'password' => Hash::make('password'),
             ]
         );
 
+        // 1. Seed Product Categories
+        $defaultCategories = [
+            [
+                'name' => 'Pereda Nyeri',
+                'slug' => 'pereda-nyeri',
+                'description' => 'Obat pereda rasa sakit, pusing, nyeri sendi, dan penurun demam.',
+            ],
+            [
+                'name' => 'Batuk & Pilek',
+                'slug' => 'batuk-pilek',
+                'description' => 'Sirup, tablet, dan pelega hidung untuk meredakan flu dan batuk.',
+            ],
+            [
+                'name' => 'Suplemen Kesehatan',
+                'slug' => 'suplemen-kesehatan',
+                'description' => 'Suplemen omega, kesehatan jantung, multivitamin, dan stamina.',
+            ],
+            [
+                'name' => 'Vitamin & Mineral',
+                'slug' => 'vitamin-mineral',
+                'description' => 'Vitamin harian dan suplemen daya tahan tubuh.',
+            ],
+            [
+                'name' => 'Antibiotik & Resep',
+                'slug' => 'antibiotik-resep',
+                'description' => 'Obat dengan pengawasan resep dokter klinik.',
+            ],
+            [
+                'name' => 'Perawatan Kulit & Luka',
+                'slug' => 'perawatan-kulit-luka',
+                'description' => 'Antiseptik, salep luka, perban steril, dan perawatan kulit.',
+            ],
+        ];
+
+        foreach ($defaultCategories as $cat) {
+            ProductCategory::updateOrCreate(['slug' => $cat['slug']], $cat);
+        }
+
+        // 2. Default Dynamic Pages
         User::updateOrCreate(
             ['email' => 'admin@ameliamedika.com'],
             [
@@ -211,7 +251,16 @@ class DatabaseSeeder extends Seeder
                 'icon' => 'Stethoscope',
                 'is_wide' => false,
                 'image_url' => 'https://images.unsplash.com/photo-1584515979956-d9f6e5d09982?q=80&w=800&auto=format&fit=crop',
-                'equipments' => 'Tensimeter Digital, Stetoskop Littmann, Termometer Inframerah, Alat Cek Gula Darah & Kolesterol',
+                'equipments' => 'Tensimeter Digital, Stetoskop Littmann, Termometer Inframerah, Alat Cek Gula Darah & Kolesterol, Pulse Oximeter, Otoskop Telinga',
+                'service_type' => 'Rawat Jalan & Kunjungan Rumah (Home Visit)',
+                'location' => 'Klinik Amelia Medica Cakung & Home Visit Jabodetabek',
+                'operational_guide' => "1. Pendaftaran: Pasien dapat datang langsung ke poliklinik atau melakukan reservasi via WhatsApp.\n2. Pemeriksaan Tanda Vital: Pengukuran tekanan darah, denyut nadi, suhu tubuh, dan saturasi oksigen oleh perawat.\n3. Konsultasi Dokter: Anamnesis mendalam, pemeriksaan fisik, penegakan diagnosis, dan pemberian resep obat rasional.\n4. Skrining & Laboratorium Sederhana: Pemeriksaan gula darah, asam urat, dan kolesterol instan sesuai indikasi medis.\n5. Layanan Home Visit: Dokter umum dan perawat dapat berkunjung ke rumah untuk pasien yang memiliki keterbatasan mobilitas.",
+                'booking_title' => 'Jadwalkan Konsultasi Poli Umum',
+                'booking_note' => 'Konsultasi dokter umum tatap muka di klinik maupun kunjungan visit ke rumah Anda. Bebas antre dengan reservasi online.',
+                'booking_status_slot' => 'Buka Setiap Hari (08:00 - 21:00)',
+                'booking_estimation' => 'Konfirmasi Instan via WhatsApp (< 15 Menit)',
+                'booking_cta_text' => 'Konsultasi Dokter Umum Sekarang',
+                'whatsapp_number' => '628983854000',
                 'packages' => [
                     ['name' => 'Konsultasi Dokter Umum', 'price' => 'Rp 75.000', 'description' => 'Konsultasi tatap muka dan pemeriksaan fisik dasar oleh dokter umum.', 'features' => ['Pemeriksaan Tanda Vital', 'Resep Obat Medis', 'Konsultasi Medis 30 Menit']],
                     ['name' => 'Home Visit Dokter Umum', 'price' => 'Rp 195.000', 'description' => 'Dokter umum datang langsung ke rumah Anda untuk pemeriksaan privat.', 'features' => ['Kunjungan Rumah', 'Skrining Kesehatan Dasar', 'Bebas Biaya Transportasi Hub']],
@@ -234,7 +283,16 @@ class DatabaseSeeder extends Seeder
                 'icon' => 'Shield',
                 'is_wide' => false,
                 'image_url' => 'https://images.unsplash.com/photo-1581594693702-fbdc51b2763b?q=80&w=800&auto=format&fit=crop',
-                'equipments' => 'Klem Khitan Sekali Pakai, Generator Laser Cutter, Alat Suntik Tanpa Jarum (Free-needle Injector), Set Sterilisasi Medis',
+                'equipments' => 'Klem Khitan Sekali Pakai (Smart Klamp), Generator Laser Electrocauter, Free-needle Injector (Bebas Jarum Suntik), Set Bedah Minor Steril Stainless Steel',
+                'service_type' => 'Tindakan Bedah Minor Khitan (Klinik & Home Visit)',
+                'location' => 'Klinik Amelia Medica & Layanan Khitan ke Rumah',
+                'operational_guide' => "1. Konsultasi & Asesmen Awal: Pengecekan riwayat medis anak/dewasa, ada tidaknya kelainan anatomis seperti fimosis atau mikropenis.\n2. Anestesi Bebas Jarum Suntik: Penggunaan alat injeksi bertekanan udara tanpa jarum untuk meminimalkan rasa takut dan nyeri pada anak.\n3. Prosedur Khitan Modern: Dilakukan oleh dokter/praktisi khitan tersertifikasi menggunakan metode Smart Klamp atau Laser Cauter steril.\n4. Pasca Tindakan: Anak dapat langsung berpakaian, memakai celana khitan khusus, dan beraktivitas ringan tanpa perban basah.\n5. Garansi Kontrol & Pendampingan: Gratis kontrol pelepasan klem atau pemantauan pemulihan luka hingga sembuh total.",
+                'booking_title' => 'Pesan Jadwal Khitan Modern',
+                'booking_note' => 'Pilih jadwal khitan yang nyaman untuk jagoan Anda. Tersedia layanan khitan privat di rumah dengan tenaga medis berpengalaman.',
+                'booking_status_slot' => 'Jadwal Liburan & Akhir Pekan Tersedia',
+                'booking_estimation' => 'Koordinasi Tim Medis < 1 Jam',
+                'booking_cta_text' => 'Booking Jadwal Khitan Sekarang',
+                'whatsapp_number' => '628983854000',
                 'packages' => [
                     ['name' => 'Khitan Klem Anak', 'price' => 'Rp 1.650.000', 'description' => 'Metode klem modern sekali pakai, tanpa jahitan, anak bisa langsung mandi.', 'features' => ['Metode Smart Klamp', 'Bebas Jarum Suntik', 'Obat Pasca Tindakan', 'Gratis Kontrol Pasca Khitan']],
                     ['name' => 'Khitan Laser Anak', 'price' => 'Rp 1.850.000', 'description' => 'Metode electrocautery / laser minim perdarahan dengan proses penyembuhan cepat.', 'features' => ['Metode Laser Cauter', 'Bebas Perban Khusus', 'Paket Celana Khitan & Hadiah', 'Gratis Kontrol 1x']],
@@ -257,7 +315,16 @@ class DatabaseSeeder extends Seeder
                 'icon' => 'Heart',
                 'is_wide' => false,
                 'image_url' => 'https://images.unsplash.com/photo-1606811971618-4486d14f3f99?q=80&w=800',
-                'equipments' => 'Dental Unit Chair, Scaler Gigi Ultrasonik, Light Curing Unit, Set Eksplorasi Gigi Steril',
+                'equipments' => 'Dental Chair Elektrik Otomatis, Scaler Gigi Ultrasonik Steril, Light Curing LED Sinar Biru, Autoclave Sterilisator Alat Dental',
+                'service_type' => 'Rawat Jalan Poli Gigi & Dental Care',
+                'location' => 'Klinik Amelia Medica Cakung (Lantai 1)',
+                'operational_guide' => "1. Pemeriksaan Visual & Intraoral: Evaluasi kondisi gigi geligi, gusi, dan jaringan rongga mulut oleh dokter gigi.\n2. Rencana Tindakan: Penjelasan prosedur, perkiraan biaya, dan opsi perawatan (misal penambalan komposit atau scaling).\n3. Sterilisasi Ketat: Semua instrumen dental disterilkan menggunakan autoclave bersuhu tinggi untuk mencegah kontaminasi silang.\n4. Pelaksanaan Tindakan: Perawatan gigi dilakukan secara higienis, lembut, dan minim rasa ngilu.\n5. Edukasi Dental Hygiene: Panduan menyikat gigi yang benar dan penjadwalan kontrol berkala setiap 6 bulan.",
+                'booking_title' => 'Jadwalkan Kunjungan Poli Gigi',
+                'booking_note' => 'Dapatkan senyum sehat dan percaya diri. Konsultasikan keluhan sakit gigi atau perawatan karang gigi bersama dokter gigi kami.',
+                'booking_status_slot' => 'Buka Senin - Sabtu (Sesuai Jadwal Dokter Gigi)',
+                'booking_estimation' => 'Respon Cepat WhatsApp (< 15 Menit)',
+                'booking_cta_text' => 'Buat Janji Dokter Gigi',
+                'whatsapp_number' => '628983854000',
                 'packages' => [
                     ['name' => 'Scaling Gigi (Karang Gigi)', 'price' => 'Rp 150.000', 'description' => 'Pembersihan karang gigi menggunakan alat ultrasonic scaler terbaru.', 'features' => ['Pembersihan Karang Gigi Wajah', 'Polishing Gigi', 'Konsultasi Kesehatan Mulut']],
                     ['name' => 'Penambalan Gigi Komposit', 'price' => 'Rp 250.000', 'description' => 'Penambalan lubang gigi menggunakan bahan komposit sewarna gigi alami.', 'features' => ['Tambalan Sinar Komposit', 'Pemberian Antiseptik Cavity', 'Garansi Tambalan 1 Bulan']],
@@ -280,7 +347,16 @@ class DatabaseSeeder extends Seeder
                 'icon' => 'Heart',
                 'is_wide' => true,
                 'image_url' => 'https://images.unsplash.com/photo-1576765608535-5f04d1e3f289?q=80&w=800&auto=format&fit=crop',
-                'equipments' => 'Tabung Oksigen Portable, Kasur Dekubitus Anti-Luka, Nebulizer Compressor, Pulse Oximeter',
+                'equipments' => 'Tabung Oksigen Portable & Regulator, Kasur Dekubitus Anti-Luka Tekan, Nebulizer Compressor, Suction Pump Portable, Glucometer & Tensimeter Digital',
+                'service_type' => 'Homecare Medis 24 Jam Non-Stop & Pendampingan Visit',
+                'location' => 'Layanan Siaga Seluruh Wilayah Jabodetabek',
+                'operational_guide' => "1. Asesmen Kebutuhan Pasien: Koordinasi awal dengan keluarga untuk mengetahui diagnosis rumah sakit dan kebutuhan alat medis pendukung.\n2. Penugasan Perawat Berlisensi: Pengiriman perawat yang memiliki Surat Tanda Registrasi (STR) aktif sesuai kualifikasi pasien (lansia, stroke, pasca bedah).\n3. Protokol Asuhan Keperawatan: Pemantauan tanda vital berkala, pemberian nutrisi via NGT, pemeliharaan kateter urin, dan pendampingan mobilisasi.\n4. Komunikasi Dokter Penanggung Jawab: Laporan kondisi harian kepada dokter pengawas untuk evaluasi terapi medis.\n5. Logistik Medis Terintegrasi: Pengantaran tabung oksigen, obat-obatan, dan perlengkapan steril langsung ke rumah pasien.",
+                'booking_title' => 'Pesan Layanan Perawat Homecare',
+                'booking_note' => 'Pendampingan medis profesional di rumah 24 jam non-stop atau kunjungan visit harian. Siaga koordinasi dalam hitungan menit.',
+                'booking_status_slot' => 'Layanan Siaga 24 Jam Aktif Hari Ini',
+                'booking_estimation' => 'Perawat Tiba di Lokasi < 2 Jam',
+                'booking_cta_text' => 'Hubungi Koordinator Homecare WhatsApp',
+                'whatsapp_number' => '628983854000',
                 'packages' => [
                     ['name' => 'Perawat Lansia Harian', 'price' => 'Rp 250.000', 'description' => 'Pendampingan lansia harian oleh perawat terampil selama 12 jam visit.', 'features' => ['Membantu Mobilisasi & Makan', 'Monitoring Tanda Vital Harian', 'Pemeriksaan Obat Terjadwal']],
                     ['name' => 'Paket Perawat Lansia Mingguan', 'price' => 'Rp 1.500.000', 'description' => 'Perawatan lansia intensif di rumah selama 7 hari berturut-turut.', 'features' => ['Pendampingan 12 Jam/Hari', 'Latihan Fisik Ringan Pasien', 'Konsultasi Dokter Umum 1x/Minggu']],
@@ -303,7 +379,16 @@ class DatabaseSeeder extends Seeder
                 'icon' => 'Layers',
                 'is_wide' => false,
                 'image_url' => 'https://images.unsplash.com/photo-1584515979956-d9f6e5d09982?q=80&w=800&auto=format&fit=crop',
-                'equipments' => 'Set Ganti Perban Steril, Balutan Modern Dressing (Hydrocolloid/Alginate), Cairan Pencuci Luka Khusus, Wound Gel Salep',
+                'equipments' => 'Set Perban Ganti Balutan Steril, Balutan Modern Dressing (Hydrocolloid, Foam, Alginate), Cairan Pencuci Luka Khusus (Antiseptik Non-Sitotoksik), Wound Gel Salep Hidrogel',
+                'service_type' => 'Spesialis Perawatan Luka Kronis & Pasca Operasi (Klinik & Home Visit)',
+                'location' => 'Klinik Amelia Medica & Layanan Kunjungan Perawat Luka ke Rumah',
+                'operational_guide' => "1. Penilaian Kondisi Luka (Wound Assessment): Pengukuran luas, kedalaman, tipe jaringan (nekrotik/slough/granulasi), dan ada tidaknya eksudat/infeksi.\n2. Debridement & Pembersihan Steril: Pembuangan jaringan mati secara higienis menggunakan cairan pencuci luka steril yang aman untuk jaringan sehat.\n3. Aplikasi Modern Wound Dressing: Pemilihan balutan modern yang menjaga kelembapan optimal (moist wound healing) guna mempercepat granulasi dan regenerasi kulit.\n4. Edukasi Kontrol Gula Darah & Nutrisi: Khusus pasien diabetes, perawat memberikan panduan nutrisi tinggi protein dan pemantauan kadar glukosa.\n5. Jadwal Ganti Balutan Berkala: Penjadwalan perawatan ulang setiap 2-3 hari sesuai perkembangan pemulihan luka.",
+                'booking_title' => 'Jadwalkan Perawatan Luka di Rumah',
+                'booking_note' => 'Perawat luka bersertifikasi siap datang ke rumah Anda dengan balutan modern dressing steril untuk mencegah infeksi dan amputasi.',
+                'booking_status_slot' => 'Siaga Visit Hari Ini',
+                'booking_estimation' => 'Koordinasi Jadwal Visit < 30 Menit',
+                'booking_cta_text' => 'Pesan Layanan Perawat Luka',
+                'whatsapp_number' => '628983854000',
                 'packages' => [
                     ['name' => 'Perawatan Luka Jahitan', 'price' => 'Rp 125.000', 'description' => 'Perawatan luka jahitan pasca operasi atau cedera ringan menggunakan antiseptik.', 'features' => ['Pembersihan Luka Steril', 'Ganti Balutan / Perban', 'Edukasi Kebersihan Luka']],
                     ['name' => 'Perawatan Luka Diabetes', 'price' => 'Rp 195.000', 'description' => 'Perawatan luka gangren diabetes melitus menggunakan balutan modern dressing.', 'features' => ['Debridement Jaringan Mati', 'Modern Wound Dressing', 'Mengurangi Resiko Amputasi', 'Wound Gel Pelembab Luka']],
@@ -326,7 +411,16 @@ class DatabaseSeeder extends Seeder
                 'icon' => 'Beaker',
                 'is_wide' => false,
                 'image_url' => 'https://images.unsplash.com/photo-1581594693702-fbdc51b2763b?q=80&w=800&auto=format&fit=crop',
-                'equipments' => 'Timbangan Bayi Digital, Alat Ukur Tinggi Badan Anak, Set Vaksin Cold-chain, Minyak Pijat Bayi Alami',
+                'equipments' => 'Timbangan Bayi Digital Akurat, Pengukur Panjang Badan & Lingkar Kepala, Set Vaksin Cold-chain Terverifikasi, Minyak Baby Massage Alami Hypoallergenic',
+                'service_type' => 'Poli KIA, Kebidanan & Baby Spa (Klinik & Homecare)',
+                'location' => 'Klinik Amelia Medica & Layanan Bidan Home Visit',
+                'operational_guide' => "1. Konsultasi Bidan & Pemeriksaan Awal: Evaluasi tanda vital ibu hamil/bayi, pemantauan kenaikan berat badan, dan buku KIA.\n2. Imunisasi Standar Kemenkes: Pemberian vaksin anak dengan rantai dingin (cold chain) terjamin untuk menjaga potensi vaksin.\n3. Baby Massage & Perawatan Tali Pusat: Pijat stimulasi motorik bayi yang lembut serta perawatan tali pusat bayi baru lahir secara higienis.\n4. Konseling Laktasi & Pijat Oksitosin: Edukasi pelekatan menyusui yang benar dan terapi pijat punggung/payudara untuk mengatasi sumbatan ASI.\n5. Monitoring Tumbuh Kembang: Evaluasi perkembangan motorik kasar, motorik halus, dan bahasa sesuai grafik pertumbuhan WHO.",
+                'booking_title' => 'Jadwalkan Layanan Ibu & Anak',
+                'booking_note' => 'Bidan berlisensi kami siap mendampingi masa kehamilan, pasca melahirkan, dan perawatan buah hati tercinta di rumah Anda.',
+                'booking_status_slot' => 'Buka Setiap Hari (Klinik & Home Visit)',
+                'booking_estimation' => 'Konfirmasi Bidan < 20 Menit',
+                'booking_cta_text' => 'Konsultasi Bidan via WhatsApp',
+                'whatsapp_number' => '628983854000',
                 'packages' => [
                     ['name' => 'Imunisasi Dasar Bayi', 'price' => 'Rp 180.000', 'description' => 'Imunisasi wajib bayi datang ke rumah tanpa harus mengantre di puskesmas.', 'features' => ['Vaksin Original Cold-chain', 'Skrining Tumbuh Kembang', 'Edukasi Penanganan KIPI']],
                     ['name' => 'Baby Massage & Spa', 'price' => 'Rp 150.000', 'description' => 'Pijat relaksasi bayi oleh bidan tersertifikasi untuk meningkatkan nafsu makan.', 'features' => ['Pijat Bayi 45 Menit', 'Minyak Pijat Alami Wewangian', 'Konsultasi Gizi & Balita']],
@@ -349,7 +443,16 @@ class DatabaseSeeder extends Seeder
                 'icon' => 'Sparkles',
                 'is_wide' => false,
                 'image_url' => 'https://images.unsplash.com/photo-1606041008023-472dfb5e530f?q=80&w=800&auto=format&fit=crop',
-                'equipments' => 'Mesin Facial Microdermabrasi, Alat Microneedle Derma Pen, Lampu PDT Estetika, Set Peeling Wajah',
+                'equipments' => 'Mesin Facial Microdermabrasi Hydro-Peel, Alat Microneedle Derma Pen Elektrik, Lampu Terapi Foton PDT (Photo Dynamic Therapy), Set Chemical Peeling Medis',
+                'service_type' => 'Klinik Kecantikan & Estetika Medis',
+                'location' => 'Amelia Medica Beauty Center (Lantai 2)',
+                'operational_guide' => "1. Skin Analysis & Konsultasi Dokter: Analisis jenis kulit wajah, masalah pigmentasi, jerawat, atau penuaan dini.\n2. Double Cleansing & Steaming: Pembersihan mendalam untuk membuka pori-pori dan melunakkan komedo.\n3. Tindakan Ekstraksi & Tindakan Medis: Ekstraksi komedo steril atau prosedur microneedling / chemical peeling oleh dokter estetika.\n4. Terapi Lampu PDT & Masker Soothing: Penggunaan cahaya foton LED untuk membunuh bakteri jerawat dan meredakan kemerahan kulit.\n5. Rekomendasi Skincare Medis: Pemilihan produk perawatan harian berizin BPOM sesuai indikasi kulit pasien.",
+                'booking_title' => 'Reservasi Perawatan Estetika',
+                'booking_note' => 'Manjakan kulit Anda dengan perawatan wajah berkualitas medis. Dapatkan kulit sehat, bersih, dan glowing bercahaya.',
+                'booking_status_slot' => 'Buka Setiap Hari (10:00 - 19:00 WIB)',
+                'booking_estimation' => 'Konfirmasi Reservasi Instan (< 15 Menit)',
+                'booking_cta_text' => 'Booking Jadwal Facial & Treatment',
+                'whatsapp_number' => '628983854000',
                 'packages' => [
                     ['name' => 'Facial Glowing Premium', 'price' => 'Rp 250.000', 'description' => 'Perawatan wajah mendalam untuk mencerahkan kulit kusam dan mengangkat komedo.', 'features' => ['Double Cleansing & Scrub', 'Ekstraksi Komedo Higienis', 'Masker Serum Glowing', 'PDT Blue/Red Light Therapy']],
                     ['name' => 'Chemical Peeling Acne', 'price' => 'Rp 350.000', 'description' => 'Pengelupasan kulit ringan dengan bahan kimia khusus untuk meredakan jerawat aktif.', 'features' => ['Acne Cleansing', 'Chemical Peeling Serum', 'Netralisasi Kulit Wajah', 'Masker Soothing Anti-Iritasi']],
@@ -372,7 +475,16 @@ class DatabaseSeeder extends Seeder
                 'icon' => 'Heart',
                 'is_wide' => true,
                 'image_url' => 'https://images.unsplash.com/photo-1582750433449-6490e28c9f78?q=80&w=800&auto=format&fit=crop',
-                'equipments' => 'Alat Terapi Infrared (IRR), Mesin TENS (Transcutaneous Electrical Nerve Stimulation), Ultrasound Therapy, Bola & Karet Latihan Fisioterapi',
+                'equipments' => 'Lampu Terapi Infrared (IRR) Medis, Mesin TENS (Transcutaneous Electrical Nerve Stimulation), Ultrasound Therapy 1 & 3 MHz, Matras & Karet Resistensi Fisioterapi',
+                'service_type' => 'Fisioterapi, Terapi Nyeri & Rehab Medik (Klinik & Home Visit)',
+                'location' => 'Klinik Amelia Medica & Layanan Fisioterapis ke Rumah',
+                'operational_guide' => "1. Asesmen Fisioterapi & Postur: Evaluasi lingkup gerak sendi (ROM), kekuatan otot, dan sumber titik nyeri (trigger point).\n2. Terapi Fisik Modalitas: Aplikasi radiasi infra merah (IRR) untuk relaksasi otot dan stimulasi listrik TENS untuk menghambat impuls nyeri saraf.\n3. Terapi Ultrasound: Penetrasi gelombang suara mikro untuk meredakan radang tendon/ligamen pada nyeri kronis.\n4. Exercise Therapy (Latihan Fungsional): Latihan penguatan otot, peregangan aktif/pasif, dan perbaikan pola jalan.\n5. Home Program Edukasi: Latihan mandiri sederhana yang aman dilakukan pasien di rumah untuk mempercepat pemulihan fungsi tubuh.",
+                'booking_title' => 'Jadwalkan Sesi Fisioterapi',
+                'booking_note' => 'Bebaskan diri dari nyeri sendi, sakit pinggang, atau jalani pemulihan pasca stroke bersama fisioterapis profesional di klinik atau rumah.',
+                'booking_status_slot' => 'Jadwal Fisioterapi Tersedia Hari Ini',
+                'booking_estimation' => 'Konfirmasi Terapis < 30 Menit',
+                'booking_cta_text' => 'Konsultasi Fisioterapi WhatsApp',
+                'whatsapp_number' => '628983854000',
                 'packages' => [
                     ['name' => 'Fisioterapi Stroke', 'price' => 'Rp 225.000', 'description' => 'Terapi latihan motorik bagi pasien kelumpuhan pasca stroke di rumah.', 'features' => ['Latihan Gerak Pasif/Aktif', 'Latihan Keseimbangan & Jalan', 'Edukasi Kemandirian Pasien']],
                     ['name' => 'Terapi Nyeri Sendi (Infrared)', 'price' => 'Rp 150.000', 'description' => 'Penyinaran lampu terapi infrared (IRR) dan terapi stimulasi listrik TENS.', 'features' => ['Penyinaran Infrared 20 Menit', 'Stimulasi Listrik TENS', 'Massage Terapi Area Nyeri']],
@@ -913,12 +1025,516 @@ class DatabaseSeeder extends Seeder
         );
 
         SiteSetting::updateOrCreate(
+            ['key' => 'hero_image'],
+            [
+                'value' => 'https://images.unsplash.com/photo-1576765608535-5f04d1e3f289?q=80&w=800&auto=format&fit=crop',
+                'label' => 'Foto Header Hero',
+                'group' => 'homepage',
+            ]
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'services_section_badge'],
+            [
+                'value' => 'Services',
+                'label' => 'Badge Section Layanan',
+                'group' => 'homepage',
+            ]
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'services_section_title'],
+            [
+                'value' => 'Our Services',
+                'label' => 'Judul Section Layanan',
+                'group' => 'homepage',
+            ]
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'services_section_description'],
+            [
+                'value' => 'Setiap pelayanan dirancang dengan kasih sayang dan profesionalisme. Temukan bagaimana tim medis homecare kami membantu pemulihan kesehatan keluarga Anda secara optimal dan nyaman di rumah.',
+                'label' => 'Deskripsi Section Layanan',
+                'group' => 'homepage',
+            ]
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'about_badge'],
+            [
+                'value' => 'Siapa Kami',
+                'label' => 'Badge Tagline Siapa Kami',
+                'group' => 'homepage',
+            ]
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'about_title'],
+            [
+                'value' => 'Mereka yang Telah Mempercayakan Kesehatannya Kepada Kami',
+                'label' => 'Judul Section Siapa Kami',
+                'group' => 'homepage',
+            ]
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'about_description'],
+            [
+                'value' => 'Klinik Amelia Medica adalah penyedia layanan medis profesional berkualitas tinggi yang berfokus pada kesehatan keluarga dan pendampingan pasien di rumah. Kami menghadirkan fasilitas klinik dan tenaga medis berkompeten demi kelancaran pemulihan kesehatan Anda.',
+                'label' => 'Deskripsi Section Siapa Kami',
+                'group' => 'homepage',
+            ]
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'about_image'],
+            [
+                'value' => 'https://images.unsplash.com/photo-1576765608535-5f04d1e3f289?q=80&w=600&auto=format&fit=crop',
+                'label' => 'Foto Section Siapa Kami',
+                'group' => 'homepage',
+            ]
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'about_card_tag'],
+            [
+                'value' => 'Homecare Visit',
+                'label' => 'Tag Card Melayang Foto Siapa Kami',
+                'group' => 'homepage',
+            ]
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'about_card_title'],
+            [
+                'value' => 'Pendampingan Pasien 24 Jam Non-Stop',
+                'label' => 'Judul Card Melayang Foto Siapa Kami',
+                'group' => 'homepage',
+            ]
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'about_stat1_value'],
+            [
+                'value' => '30+',
+                'label' => 'Angka Statistik 1',
+                'group' => 'homepage',
+            ]
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'about_stat1_label'],
+            [
+                'value' => 'Layanan Medis',
+                'label' => 'Label Statistik 1',
+                'group' => 'homepage',
+            ]
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'about_stat1_desc'],
+            [
+                'value' => 'Program perawatan kesehatan',
+                'label' => 'Keterangan Statistik 1',
+                'group' => 'homepage',
+            ]
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'about_stat2_value'],
+            [
+                'value' => '100+',
+                'label' => 'Angka Statistik 2',
+                'group' => 'homepage',
+            ]
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'about_stat2_label'],
+            [
+                'value' => 'Tenaga Medis',
+                'label' => 'Label Statistik 2',
+                'group' => 'homepage',
+            ]
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'about_stat2_desc'],
+            [
+                'value' => 'Dokter & perawat profesional',
+                'label' => 'Keterangan Statistik 2',
+                'group' => 'homepage',
+            ]
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'about_stat3_value'],
+            [
+                'value' => '6+',
+                'label' => 'Angka Statistik 3',
+                'group' => 'homepage',
+            ]
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'about_stat3_label'],
+            [
+                'value' => 'Cabang Wilayah',
+                'label' => 'Label Statistik 3',
+                'group' => 'homepage',
+            ]
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'about_stat3_desc'],
+            [
+                'value' => 'Kota operasional aktif',
+                'label' => 'Keterangan Statistik 3',
+                'group' => 'homepage',
+            ]
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'about_benefits'],
+            [
+                'value' => "Perawat Tersertifikasi Kemenkes RI\nPeralatan & Obat-obatan Higienis\nKoordinasi & Rujukan Terintegrasi\nLayanan Siaga Respon Cepat",
+                'label' => 'Daftar Poin Keunggulan Siapa Kami',
+                'group' => 'homepage',
+            ]
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'problem_title'],
+            [
+                'value' => 'Apa anda pernah mengalami hal ini?',
+                'label' => 'Judul Section Masalah',
+                'group' => 'homepage',
+            ]
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'problem_items'],
+            [
+                'value' => "Ingin berobat tapi tidak punya waktu ke Rumah Sakit / Klinik?\nPernah dirawat di Rumah Sakit / Klinik tapi tidak nyaman?\nSedang sakit dan ingin segera konsultasi?\nSakit tapi sulit ke Rumah Sakit / Klinik?\nSudah beli obat tapi lama sembuh?",
+                'label' => 'Daftar Masalah/Keluhan (1 per baris)',
+                'group' => 'homepage',
+            ]
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'problem_image'],
+            [
+                'value' => 'https://images.unsplash.com/photo-1581056771107-24ca5f033842?q=80&w=600&auto=format&fit=crop',
+                'label' => 'Foto Section Masalah',
+                'group' => 'homepage',
+            ]
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'solution_title'],
+            [
+                'value' => 'Kami punya solusinya!',
+                'label' => 'Judul Section Solusi',
+                'group' => 'homepage',
+            ]
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'solution_items'],
+            [
+                'value' => "Dapatkan layanan nyaman dan terpercaya\nKami menyediakan jasa layanan ke tempat Anda\nTenaga kesehatan yang ahli dan profesional\nFasilitas lengkap sesuai dengan kebutuhan Anda\nKonsultasi gratis sepuasnya pasca layanan\nCepat dan sigap langsung ke tempat Anda",
+                'label' => 'Daftar Solusi (1 per baris)',
+                'group' => 'homepage',
+            ]
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'solution_image'],
+            [
+                'value' => 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?q=80&w=600&auto=format&fit=crop',
+                'label' => 'Foto Section Solusi',
+                'group' => 'homepage',
+            ]
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'solution_button_text'],
+            [
+                'value' => 'Konsultasi Sekarang',
+                'label' => 'Teks Tombol Solusi',
+                'group' => 'homepage',
+            ]
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'team_banner_badge'],
+            [
+                'value' => 'Dedikasi & Pelayanan',
+                'label' => 'Badge Banner Tim Medis',
+                'group' => 'homepage',
+            ]
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'team_banner_title'],
+            [
+                'value' => 'Tim Medis & Staf Klinik Amelia Medica',
+                'label' => 'Judul Banner Tim Medis',
+                'group' => 'homepage',
+            ]
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'team_banner_subtitle'],
+            [
+                'value' => 'Satu Komitmen Untuk Kesembuhan Keluarga Anda',
+                'label' => 'Subjudul Banner Tim Medis',
+                'group' => 'homepage',
+            ]
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'team_banner_description'],
+            [
+                'value' => 'Seluruh dokter spesialis, bidan, perawat berlisensi, dan staf administrasi Klinik Amelia Medica berkolaborasi secara profesional dan amanah untuk mendampingi serta melayani pemulihan kesehatan pasien.',
+                'label' => 'Deskripsi Banner Tim Medis',
+                'group' => 'homepage',
+            ]
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'team_banner_image'],
+            [
+                'value' => 'https://images.unsplash.com/photo-1582213782179-e0d53f98f2ca?q=80&w=1200',
+                'label' => 'Foto Banner Kelompok Tim Medis',
+                'group' => 'homepage',
+            ]
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'articles_section_badge'],
+            [
+                'value' => 'Informasi Medis',
+                'label' => 'Badge Section Artikel',
+                'group' => 'homepage',
+            ]
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'articles_section_title'],
+            [
+                'value' => 'Artikel Kesehatan Terbaru',
+                'label' => 'Judul Section Artikel',
+                'group' => 'homepage',
+            ]
+        );
+
+        SiteSetting::updateOrCreate(
             ['key' => 'whatsapp_default_message'],
             [
                 'value' => 'Halo Klinik Amelia Medica, saya ingin berkonsultasi mengenai layanan kesehatan dan perawatan.',
                 'label' => 'Pesan Default WhatsApp',
                 'group' => 'contact',
             ]
+        );
+
+        // 13. Create Company Profile Specific Settings
+        SiteSetting::updateOrCreate(
+            ['key' => 'profile_vision_badge'],
+            [
+                'value' => 'Tentang Kami',
+                'label' => 'Badge Section Visi Misi',
+                'group' => 'company_profile',
+            ]
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'profile_vision_title'],
+            [
+                'value' => 'Visi & Dedikasi Pelayanan Kami',
+                'label' => 'Judul Section Visi Misi',
+                'group' => 'company_profile',
+            ]
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'profile_vision_content'],
+            [
+                'value' => "Di Klinik Amelia Medica, tim tenaga medis berlisensi kami berkomitmen tinggi memberikan pelayanan kesehatan dan asuhan keperawatan berstandar klinis aman, steril, dan penuh kepedulian untuk Anda dan keluarga.\n\nKami mengintegrasikan teknologi medis modern, respon cepat tim ambulans/homecare, serta kenyamanan fasilitas klinik pratama untuk memberikan rasa tenang bagi setiap pasien.",
+                'label' => 'Paragraf Visi & Dedikasi',
+                'group' => 'company_profile',
+            ]
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'profile_vision_benefits'],
+            [
+                'value' => "Obat & vitamin bebas bersertifikat resmi BPOM\nPeralatan medis steril standar rumah sakit\nDokter & tenaga medis berlisensi Kemenkes aktif\nLayanan konsultasi dan tindakan medis profesional",
+                'label' => 'Daftar Checklist Keunggulan Visi Misi (1 per baris)',
+                'group' => 'company_profile',
+            ]
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'profile_stat1_value'],
+            ['value' => '15+', 'label' => 'Angka Statistik Pengalaman 1', 'group' => 'company_profile']
+        );
+        SiteSetting::updateOrCreate(
+            ['key' => 'profile_stat1_label'],
+            ['value' => 'Tahun Pengalaman', 'label' => 'Label Statistik Pengalaman 1', 'group' => 'company_profile']
+        );
+        SiteSetting::updateOrCreate(
+            ['key' => 'profile_stat2_value'],
+            ['value' => '10k+', 'label' => 'Angka Statistik Pengalaman 2', 'group' => 'company_profile']
+        );
+        SiteSetting::updateOrCreate(
+            ['key' => 'profile_stat2_label'],
+            ['value' => 'Pasien Terawat', 'label' => 'Label Statistik Pengalaman 2', 'group' => 'company_profile']
+        );
+        SiteSetting::updateOrCreate(
+            ['key' => 'profile_stat3_value'],
+            ['value' => '50+', 'label' => 'Angka Statistik Pengalaman 3', 'group' => 'company_profile']
+        );
+        SiteSetting::updateOrCreate(
+            ['key' => 'profile_stat3_label'],
+            ['value' => 'Tenaga Medis Profesional', 'label' => 'Label Statistik Pengalaman 3', 'group' => 'company_profile']
+        );
+        SiteSetting::updateOrCreate(
+            ['key' => 'profile_stat4_value'],
+            ['value' => '24/7', 'label' => 'Angka Statistik Pengalaman 4', 'group' => 'company_profile']
+        );
+        SiteSetting::updateOrCreate(
+            ['key' => 'profile_stat4_label'],
+            ['value' => 'Layanan Siaga 24/7', 'label' => 'Label Statistik Pengalaman 4', 'group' => 'company_profile']
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'profile_hours_title'],
+            ['value' => 'Jam Operasional Layanan', 'label' => 'Judul Card Jam Operasional', 'group' => 'company_profile']
+        );
+        SiteSetting::updateOrCreate(
+            ['key' => 'profile_hours_weekday_label'],
+            ['value' => 'Senin - Jumat', 'label' => 'Label Hari Kerja', 'group' => 'company_profile']
+        );
+        SiteSetting::updateOrCreate(
+            ['key' => 'profile_hours_weekday_time'],
+            ['value' => '08:00 - 21:00 WIB', 'label' => 'Jam Hari Kerja', 'group' => 'company_profile']
+        );
+        SiteSetting::updateOrCreate(
+            ['key' => 'profile_hours_weekend_label'],
+            ['value' => 'Sabtu - Minggu', 'label' => 'Label Akhir Pekan', 'group' => 'company_profile']
+        );
+        SiteSetting::updateOrCreate(
+            ['key' => 'profile_hours_weekend_time'],
+            ['value' => '08:00 - 20:00 WIB', 'label' => 'Jam Akhir Pekan', 'group' => 'company_profile']
+        );
+        SiteSetting::updateOrCreate(
+            ['key' => 'profile_hours_holiday_label'],
+            ['value' => 'Hari Libur Nasional', 'label' => 'Label Hari Libur', 'group' => 'company_profile']
+        );
+        SiteSetting::updateOrCreate(
+            ['key' => 'profile_hours_holiday_time'],
+            ['value' => 'Buka (Sesuai Jadwal Siaga)', 'label' => 'Keterangan Hari Libur', 'group' => 'company_profile']
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'profile_consultation_tag'],
+            ['value' => 'Layanan Konsultasi & Janji Temu', 'label' => 'Tagline Box Konsultasi', 'group' => 'company_profile']
+        );
+        SiteSetting::updateOrCreate(
+            ['key' => 'profile_consultation_note'],
+            ['value' => 'Hubungi staf dan koordinator medis kami secara cepat melalui WhatsApp resmi.', 'label' => 'Deskripsi Box Konsultasi', 'group' => 'company_profile']
+        );
+        SiteSetting::updateOrCreate(
+            ['key' => 'profile_consultation_cta'],
+            ['value' => 'Hubungi WhatsApp Kami', 'label' => 'Teks Tombol Konsultasi WA', 'group' => 'company_profile']
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'facilities_badge'],
+            ['value' => 'Fasilitas Kami', 'label' => 'Badge Section Fasilitas', 'group' => 'company_profile']
+        );
+        SiteSetting::updateOrCreate(
+            ['key' => 'facilities_title'],
+            ['value' => 'Fasilitas & Galeri Klinik', 'label' => 'Judul Section Fasilitas', 'group' => 'company_profile']
+        );
+        SiteSetting::updateOrCreate(
+            ['key' => 'facilities_description'],
+            ['value' => 'Kami menghadirkan kenyamanan klinik modern dengan standar kebersihan dan sterilisasi alat medis yang ketat.', 'label' => 'Deskripsi Section Fasilitas', 'group' => 'company_profile']
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'facility_1_title'],
+            ['value' => 'Lobi & Resepsionis', 'label' => 'Judul Fasilitas 1', 'group' => 'company_profile']
+        );
+        SiteSetting::updateOrCreate(
+            ['key' => 'facility_1_desc'],
+            ['value' => 'Ruang tunggu yang luas, bersih, dan berpendingin udara demi kenyamanan Anda.', 'label' => 'Deskripsi Fasilitas 1', 'group' => 'company_profile']
+        );
+        SiteSetting::updateOrCreate(
+            ['key' => 'facility_1_image'],
+            ['value' => 'https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?q=80&w=600&auto=format&fit=crop', 'label' => 'Foto Fasilitas 1', 'group' => 'company_profile']
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'facility_2_title'],
+            ['value' => 'Ruang Tindakan Medis', 'label' => 'Judul Fasilitas 2', 'group' => 'company_profile']
+        );
+        SiteSetting::updateOrCreate(
+            ['key' => 'facility_2_desc'],
+            ['value' => 'Peralatan medis steril 100% berstandar tinggi untuk tindakan medis minor.', 'label' => 'Deskripsi Fasilitas 2', 'group' => 'company_profile']
+        );
+        SiteSetting::updateOrCreate(
+            ['key' => 'facility_2_image'],
+            ['value' => 'https://images.unsplash.com/photo-1516549655169-df83a0774514?q=80&w=600&auto=format&fit=crop', 'label' => 'Foto Fasilitas 2', 'group' => 'company_profile']
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'facility_3_title'],
+            ['value' => 'Poli Dental Estetika', 'label' => 'Judul Fasilitas 3', 'group' => 'company_profile']
+        );
+        SiteSetting::updateOrCreate(
+            ['key' => 'facility_3_desc'],
+            ['value' => 'Dilengkapi dental unit terbaru dan sistem sterilisasi dental modern.', 'label' => 'Deskripsi Fasilitas 3', 'group' => 'company_profile']
+        );
+        SiteSetting::updateOrCreate(
+            ['key' => 'facility_3_image'],
+            ['value' => 'https://images.unsplash.com/photo-1629909615184-74f495363b67?q=80&w=600&auto=format&fit=crop', 'label' => 'Foto Fasilitas 3', 'group' => 'company_profile']
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'facility_4_title'],
+            ['value' => 'Ruang Konsultasi Privat', 'label' => 'Judul Fasilitas 4', 'group' => 'company_profile']
+        );
+        SiteSetting::updateOrCreate(
+            ['key' => 'facility_4_desc'],
+            ['value' => 'Ruangan konsultasi yang nyaman untuk berkonsultasi secara privat dengan dokter.', 'label' => 'Deskripsi Fasilitas 4', 'group' => 'company_profile']
+        );
+        SiteSetting::updateOrCreate(
+            ['key' => 'facility_4_image'],
+            ['value' => 'https://images.unsplash.com/photo-1629909613654-28e377c37b09?q=80&w=600&auto=format&fit=crop', 'label' => 'Foto Fasilitas 4', 'group' => 'company_profile']
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'location_badge'],
+            ['value' => 'Temukan Kami', 'label' => 'Badge Section Lokasi', 'group' => 'company_profile']
+        );
+        SiteSetting::updateOrCreate(
+            ['key' => 'location_title'],
+            ['value' => 'Lokasi & Alamat Klinik', 'label' => 'Judul Section Lokasi', 'group' => 'company_profile']
+        );
+        SiteSetting::updateOrCreate(
+            ['key' => 'location_description'],
+            ['value' => 'Lokasi Klinik Amelia Medica berada di posisi strategis untuk memudahkan akses pelayanan kesehatan bagi seluruh masyarakat.', 'label' => 'Deskripsi Section Lokasi', 'group' => 'company_profile']
+        );
+        SiteSetting::updateOrCreate(
+            ['key' => 'google_maps_embed_url'],
+            ['value' => 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3966.521260322283!2d106.9248!3d-6.1947!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zNsKwMTEnNDAuOSJTIDEwNsKwNTUnMjkuMyJF!5e0!3m2!1sid!2sid!4v1700000000000!5m2!1sid!2sid', 'label' => 'Google Maps Embed Iframe URL', 'group' => 'company_profile']
+        );
+        SiteSetting::updateOrCreate(
+            ['key' => 'clinic_parking_note'],
+            ['value' => 'Tersedia Area Parkir Nyaman & Gratis', 'label' => 'Keterangan Parkir & Layanan', 'group' => 'company_profile']
         );
     }
 }

@@ -111,8 +111,9 @@ export default function AdminArticlesPage() {
         clearForm();
       }
       setTimeout(() => setSuccessMsg(""), 3500);
-    } catch (err) {
-      setErrorMsg("Gagal menyimpan artikel. Pastikan slug unik dan server aktif.");
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Gagal menyimpan artikel. Pastikan slug unik dan server aktif.";
+      setErrorMsg(msg);
     } finally {
       setIsSubmitting(false);
     }

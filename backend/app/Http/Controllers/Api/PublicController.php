@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Page;
 use App\Models\Product;
+use App\Models\ProductCategory;
 use App\Models\Service;
 use App\Models\Doctor;
 use App\Models\Navigation;
@@ -54,6 +55,32 @@ class PublicController extends Controller
         return response()->json([
             'success' => true,
             'data' => $products
+        ]);
+    }
+
+    /**
+     * Get a list of all product categories with product counts.
+     *
+     * @return JsonResponse
+     */
+    public function getProductCategories(): JsonResponse
+    {
+        $categories = ProductCategory::orderBy('name', 'asc')->get();
+
+        $categoriesWithCounts = $categories->map(function ($cat) {
+            $count = Product::where('category', $cat->name)
+                ->orWhere('category', $cat->slug)
+                ->orWhereRaw('LOWER(category) = ?', [strtolower($cat->name)])
+                ->count();
+
+            $catArray = $cat->toArray();
+            $catArray['products_count'] = $count;
+            return $catArray;
+        });
+
+        return response()->json([
+            'success' => true,
+            'data' => $categoriesWithCounts
         ]);
     }
 

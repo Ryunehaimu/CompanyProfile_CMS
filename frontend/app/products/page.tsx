@@ -1,4 +1,4 @@
-import { Product, fetchPublicProducts, fetchPublicPage } from "@/lib/api";
+import { Product, ProductCategory, fetchPublicProducts, fetchPublicProductCategories, fetchPublicPage } from "@/lib/api";
 import { Metadata } from "next";
 import PharmacyCatalogClient from "./PharmacyCatalogClient";
 
@@ -21,12 +21,19 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function PharmacyCatalogPage() {
   let products: Product[] = [];
+  let categories: ProductCategory[] = [];
   let pageContent: any = null;
   let errorMsg = "";
 
   try {
-    products = await fetchPublicProducts();
-    pageContent = await fetchPublicPage("products");
+    const [prodsData, catsData, pageData] = await Promise.all([
+      fetchPublicProducts(),
+      fetchPublicProductCategories(),
+      fetchPublicPage("products"),
+    ]);
+    products = prodsData;
+    categories = catsData;
+    pageContent = pageData;
   } catch (err) {
     errorMsg = "Gagal memuat katalog apotek. Silakan periksa koneksi atau API Laravel Anda.";
   }
@@ -51,7 +58,11 @@ export default async function PharmacyCatalogPage() {
       )}
 
       {/* Render the interactive Client component */}
-      <PharmacyCatalogClient initialProducts={products} pageContent={pageContent} />
+      <PharmacyCatalogClient
+        initialProducts={products}
+        initialCategories={categories}
+        pageContent={pageContent}
+      />
       
     </div>
   );

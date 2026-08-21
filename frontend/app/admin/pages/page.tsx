@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { Page, fetchAdminPages, deleteAdminPage } from "@/lib/api";
 import Link from "next/link";
-import { Edit3, Eye, FileText, Globe, Search, Sparkles, Plus, Trash2 } from "lucide-react";
+import { Edit3, Eye, FileText, Globe, Search, Sparkles, Plus, Trash2, Building2 } from "lucide-react";
 
 export default function AdminPagesList() {
   const [pages, setPages] = useState<Page[]>([]);
@@ -136,11 +136,17 @@ export default function AdminPagesList() {
                     </td>
                     <td className="p-4 font-sans text-xs">
                       {page.slug === "home" ? (
-                        <span className="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 border border-slate-200/60 font-mono">
-                          / (Root Homepage)
+                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 font-mono">
+                          <Sparkles className="w-3 h-3 text-emerald-600" />
+                          / (Beranda Utama)
+                        </span>
+                      ) : page.slug === "company-profile" ? (
+                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold bg-teal-50 text-teal-700 border border-teal-200 font-mono">
+                          <Building2 className="w-3 h-3 text-teal-600" />
+                          /company-profile (Profil Klinik)
                         </span>
                       ) : (
-                        <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-teal-50 text-teal-700 border border-teal-200/60 font-mono">
+                        <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200/60 font-mono">
                           /{page.slug}
                         </span>
                       )}

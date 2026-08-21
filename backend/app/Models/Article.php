@@ -25,9 +25,4 @@ class Article extends Model
         'is_published' => 'boolean',
         'published_date' => 'date:Y-m-d',
     ];
-
-    public function getRouteKeyName()
-    {
-        return 'slug';
-    }
 }

@@ -10,6 +10,11 @@ use Illuminate\Support\Str;
 
 class ArticleController extends Controller
 {
+    /**
+     * Display a listing of the articles.
+     *
+     * @return JsonResponse
+     */
     public function index(): JsonResponse
     {
         $articles = Article::orderBy('id', 'desc')->get();
@@ -19,6 +24,12 @@ class ArticleController extends Controller
         ]);
     }
 
+    /**
+     * Store a newly created article in storage.
+     *
+     * @param Request $request
+     * @return JsonResponse
+     */
     public function store(Request $request): JsonResponse
     {
         $validated = $request->validate([
@@ -46,19 +57,50 @@ class ArticleController extends Controller
         ], 201);
     }
 
-    public function show(Article $article): JsonResponse
+    /**
+     * Display the specified article.
+     *
+     * @param string|int $id
+     * @return JsonResponse
+     */
+    public function show(string|int $id): JsonResponse
     {
+        $article = is_numeric($id) ? Article::find($id) : Article::where('slug', $id)->first();
+
+        if (!$article) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Article not found.'
+            ], 404);
+        }
+
         return response()->json([
             'success' => true,
             'data' => $article
         ]);
     }
 
-    public function update(Request $request, Article $article): JsonResponse
+    /**
+     * Update the specified article in storage.
+     *
+     * @param Request $request
+     * @param string|int $id
+     * @return JsonResponse
+     */
+    public function update(Request $request, string|int $id): JsonResponse
     {
+        $article = is_numeric($id) ? Article::find($id) : Article::where('slug', $id)->first();
+
+        if (!$article) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Article not found.'
+            ], 404);
+        }
+
         $validated = $request->validate([
             'title' => 'sometimes|required|string|max:255',
-            'slug' => 'sometimes|required|string|max:255|unique:articles,slug,' . $article->id,
+            'slug' => 'nullable|string|max:255|unique:articles,slug,' . $article->id,
             'category' => 'nullable|string|max:100',
             'read_time' => 'nullable|string|max:50',
             'excerpt' => 'nullable|string',
@@ -67,6 +109,10 @@ class ArticleController extends Controller
             'is_published' => 'nullable|boolean',
             'published_date' => 'nullable|date',
         ]);
+
+        if (array_key_exists('slug', $validated) && empty($validated['slug'])) {
+            $validated['slug'] = Str::slug($validated['title'] ?? $article->title) . '-' . rand(100, 999);
+        }
 
         $article->update($validated);
 
@@ -77,9 +123,25 @@ class ArticleController extends Controller
         ]);
     }
 
-    public function destroy(Article $article): JsonResponse
+    /**
+     * Remove the specified article from storage.
+     *
+     * @param string|int $id
+     * @return JsonResponse
+     */
+    public function destroy(string|int $id): JsonResponse
     {
+        $article = is_numeric($id) ? Article::find($id) : Article::where('slug', $id)->first();
+
+        if (!$article) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Article not found.'
+            ], 404);
+        }
+
         $article->delete();
+
         return response()->json([
             'success' => true,
             'message' => 'Article deleted successfully.'

@@ -24,6 +24,15 @@ class Service extends Model
         'equipments',
         'packages',
         'gallery_images',
+        'service_type',
+        'location',
+        'operational_guide',
+        'booking_title',
+        'booking_note',
+        'booking_status_slot',
+        'booking_estimation',
+        'booking_cta_text',
+        'whatsapp_number',
     ];
 
     /**

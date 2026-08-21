@@ -1,4 +1,12 @@
-import { fetchPublicServices, fetchPublicDoctors, fetchPublicTestimonials, Service, Doctor, Testimonial } from "@/lib/api";
+import {
+  fetchPublicServices,
+  fetchPublicDoctors,
+  fetchPublicTestimonials,
+  fetchPublicSettings,
+  Service,
+  Doctor,
+  Testimonial,
+} from "@/lib/api";
 import { ArrowLeft, CheckCircle2, Sparkles, Clock, MapPin, Activity, Star } from "lucide-react";
 import Link from "next/link";
 import { Metadata } from "next";
@@ -19,10 +27,15 @@ const DEFAULT_IMAGE = "https://images.unsplash.com/photo-1584515979956-d9f6e5d09
 // ==========================================
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   try {
-    const services = await fetchPublicServices();
+    const [services, settings] = await Promise.all([
+      fetchPublicServices(),
+      fetchPublicSettings(),
+    ]);
     const service = services.find((s) => s.slug === params.serviceSlug);
+    const companyName = settings["company_name"] || "Klinik Amelia Medica";
+
     return {
-      title: service ? `Detail Layanan ${service.name} | Salam Homecare` : "Detail Layanan Medis",
+      title: service ? `Detail Layanan ${service.name} | ${companyName}` : "Detail Layanan Medis",
       description: service?.description || "Jelajahi panduan operasional, fasilitas, dan spesialis medis kami.",
     };
   } catch (error) {
@@ -42,16 +55,27 @@ export default async function ServiceDetailsPage({ params }: Props) {
   let services: Service[] = [];
   let doctors: Doctor[] = [];
   let fallbackTestimonials: Testimonial[] = [];
+  let siteSettings: Record<string, string> = {};
 
   try {
-    services = await fetchPublicServices();
-    doctors = await fetchPublicDoctors();
-    fallbackTestimonials = await fetchPublicTestimonials();
+    const [resServices, resDoctors, resTestimonials, resSettings] = await Promise.all([
+      fetchPublicServices(),
+      fetchPublicDoctors(),
+      fetchPublicTestimonials(),
+      fetchPublicSettings(),
+    ]);
+    services = resServices;
+    doctors = resDoctors;
+    fallbackTestimonials = resTestimonials;
+    siteSettings = resSettings;
   } catch (err) {
     console.error("Gagal memuat direktori klinis", err);
   }
 
   const service = services.find((s) => s.slug === serviceSlug);
+
+  const companyName = siteSettings["company_name"] || "Klinik Amelia Medica";
+  const defaultWa = siteSettings["whatsapp_number"] || "628983854000";
 
   if (!service) {
     return (
@@ -72,11 +96,26 @@ export default async function ServiceDetailsPage({ params }: Props) {
   const coverImage = service.image_url || DEFAULT_IMAGE;
 
   const equipments = service.equipments
-    ? service.equipments.split(",").map(e => e.trim()).filter(Boolean)
+    ? service.equipments.split(",").map((e) => e.trim()).filter(Boolean)
     : [];
 
   const packagesList = service.packages || [];
-  const galleryImages = service.gallery_images || [];
+
+  // Parse gallery images safely (Array, JSON string, or Comma-separated string)
+  let galleryImages: string[] = [];
+  if (Array.isArray(service.gallery_images)) {
+    galleryImages = service.gallery_images.filter(Boolean);
+  } else if (typeof service.gallery_images === "string") {
+    try {
+      const parsed = JSON.parse(service.gallery_images);
+      galleryImages = Array.isArray(parsed) ? parsed.filter(Boolean) : [];
+    } catch {
+      galleryImages = (service.gallery_images as string).split(",").map((s) => s.trim()).filter(Boolean);
+    }
+  }
+
+  // Active WhatsApp number for this service
+  const activeWhatsapp = (service.whatsapp_number || defaultWa).replace(/[^0-9]/g, "");
 
   // Automatically filter doctors who specialize specifically in this department
   const departmentDoctors = doctors.filter((doc) => {
@@ -128,23 +167,29 @@ export default async function ServiceDetailsPage({ params }: Props) {
           </div>
 
           <div className="grid grid-cols-2 gap-4 border-t border-slate-100/70 pt-6">
+            {/* Item 1: Jenis Layanan */}
             <div className="flex items-start gap-3">
               <div className="w-9 h-9 rounded-xl bg-teal-50 flex items-center justify-center text-teal-650 shrink-0 mt-0.5">
                 <Clock className="w-4.5 h-4.5" />
               </div>
               <div>
                 <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Jenis Layanan</span>
-                <span className="text-xs font-bold text-slate-700">Kunjungan Rumah / Rawat Jalan</span>
+                <span className="text-xs font-bold text-slate-700">
+                  {service.service_type || "Kunjungan Rumah / Rawat Jalan"}
+                </span>
               </div>
             </div>
 
+            {/* Item 2: Lokasi Utama */}
             <div className="flex items-start gap-3">
               <div className="w-9 h-9 rounded-xl bg-teal-50 flex items-center justify-center text-teal-650 shrink-0 mt-0.5">
                 <MapPin className="w-4.5 h-4.5" />
               </div>
               <div>
                 <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Lokasi Utama</span>
-                <span className="text-xs font-bold text-slate-700">Kantor Hub Salam Homecare</span>
+                <span className="text-xs font-bold text-slate-700">
+                  {service.location || siteSettings["company_address"] || companyName}
+                </span>
               </div>
             </div>
           </div>
@@ -165,14 +210,15 @@ export default async function ServiceDetailsPage({ params }: Props) {
       {/* 3. DIAGNOSTICS & EQUIPMENT SPECIFICATIONS */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
 
-        {/* Left Side (7 cols): Detailed Department Review & Equipment checklist */}
+        {/* Left Side (7 cols): Detailed Department Review & Equipment checklist (Item 3) */}
         <div className="lg:col-span-7 bg-white border border-slate-200/80 p-8 rounded-3xl shadow-sm space-y-6">
           <h3 className="font-outfit font-extrabold text-2xl text-slate-800 tracking-tight">
             Panduan Layanan &amp; Operasional
           </h3>
 
-          <p className="text-slate-555 text-sm md:text-base leading-relaxed">
-            Layanan {service.name} kami diselenggarakan dengan pengawasan ketat, memadukan kompetensi tenaga medis berlisensi dan kepedulian sepenuh hati langsung di rumah Anda demi kenyamanan pemulihan pasien dan keluarga.
+          <p className="text-slate-555 text-sm md:text-base leading-relaxed whitespace-pre-line">
+            {service.operational_guide ||
+              `Layanan ${service.name} kami diselenggarakan dengan pengawasan ketat, memadukan kompetensi tenaga medis berlisensi dan kepedulian sepenuh hati demi kenyamanan pemulihan pasien dan keluarga.`}
           </p>
 
           {equipments.length > 0 && (
@@ -195,35 +241,39 @@ export default async function ServiceDetailsPage({ params }: Props) {
           )}
         </div>
 
-        {/* Right Side (5 cols): Dynamic Action Booking Widget */}
+        {/* Right Side (5 cols): Dynamic Action Booking Widget (Item 4) */}
         <div className="lg:col-span-5 bg-gradient-to-br from-teal-900 to-slate-900 text-white p-8 rounded-3xl shadow-md space-y-6">
           <div className="space-y-2">
             <span className="text-[9px] font-bold tracking-widest text-teal-350 uppercase block">Prioritas Hub</span>
             <h3 className="font-outfit font-extrabold text-xl">
-              Jadwalkan Kunjungan Medis
+              {service.booking_title || "Jadwalkan Kunjungan Medis"}
             </h3>
             <p className="text-teal-100/80 text-xs font-normal leading-relaxed">
-              Tanpa antre. Klik di bawah untuk langsung terhubung ke WhatsApp dan menjadwalkan kunjungan perawat/dokter ke rumah Anda secara instan.
+              {service.booking_note ||
+                "Tanpa antre. Klik di bawah untuk langsung terhubung ke WhatsApp dan menjadwalkan kunjungan perawat/dokter ke rumah Anda secara instan."}
             </p>
           </div>
 
           <div className="p-4 rounded-2xl bg-teal-950/40 border border-teal-800/40 space-y-2 text-xs">
             <div className="flex justify-between font-bold text-teal-200 uppercase tracking-wider text-[9px]">
               <span>Status Slot Layanan</span>
-              <span>Tersedia Hari Ini</span>
+              <span>{service.booking_status_slot || "Tersedia Hari Ini"}</span>
             </div>
             <p className="text-teal-50 font-normal leading-relaxed">
-              Jadwal visit perawat dan kesiapan alat medis pendukung dikoordinasikan dalam waktu kurang dari 2 jam.
+              {service.booking_estimation ||
+                "Jadwal visit perawat dan kesiapan alat medis pendukung dikoordinasikan dalam waktu kurang dari 2 jam."}
             </p>
           </div>
 
           <a
-            href={`https://wa.me/6287711303474?text=${encodeURIComponent(`Halo Salam Homecare, saya ingin melakukan pemesanan jadwal untuk layanan: *${service.name}*. Mohon dibantu untuk koordinasi jadwal visit perawat.`)}`}
+            href={`https://wa.me/${activeWhatsapp}?text=${encodeURIComponent(
+              `Halo ${companyName}, saya ingin melakukan pemesanan jadwal untuk layanan: *${service.name}*. Mohon dibantu untuk koordinasi jadwal visit.`
+            )}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="w-full py-3.5 rounded-2xl bg-white dark:bg-white hover:bg-teal-50 dark:hover:bg-slate-100 text-teal-950 dark:text-teal-950 font-extrabold text-xs text-center block shadow-sm transition-all hover:scale-[1.02] active:scale-[0.98]"
+            className="w-full py-3.5 rounded-2xl bg-white hover:bg-teal-50 text-teal-950 font-extrabold text-xs text-center block shadow-sm transition-all hover:scale-[1.02] active:scale-[0.98]"
           >
-            Pesan Layanan via WhatsApp
+            {service.booking_cta_text || "Pesan Layanan via WhatsApp"}
           </a>
         </div>
 
@@ -270,23 +320,29 @@ export default async function ServiceDetailsPage({ params }: Props) {
                   </p>
 
                   <div className="space-y-2 pt-2 text-[11px] font-bold text-slate-655">
-                    {pkg.features && Array.isArray(pkg.features) ? pkg.features.map((feature, idx) => (
-                      <div key={idx} className="flex items-center gap-2">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-650 shrink-0" />
-                        <span>{feature}</span>
-                      </div>
-                    )) : (typeof pkg.features === "string" ? (pkg.features as string).split(",").map((feature, idx) => (
-                      <div key={idx} className="flex items-center gap-2">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-655 shrink-0" />
-                        <span>{feature.trim()}</span>
-                      </div>
-                    )) : null)}
+                    {pkg.features && Array.isArray(pkg.features)
+                      ? pkg.features.map((feature, idx) => (
+                          <div key={idx} className="flex items-center gap-2">
+                            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-650 shrink-0" />
+                            <span>{feature}</span>
+                          </div>
+                        ))
+                      : typeof pkg.features === "string"
+                      ? (pkg.features as string).split(",").map((feature, idx) => (
+                          <div key={idx} className="flex items-center gap-2">
+                            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-655 shrink-0" />
+                            <span>{feature.trim()}</span>
+                          </div>
+                        ))
+                      : null}
                   </div>
                 </div>
 
                 <div className="pt-6">
                   <a
-                    href={`https://wa.me/6287711303474?text=${encodeURIComponent(`Halo Salam Homecare, saya ingin memesan Paket: *${pkg.name}* (${pkg.price}) untuk layanan *${service.name}*. Mohon info ketersediaan jadwal.`)}`}
+                    href={`https://wa.me/${activeWhatsapp}?text=${encodeURIComponent(
+                      `Halo ${companyName}, saya ingin memesan Paket: *${pkg.name}* (${pkg.price}) untuk layanan *${service.name}*. Mohon info ketersediaan jadwal.`
+                    )}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="w-full py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-black text-xs text-center block shadow-sm transition-all hover:scale-[1.02] active:scale-[0.98] uppercase tracking-wider"
@@ -359,7 +415,9 @@ export default async function ServiceDetailsPage({ params }: Props) {
 
                 {/* WhatsApp button */}
                 <a
-                  href={`https://wa.me/6287711303474?text=${encodeURIComponent(`Halo Salam Homecare, saya ingin memesan jadwal pemeriksaan bersama dokter spesialis: *${doctor.name}* untuk poli: *${doctor.specialty}*.`)}`}
+                  href={`https://wa.me/${activeWhatsapp}?text=${encodeURIComponent(
+                    `Halo ${companyName}, saya ingin memesan jadwal pemeriksaan bersama dokter spesialis: *${doctor.name}* untuk poli: *${doctor.specialty}*.`
+                  )}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="w-full py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold text-xs shadow-sm transition-colors text-center block"
@@ -373,7 +431,7 @@ export default async function ServiceDetailsPage({ params }: Props) {
 
       </section>
 
-      {/* 5. GALLERY SECTION */}
+      {/* 5. GALLERY SECTION (Item 5) */}
       {galleryImages && galleryImages.length > 0 && (
         <section className="space-y-8 border-t border-slate-200/50 pt-10">
           <ServiceGalleryClient images={galleryImages} />
@@ -398,7 +456,7 @@ export default async function ServiceDetailsPage({ params }: Props) {
 
           // Eager fallback filtering or global fallback
           if (serviceTestimonials.length === 0) {
-            const matched = fallbackTestimonials.filter(t => t.service_id === service.id);
+            const matched = fallbackTestimonials.filter((t) => t.service_id === service.id);
             if (matched.length > 0) {
               serviceTestimonials = matched;
             } else {
@@ -428,10 +486,11 @@ export default async function ServiceDetailsPage({ params }: Props) {
                       {Array.from({ length: 5 }).map((_, i) => (
                         <Star
                           key={i}
-                          className={`w-3.5 h-3.5 ${i < testimonial.rating
-                            ? "text-amber-400 fill-amber-400"
-                            : "text-slate-200 fill-slate-200"
-                            }`}
+                          className={`w-3.5 h-3.5 ${
+                            i < testimonial.rating
+                              ? "text-amber-400 fill-amber-400"
+                              : "text-slate-200 fill-slate-200"
+                          }`}
                         />
                       ))}
                     </div>
