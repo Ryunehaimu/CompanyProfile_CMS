@@ -28,8 +28,9 @@ import ImageInputWithUpload from "@/app/admin/components/ImageInputWithUpload";
 interface PointListBuilderProps {
   label: string;
   description?: string;
-  items: string[];
-  onChange: (items: string[]) => void;
+  value?: string;
+  defaultValue?: string[];
+  onChange: (value: string) => void;
   placeholder?: string;
   addButtonText?: string;
   accentColor?: "teal" | "rose" | "purple";
@@ -38,25 +39,43 @@ interface PointListBuilderProps {
 function PointListBuilder({
   label,
   description,
-  items,
+  value,
+  defaultValue = [],
   onChange,
   placeholder = "Tulis poin di sini...",
   addButtonText = "+ Tambah Poin Baru",
   accentColor = "teal",
 }: PointListBuilderProps) {
+  const [items, setItems] = useState<string[]>(() => {
+    if (value !== undefined) {
+      return value === "" ? [] : value.split("\n");
+    }
+    return defaultValue;
+  });
+
+  useEffect(() => {
+    if (value !== undefined) {
+      setItems(value === "" ? [] : value.split("\n"));
+    }
+  }, [value]);
+
   const handleItemChange = (index: number, val: string) => {
     const updated = [...items];
     updated[index] = val;
-    onChange(updated);
+    setItems(updated);
+    onChange(updated.join("\n"));
   };
 
   const handleAddItem = () => {
-    onChange([...items, ""]);
+    const updated = [...items, ""];
+    setItems(updated);
+    onChange(updated.join("\n"));
   };
 
   const handleRemoveItem = (index: number) => {
     const updated = items.filter((_, i) => i !== index);
-    onChange(updated);
+    setItems(updated);
+    onChange(updated.join("\n"));
   };
 
   const isRose = accentColor === "rose";
@@ -128,51 +147,6 @@ export default function AdminSettingsPage() {
   const [saving, setSaving] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
   const [successMsg, setSuccessMsg] = useState("");
-
-  const getAboutBenefitsList = () => {
-    if (settings["about_benefits"] !== undefined) {
-      return settings["about_benefits"]
-        ? settings["about_benefits"].split("\n").map((s) => s.trim()).filter(Boolean)
-        : [];
-    }
-    return [
-      "Perawat Tersertifikasi Kemenkes RI",
-      "Peralatan & Obat-obatan Higienis",
-      "Koordinasi & Rujukan Terintegrasi",
-      "Layanan Siaga Respon Cepat",
-    ];
-  };
-
-  const getProblemList = () => {
-    if (settings["problem_items"] !== undefined) {
-      return settings["problem_items"]
-        ? settings["problem_items"].split("\n").map((s) => s.trim()).filter(Boolean)
-        : [];
-    }
-    return [
-      "Ingin berobat tapi tidak punya waktu ke Rumah Sakit / Klinik?",
-      "Pernah dirawat di Rumah Sakit / Klinik tapi tidak nyaman?",
-      "Sedang sakit dan ingin segera konsultasi?",
-      "Sakit tapi sulit ke Rumah Sakit / Klinik?",
-      "Sudah beli obat tapi lama sembuh?",
-    ];
-  };
-
-  const getSolutionList = () => {
-    if (settings["solution_items"] !== undefined) {
-      return settings["solution_items"]
-        ? settings["solution_items"].split("\n").map((s) => s.trim()).filter(Boolean)
-        : [];
-    }
-    return [
-      "Dapatkan layanan nyaman dan terpercaya",
-      "Kami menyediakan jasa layanan ke tempat Anda",
-      "Tenaga kesehatan yang ahli dan profesional",
-      "Fasilitas lengkap sesuai dengan kebutuhan Anda",
-      "Konsultasi gratis sepuasnya pasca layanan",
-      "Cepat dan sigap langsung ke tempat Anda",
-    ];
-  };
 
   useEffect(() => {
     loadSettings();
@@ -766,8 +740,14 @@ export default function AdminSettingsPage() {
                   <PointListBuilder
                     label="Daftar Poin Keunggulan Tentang Kami"
                     description="Kelola poin-poin keunggulan layanan klinik dengan tanda centang hijau."
-                    items={getAboutBenefitsList()}
-                    onChange={(newItems) => handleChange("about_benefits", newItems.join("\n"))}
+                    value={settings["about_benefits"]}
+                    defaultValue={[
+                      "Perawat Tersertifikasi Kemenkes RI",
+                      "Peralatan & Obat-obatan Higienis",
+                      "Koordinasi & Rujukan Terintegrasi",
+                      "Layanan Siaga Respon Cepat",
+                    ]}
+                    onChange={(val) => handleChange("about_benefits", val)}
                     placeholder="Tulis poin keunggulan..."
                     addButtonText="Tambah Poin Keunggulan"
                     accentColor="teal"
@@ -825,8 +805,15 @@ export default function AdminSettingsPage() {
                     <PointListBuilder
                       label="Daftar Pertanyaan / Keluhan Pasien"
                       description="Kelola poin-poin keluhan pasien yang ditampilkan pada baris pertama."
-                      items={getProblemList()}
-                      onChange={(newItems) => handleChange("problem_items", newItems.join("\n"))}
+                      value={settings["problem_items"]}
+                      defaultValue={[
+                        "Ingin berobat tapi tidak punya waktu ke Rumah Sakit / Klinik?",
+                        "Pernah dirawat di Rumah Sakit / Klinik tapi tidak nyaman?",
+                        "Sedang sakit dan ingin segera konsultasi?",
+                        "Sakit tapi sulit ke Rumah Sakit / Klinik?",
+                        "Sudah beli obat tapi lama sembuh?",
+                      ]}
+                      onChange={(val) => handleChange("problem_items", val)}
                       placeholder="Tulis keluhan pasien..."
                       addButtonText="Tambah Pertanyaan / Keluhan"
                       accentColor="teal"
@@ -893,8 +880,16 @@ export default function AdminSettingsPage() {
                     <PointListBuilder
                       label="Daftar Poin Solusi Layanan"
                       description="Kelola poin-poin solusi keunggulan yang ditampilkan pada baris kedua."
-                      items={getSolutionList()}
-                      onChange={(newItems) => handleChange("solution_items", newItems.join("\n"))}
+                      value={settings["solution_items"]}
+                      defaultValue={[
+                        "Dapatkan layanan nyaman dan terpercaya",
+                        "Kami menyediakan jasa layanan ke tempat Anda",
+                        "Tenaga kesehatan yang ahli dan profesional",
+                        "Fasilitas lengkap sesuai dengan kebutuhan Anda",
+                        "Konsultasi gratis sepuasnya pasca layanan",
+                        "Cepat dan sigap langsung ke tempat Anda",
+                      ]}
+                      onChange={(val) => handleChange("solution_items", val)}
                       placeholder="Tulis poin solusi..."
                       addButtonText="Tambah Poin Solusi"
                       accentColor="rose"
