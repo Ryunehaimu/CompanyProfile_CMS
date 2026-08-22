@@ -1521,20 +1521,22 @@ export default function PageForm({ initialPage }: PageFormProps) {
               </div>
 
               {/* Checklist Keunggulan Visi Misi */}
-              <div className="space-y-1.5">
-                <label className="text-xs font-bold text-slate-600 uppercase tracking-wider block">
-                  Daftar Checklist Keunggulan Medis (1 baris per poin)
-                </label>
-                <textarea
-                  rows={4}
-                  value={settings["profile_vision_benefits"] || ""}
-                  onChange={(e) => handleSettingChange("profile_vision_benefits", e.target.value)}
-                  placeholder="Obat & vitamin bebas bersertifikat resmi BPOM&#10;Peralatan medis steril standar rumah sakit&#10;Dokter & tenaga medis berlisensi Kemenkes aktif&#10;Layanan konsultasi dan tindakan medis profesional"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-slate-800 font-semibold outline-none text-xs resize-y font-mono"
+              <div className="pt-2 border-t border-slate-100">
+                <PointListBuilder
+                  label="Daftar Checklist Keunggulan Medis"
+                  description="Setiap poin akan ditampilkan sebagai item bercentang hijau pada halaman profil klinik."
+                  value={settings["profile_vision_benefits"]}
+                  defaultValue={[
+                    "Obat & vitamin bebas bersertifikat resmi BPOM",
+                    "Peralatan medis steril standar rumah sakit",
+                    "Dokter & tenaga medis berlisensi Kemenkes aktif",
+                    "Layanan konsultasi dan tindakan medis profesional",
+                  ]}
+                  onChange={(val) => handleSettingChange("profile_vision_benefits", val)}
+                  placeholder="Tulis keunggulan medis..."
+                  addButtonText="Tambah Poin Keunggulan"
+                  accentColor="teal"
                 />
-                <p className="text-[11px] text-slate-400">
-                  Setiap baris akan ditampilkan sebagai item bercentang hijau pada halaman profil klinik.
-                </p>
               </div>
 
               {/* 4 Statistik Pengalaman */}
