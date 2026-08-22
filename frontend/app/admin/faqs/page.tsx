@@ -252,12 +252,12 @@ export default function AdminFaqsPage() {
                         #{item.order || 0}
                       </td>
                       <td className="p-4 align-top">
-                        <span className="block font-outfit text-sm font-extrabold text-slate-850 dark:text-slate-100 leading-snug break-words whitespace-pre-wrap">
+                        <span className="block font-outfit text-sm font-extrabold text-slate-850 dark:text-slate-100 leading-snug break-words [overflow-wrap:anywhere] whitespace-pre-wrap">
                           {item.question}
                         </span>
                       </td>
                       <td className="p-4 align-top">
-                        <p className="text-slate-600 dark:text-slate-300 font-normal leading-relaxed text-[11px] break-words whitespace-pre-wrap">
+                        <p className="text-slate-600 dark:text-slate-300 font-normal leading-relaxed text-[11px] break-words [overflow-wrap:anywhere] whitespace-pre-wrap">
                           {item.answer}
                         </p>
                       </td>
