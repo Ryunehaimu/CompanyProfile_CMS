@@ -9,16 +9,36 @@ import {
   updateAdminPromoBanner,
   deleteAdminPromoBanner,
 } from "@/lib/api";
-import { AlertCircle, CheckCircle2, Edit3, Megaphone, Plus, Trash2, Sparkles, Gift, Percent, Heart, Activity, Flame, Eye } from "lucide-react";
+import {
+  AlertCircle,
+  CheckCircle2,
+  Edit3,
+  Megaphone,
+  Plus,
+  Trash2,
+  Sparkles,
+  Gift,
+  Percent,
+  Heart,
+  Activity,
+  Flame,
+  Eye,
+  HeartPulse,
+  Syringe,
+  ShieldCheck,
+} from "lucide-react";
 import ImageInputWithUpload from "@/app/admin/components/ImageInputWithUpload";
 
 const ICON_MAP: Record<string, any> = {
-  Sparkles: Sparkles,
-  Gift: Gift,
-  Percent: Percent,
-  Heart: Heart,
-  Activity: Activity,
-  Flame: Flame,
+  Sparkles,
+  Gift,
+  Percent,
+  Heart,
+  Activity,
+  Flame,
+  HeartPulse,
+  Syringe,
+  ShieldCheck,
 };
 
 export default function AdminBannersPage() {
@@ -52,7 +72,7 @@ export default function AdminBannersPage() {
     setLoading(true);
     try {
       const data = await fetchAdminPromoBanners();
-      setBanners(data);
+      setBanners(Array.isArray(data) ? data : []);
     } catch (err) {
       setErrorMsg("Failed to retrieve promo banners from Laravel.");
     } finally {
@@ -74,9 +94,9 @@ export default function AdminBannersPage() {
     setEditingId(banner.id);
     setFormTitle(banner.title);
     setFormSubtitle(banner.subtitle || "");
-    const rawPrice = banner.price ? banner.price.replace(/[^0-9]/g, "") : "";
+    const rawPrice = banner.price ? String(banner.price).replace(/[^0-9]/g, "") : "";
     setFormPrice(rawPrice ? parseInt(rawPrice, 10).toLocaleString("id-ID") : banner.price || "");
-    const rawOrig = banner.original_price ? banner.original_price.replace(/[^0-9]/g, "") : "";
+    const rawOrig = banner.original_price ? String(banner.original_price).replace(/[^0-9]/g, "") : "";
     setFormOriginalPrice(rawOrig ? parseInt(rawOrig, 10).toLocaleString("id-ID") : banner.original_price || "");
     setFormBadge(banner.badge || "");
     setFormDescription(banner.description || "");
@@ -84,7 +104,19 @@ export default function AdminBannersPage() {
     setFormIcon(banner.icon || "Sparkles");
     setFormButtonText(banner.button_text || "Daftar Sekarang");
     setFormImageUrl(banner.image_url || "");
-    setFormBenefits(banner.benefits || []);
+
+    let benefitsList: string[] = [];
+    if (Array.isArray(banner.benefits)) {
+      benefitsList = banner.benefits;
+    } else if (typeof banner.benefits === "string") {
+      try {
+        const parsed = JSON.parse(banner.benefits);
+        if (Array.isArray(parsed)) benefitsList = parsed;
+      } catch {
+        benefitsList = [banner.benefits];
+      }
+    }
+    setFormBenefits(benefitsList);
   };
 
   const handleCancel = () => {
@@ -378,6 +410,9 @@ export default function AdminBannersPage() {
                   <option value="Heart">Heart Icon</option>
                   <option value="Activity">Pulse Graph</option>
                   <option value="Flame">Hot Flame</option>
+                  <option value="HeartPulse">Heart Pulse</option>
+                  <option value="Syringe">Syringe / Booster</option>
+                  <option value="ShieldCheck">Shield Verified</option>
                 </select>
               </div>
             </div>
