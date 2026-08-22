@@ -236,9 +236,9 @@ export default async function DynamicPage({ params }: Props) {
                 a: "Pembayaran dapat dilakukan dengan mudah melalui transfer bank resmi setelah perawat menyelesaikan tindakan kunjungan atau sesuai dengan paket kesepakatan."
               }
             ]).map((faq, i) => (
-              <div key={i} className="p-5 rounded-2xl bg-slate-50 border border-slate-100 space-y-2 hover:border-teal-500/10 transition-all duration-300">
-                <h4 className="text-slate-850 font-extrabold text-sm">{faq.q}</h4>
-                <p className="text-slate-500 text-xs font-normal leading-relaxed">{faq.a}</p>
+              <div key={i} className="p-5 rounded-2xl bg-slate-50 border border-slate-100 space-y-2 hover:border-teal-500/10 transition-all duration-300 overflow-hidden">
+                <h4 className="text-slate-850 font-extrabold text-sm [overflow-wrap:anywhere] break-words">{faq.q}</h4>
+                <p className="text-slate-500 text-xs font-normal leading-relaxed [overflow-wrap:anywhere] break-words whitespace-pre-wrap">{faq.a}</p>
               </div>
             ))}
           </div>

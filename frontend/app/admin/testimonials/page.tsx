@@ -240,7 +240,7 @@ export default function AdminTestimonialsPage() {
               <select
                 value={formServiceId}
                 onChange={e => setFormServiceId(e.target.value ? Number(e.target.value) : "")}
-                className="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:border-teal-500 focus:ring-1 focus:ring-teal-500/20 text-slate-850 font-semibold outline-none text-xs bg-white"
+                className="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 focus:border-teal-500 focus:ring-1 focus:ring-teal-500/20 text-slate-800 dark:text-slate-100 font-semibold outline-none text-xs bg-white dark:bg-slate-900"
               >
                 <option value="">-- General / Homepage Testimonial --</option>
                 {services.map(s => (
@@ -336,23 +336,27 @@ export default function AdminTestimonialsPage() {
                         </div>
                       </td>
                       <td className="p-4">
-                        <div className="flex flex-col gap-1 items-start">
+                        <div className="flex flex-col gap-1.5 items-start">
                           {item.badge ? (
-                            <span className="inline-block px-2 py-0.5 rounded bg-teal-50 border border-teal-100 text-teal-700 text-[9px] font-bold">
+                            <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-teal-100/80 dark:bg-teal-950/80 border border-teal-300/80 dark:border-teal-700/80 text-teal-800 dark:text-teal-200 text-[10px] font-bold tracking-wide shadow-xs">
                               {item.badge}
                             </span>
                           ) : null}
                           {item.service_id ? (
                             (() => {
-                              const svc = services.find(s => s.id === item.service_id);
-                              return svc ? (
-                                <span className="inline-block px-2 py-0.5 rounded bg-purple-50 border border-purple-100 text-purple-750 text-[9px] font-bold">
-                                  {svc.name}
+                              const svc = services.find(s => String(s.id) === String(item.service_id));
+                              const svcName = item.service?.name || svc?.name || `Layanan #${item.service_id}`;
+                              return (
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-purple-100/90 dark:bg-purple-950/90 border border-purple-300 dark:border-purple-700/80 text-purple-850 dark:text-purple-200 text-[10px] font-extrabold tracking-wide shadow-xs">
+                                  <Layers className="w-2.5 h-2.5 shrink-0 opacity-80" />
+                                  <span>{svcName}</span>
                                 </span>
-                              ) : null;
+                              );
                             })()
                           ) : (
-                            <span className="text-slate-400 font-normal italic text-[10px]">General</span>
+                            <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 font-medium text-[10px]">
+                              General
+                            </span>
                           )}
                         </div>
                       </td>

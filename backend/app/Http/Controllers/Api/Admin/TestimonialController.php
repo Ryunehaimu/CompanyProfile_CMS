@@ -11,7 +11,7 @@ class TestimonialController extends Controller
 {
     public function index(): JsonResponse
     {
-        $testimonials = Testimonial::orderBy('created_at', 'desc')->get();
+        $testimonials = Testimonial::with('service')->orderBy('created_at', 'desc')->get();
         return response()->json([
             'success' => true,
             'data' => $testimonials
@@ -30,6 +30,7 @@ class TestimonialController extends Controller
         ]);
 
         $testimonial = Testimonial::create($validated);
+        $testimonial->load('service');
 
         return response()->json([
             'success' => true,
@@ -40,7 +41,7 @@ class TestimonialController extends Controller
 
     public function show(int $id): JsonResponse
     {
-        $testimonial = Testimonial::find($id);
+        $testimonial = Testimonial::with('service')->find($id);
 
         if (!$testimonial) {
             return response()->json([
@@ -76,6 +77,7 @@ class TestimonialController extends Controller
         ]);
 
         $testimonial->update($validated);
+        $testimonial->load('service');
 
         return response()->json([
             'success' => true,

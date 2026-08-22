@@ -209,10 +209,28 @@ export interface DashboardStats {
   };
 }
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api";
+export function getApiBaseUrl(): string {
+  if (typeof window !== "undefined") {
+    // When running in client browser on production domain
+    if (window.location.hostname.includes("klinikameliamedika.com")) {
+      return "https://api.klinikameliamedika.com/api";
+    }
+  }
+  // If explicitly configured with a non-ddev URL
+  if (
+    process.env.NEXT_PUBLIC_API_URL &&
+    !process.env.NEXT_PUBLIC_API_URL.includes("ddev.site")
+  ) {
+    return process.env.NEXT_PUBLIC_API_URL;
+  }
+  if (process.env.NODE_ENV === "production") {
+    return "https://api.klinikameliamedika.com/api";
+  }
+  return process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api";
+}
 
 // Convert standard technical / Laravel validation messages to clear human-friendly Indonesian
-function toHumanFriendlyErrorMessage(msg: string): string {
+export function toHumanFriendlyErrorMessage(msg: string): string {
   if (!msg) return "Terjadi kendala pada sistem. Silakan coba beberapa saat lagi.";
   const lower = msg.toLowerCase();
 
@@ -252,7 +270,7 @@ function toHumanFriendlyErrorMessage(msg: string): string {
 
 // Helper for standard JSON fetching with Bearer JWT Auth Header
 async function apiFetch<T>(endpoint: string, options?: RequestInit): Promise<T> {
-  const url = `${API_BASE_URL}${endpoint}`;
+  const url = `${getApiBaseUrl()}${endpoint}`;
   
   let authHeader: Record<string, string> = {};
   if (typeof window !== "undefined") {
@@ -356,7 +374,7 @@ export async function fetchPublicBranches(): Promise<Branch[]> {
 }
 
 export async function fetchPublicSettings(): Promise<Record<string, string>> {
-  const res = await fetch(`${API_BASE_URL}/settings`, { cache: "no-store" });
+  const res = await fetch(`${getApiBaseUrl()}/settings`, { cache: "no-store" });
   if (!res.ok) return {};
   const json = await res.json();
   return json.keyValue || {};
@@ -727,7 +745,7 @@ export async function uploadAdminImage(file: File, folder: string = "general"): 
   formData.append("image", file);
   formData.append("folder", folder);
 
-  const url = `${API_BASE_URL}/admin/upload`;
+  const url = `${getApiBaseUrl()}/admin/upload`;
   let authHeader: Record<string, string> = {};
   if (typeof window !== "undefined") {
     const token = localStorage.getItem("admin_token");

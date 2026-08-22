@@ -34,11 +34,128 @@ import {
   Phone,
   Mail,
   Award,
-  ExternalLink
+  ExternalLink,
+  Plus,
+  Trash2,
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import ImageInputWithUpload from "@/app/admin/components/ImageInputWithUpload";
+
+interface PointListBuilderProps {
+  label: string;
+  description?: string;
+  value?: string;
+  defaultValue?: string[];
+  onChange: (value: string) => void;
+  placeholder?: string;
+  addButtonText?: string;
+  accentColor?: "teal" | "rose" | "purple";
+}
+
+function PointListBuilder({
+  label,
+  description,
+  value,
+  defaultValue = [],
+  onChange,
+  placeholder = "Tulis poin di sini...",
+  addButtonText = "+ Tambah Poin Baru",
+  accentColor = "teal",
+}: PointListBuilderProps) {
+  const [items, setItems] = useState<string[]>(() => {
+    if (value !== undefined) {
+      return value === "" ? [] : value.split("\n");
+    }
+    return defaultValue;
+  });
+
+  useEffect(() => {
+    if (value !== undefined) {
+      setItems(value === "" ? [] : value.split("\n"));
+    }
+  }, [value]);
+
+  const handleItemChange = (index: number, val: string) => {
+    const updated = [...items];
+    updated[index] = val;
+    setItems(updated);
+    onChange(updated.join("\n"));
+  };
+
+  const handleAddItem = () => {
+    const updated = [...items, ""];
+    setItems(updated);
+    onChange(updated.join("\n"));
+  };
+
+  const handleRemoveItem = (index: number) => {
+    const updated = items.filter((_, i) => i !== index);
+    setItems(updated);
+    onChange(updated.join("\n"));
+  };
+
+  const isRose = accentColor === "rose";
+  const isPurple = accentColor === "purple";
+  const badgeBg = isRose
+    ? "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/50 dark:text-rose-300 dark:border-rose-800"
+    : isPurple
+    ? "bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-950/50 dark:text-purple-300 dark:border-purple-800"
+    : "bg-teal-50 text-teal-700 border-teal-200 dark:bg-teal-950/50 dark:text-teal-300 dark:border-teal-800";
+
+  return (
+    <div className="space-y-3">
+      <div>
+        <label className="text-xs font-bold text-slate-700 dark:text-slate-200 uppercase tracking-wider block">
+          {label}
+        </label>
+        {description && (
+          <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">{description}</p>
+        )}
+      </div>
+
+      <div className="space-y-2">
+        {items.map((item, index) => (
+          <div key={index} className="flex items-center gap-2 group">
+            <span className={`w-6 h-6 shrink-0 rounded-lg border text-[11px] font-mono font-bold flex items-center justify-center ${badgeBg}`}>
+              {index + 1}
+            </span>
+            <input
+              type="text"
+              value={item}
+              onChange={(e) => handleItemChange(index, e.target.value)}
+              placeholder={placeholder}
+              className="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 focus:border-teal-500 focus:ring-1 focus:ring-teal-500/20 text-slate-800 dark:text-slate-100 font-medium outline-none text-xs transition-all"
+            />
+            <button
+              type="button"
+              onClick={() => handleRemoveItem(index)}
+              className="p-2 text-slate-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/50 rounded-xl transition-colors border border-transparent hover:border-red-200 dark:hover:border-red-800 shrink-0"
+              title="Hapus poin ini"
+            >
+              <Trash2 className="w-4 h-4" />
+            </button>
+          </div>
+        ))}
+
+        {items.length === 0 && (
+          <div className="py-4 px-3 text-center border border-dashed border-slate-200 dark:border-slate-800 rounded-xl text-xs text-slate-400">
+            Belum ada poin terdaftar. Klik tombol di bawah untuk menambahkan.
+          </div>
+        )}
+
+        <button
+          type="button"
+          onClick={handleAddItem}
+          className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border text-xs font-bold transition-all shadow-2xs ${badgeBg} hover:opacity-90 active:scale-[0.98]`}
+        >
+          <Plus className="w-3.5 h-3.5" />
+          <span>{addButtonText}</span>
+        </button>
+      </div>
+    </div>
+  );
+}
 
 interface PageFormData {
   title: string;
@@ -165,6 +282,21 @@ export default function PageForm({ initialPage }: PageFormProps) {
       logo_icon: initialPage?.logo_icon || "Activity",
     },
   });
+
+  // Sync initialPage with react-hook-form whenever initialPage changes/loads
+  useEffect(() => {
+    if (initialPage) {
+      reset({
+        title: initialPage.title || "",
+        slug: initialPage.slug || "",
+        content: initialPage.content || "",
+        meta_title: initialPage.meta_title || "",
+        meta_description: initialPage.meta_description || "",
+        company_name: initialPage.company_name || "",
+        logo_icon: initialPage.logo_icon || "Activity",
+      });
+    }
+  }, [initialPage, reset]);
 
   // Watch SEO fields in real-time to render Google Snippet preview
   const watchedTitle = watch("title");
@@ -561,7 +693,6 @@ export default function PageForm({ initialPage }: PageFormProps) {
                     minLength: { value: 3, message: "Judul minimal 3 karakter." },
                   })}
                   className="w-full px-4 py-3 rounded-xl bg-white border border-slate-200 hover:border-slate-300 focus:border-teal-500 focus:ring-4 focus:ring-teal-500/10 text-slate-800 text-sm font-bold transition-all outline-none shadow-sm"
-                  placeholder="Klinik Amelia Medica Layanan Perawatan Kesehatan & Klinik Pratama"
                 />
                 {errors.title && (
                   <span className="text-xs text-red-600 font-semibold flex items-center gap-1 mt-1">
@@ -583,7 +714,6 @@ export default function PageForm({ initialPage }: PageFormProps) {
                     minLength: { value: 10, message: "Deskripsi minimal 10 karakter." },
                   })}
                   className="w-full px-4 py-3 rounded-xl bg-white border border-slate-200 hover:border-slate-300 focus:border-teal-500 focus:ring-4 focus:ring-teal-500/10 text-slate-800 transition-all outline-none font-sans text-xs md:text-sm leading-relaxed resize-y shadow-sm"
-                  placeholder="Menghadirkan pelayanan kesehatan prima dan profesional untuk Anda dan keluarga..."
                 />
                 {errors.content && (
                   <span className="text-xs text-red-600 font-semibold flex items-center gap-1 mt-1">
@@ -837,16 +967,21 @@ export default function PageForm({ initialPage }: PageFormProps) {
               </div>
 
               {/* Poin Keunggulan */}
-              <div className="space-y-1.5 pt-2 border-t border-slate-100">
-                <label className="text-xs font-bold text-slate-600 uppercase tracking-wider block">
-                  Daftar Poin Keunggulan (Tulis 1 poin per baris)
-                </label>
-                <textarea
-                  value={settings["about_benefits"] || ""}
-                  onChange={(e) => handleSettingChange("about_benefits", e.target.value)}
-                  placeholder="Perawat Tersertifikasi Kemenkes RI&#10;Peralatan & Obat-obatan Higienis&#10;Koordinasi & Rujukan Terintegrasi&#10;Layanan Siaga Respon Cepat"
-                  rows={4}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-teal-500 text-slate-800 font-normal outline-none text-xs leading-relaxed font-mono"
+              <div className="pt-4 border-t border-slate-100">
+                <PointListBuilder
+                  label="Daftar Poin Keunggulan Tentang Kami"
+                  description="Kelola poin-poin keunggulan layanan klinik dengan tanda centang hijau."
+                  value={settings["about_benefits"]}
+                  defaultValue={[
+                    "Perawat Tersertifikasi Kemenkes RI",
+                    "Peralatan & Obat-obatan Higienis",
+                    "Koordinasi & Rujukan Terintegrasi",
+                    "Layanan Siaga Respon Cepat",
+                  ]}
+                  onChange={(val) => handleSettingChange("about_benefits", val)}
+                  placeholder="Tulis poin keunggulan..."
+                  addButtonText="Tambah Poin Keunggulan"
+                  accentColor="teal"
                 />
               </div>
             </div>
@@ -879,7 +1014,7 @@ export default function PageForm({ initialPage }: PageFormProps) {
                   </label>
                   <input
                     type="text"
-                    value={settings["problem_title"] || ""}
+                    value={settings["problem_title"] ?? ""}
                     onChange={(e) => handleSettingChange("problem_title", e.target.value)}
                     placeholder="Apa anda pernah mengalami hal ini?"
                     className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-slate-800 font-semibold outline-none text-xs"
@@ -894,18 +1029,22 @@ export default function PageForm({ initialPage }: PageFormProps) {
                     folder="general"
                   />
 
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-bold text-slate-600 uppercase tracking-wider block">
-                      Daftar Pertanyaan / Keluhan (1 per baris)
-                    </label>
-                    <textarea
-                      value={settings["problem_items"] || ""}
-                      onChange={(e) => handleSettingChange("problem_items", e.target.value)}
-                      placeholder="Ingin berobat tapi tidak punya waktu ke Rumah Sakit / Klinik?&#10;Pernah dirawat di Rumah Sakit / Klinik tapi tidak nyaman?&#10;Sedang sakit dan ingin segera konsultasi?"
-                      rows={4}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-slate-800 font-normal outline-none text-xs leading-relaxed font-mono"
-                    />
-                  </div>
+                  <PointListBuilder
+                    label="Daftar Pertanyaan / Keluhan Pasien"
+                    description="Kelola poin-poin keluhan pasien yang ditampilkan pada baris pertama."
+                    value={settings["problem_items"]}
+                    defaultValue={[
+                      "Ingin berobat tapi tidak punya waktu ke Rumah Sakit / Klinik?",
+                      "Pernah dirawat di Rumah Sakit / Klinik tapi tidak nyaman?",
+                      "Sedang sakit dan ingin segera konsultasi?",
+                      "Sakit tapi sulit ke Rumah Sakit / Klinik?",
+                      "Sudah beli obat tapi lama sembuh?",
+                    ]}
+                    onChange={(val) => handleSettingChange("problem_items", val)}
+                    placeholder="Tulis keluhan pasien..."
+                    addButtonText="Tambah Pertanyaan / Keluhan"
+                    accentColor="teal"
+                  />
                 </div>
               </div>
 
@@ -932,7 +1071,7 @@ export default function PageForm({ initialPage }: PageFormProps) {
                     </label>
                     <input
                       type="text"
-                      value={settings["solution_title"] || ""}
+                      value={settings["solution_title"] ?? ""}
                       onChange={(e) => handleSettingChange("solution_title", e.target.value)}
                       placeholder="Kami punya solusinya!"
                       className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-slate-800 font-semibold outline-none text-xs"
@@ -945,7 +1084,7 @@ export default function PageForm({ initialPage }: PageFormProps) {
                     </label>
                     <input
                       type="text"
-                      value={settings["solution_button_text"] || ""}
+                      value={settings["solution_button_text"] ?? ""}
                       onChange={(e) => handleSettingChange("solution_button_text", e.target.value)}
                       placeholder="Konsultasi Sekarang"
                       className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-slate-800 font-semibold outline-none text-xs"
@@ -961,18 +1100,23 @@ export default function PageForm({ initialPage }: PageFormProps) {
                     folder="general"
                   />
 
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-bold text-slate-600 uppercase tracking-wider block">
-                      Daftar Poin Solusi (1 per baris)
-                    </label>
-                    <textarea
-                      value={settings["solution_items"] || ""}
-                      onChange={(e) => handleSettingChange("solution_items", e.target.value)}
-                      placeholder="Dapatkan layanan nyaman dan terpercaya&#10;Kami menyediakan jasa layanan ke tempat Anda&#10;Tenaga kesehatan yang ahli dan profesional"
-                      rows={4}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-slate-800 font-normal outline-none text-xs leading-relaxed font-mono"
-                    />
-                  </div>
+                  <PointListBuilder
+                    label="Daftar Poin Solusi Layanan"
+                    description="Kelola poin-poin solusi keunggulan yang ditampilkan pada baris kedua."
+                    value={settings["solution_items"]}
+                    defaultValue={[
+                      "Dapatkan layanan nyaman dan terpercaya",
+                      "Kami menyediakan jasa layanan ke tempat Anda",
+                      "Tenaga kesehatan yang ahli dan profesional",
+                      "Fasilitas lengkap sesuai dengan kebutuhan Anda",
+                      "Konsultasi gratis sepuasnya pasca layanan",
+                      "Cepat dan sigap langsung ke tempat Anda",
+                    ]}
+                    onChange={(val) => handleSettingChange("solution_items", val)}
+                    placeholder="Tulis poin solusi..."
+                    addButtonText="Tambah Poin Solusi"
+                    accentColor="rose"
+                  />
                 </div>
               </div>
             </div>
@@ -1377,20 +1521,22 @@ export default function PageForm({ initialPage }: PageFormProps) {
               </div>
 
               {/* Checklist Keunggulan Visi Misi */}
-              <div className="space-y-1.5">
-                <label className="text-xs font-bold text-slate-600 uppercase tracking-wider block">
-                  Daftar Checklist Keunggulan Medis (1 baris per poin)
-                </label>
-                <textarea
-                  rows={4}
-                  value={settings["profile_vision_benefits"] || ""}
-                  onChange={(e) => handleSettingChange("profile_vision_benefits", e.target.value)}
-                  placeholder="Obat & vitamin bebas bersertifikat resmi BPOM&#10;Peralatan medis steril standar rumah sakit&#10;Dokter & tenaga medis berlisensi Kemenkes aktif&#10;Layanan konsultasi dan tindakan medis profesional"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-slate-800 font-semibold outline-none text-xs resize-y font-mono"
+              <div className="pt-2 border-t border-slate-100">
+                <PointListBuilder
+                  label="Daftar Checklist Keunggulan Medis"
+                  description="Setiap poin akan ditampilkan sebagai item bercentang hijau pada halaman profil klinik."
+                  value={settings["profile_vision_benefits"]}
+                  defaultValue={[
+                    "Obat & vitamin bebas bersertifikat resmi BPOM",
+                    "Peralatan medis steril standar rumah sakit",
+                    "Dokter & tenaga medis berlisensi Kemenkes aktif",
+                    "Layanan konsultasi dan tindakan medis profesional",
+                  ]}
+                  onChange={(val) => handleSettingChange("profile_vision_benefits", val)}
+                  placeholder="Tulis keunggulan medis..."
+                  addButtonText="Tambah Poin Keunggulan"
+                  accentColor="teal"
                 />
-                <p className="text-[11px] text-slate-400">
-                  Setiap baris akan ditampilkan sebagai item bercentang hijau pada halaman profil klinik.
-                </p>
               </div>
 
               {/* 4 Statistik Pengalaman */}

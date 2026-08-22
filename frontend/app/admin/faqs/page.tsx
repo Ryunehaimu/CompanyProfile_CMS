@@ -188,32 +188,18 @@ export default function AdminFaqsPage() {
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
-              {/* Page Slug */}
-              <div className="space-y-1">
-                <label className="text-xs font-bold text-slate-500 uppercase tracking-wider block">Target Page</label>
-                <select
-                  value={formPageSlug}
-                  onChange={e => setFormPageSlug(e.target.value)}
-                  className="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:border-teal-500 focus:ring-1 focus:ring-teal-500/20 text-slate-800 font-semibold outline-none text-xs"
-                >
-                  <option value="services">Services Page</option>
-                  <option value="home">Home Page</option>
-                  <option value="products">Products Page</option>
-                </select>
-              </div>
-
-              {/* Order index */}
-              <div className="space-y-1">
-                <label className="text-xs font-bold text-slate-500 uppercase tracking-wider block">Display Order</label>
-                <input
-                  type="number"
-                  value={formOrder}
-                  onChange={e => setFormOrder(Number(e.target.value))}
-                  placeholder="0"
-                  className="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:border-teal-500 focus:ring-1 focus:ring-teal-500/20 text-slate-800 font-semibold outline-none text-xs"
-                />
-              </div>
+            {/* Order index */}
+            <div className="space-y-1">
+              <label className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
+                Display Order (Urutan Tampil)
+              </label>
+              <input
+                type="number"
+                value={formOrder}
+                onChange={e => setFormOrder(Number(e.target.value))}
+                placeholder="0"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 focus:border-teal-500 focus:ring-1 focus:ring-teal-500/20 text-slate-800 dark:text-slate-100 font-semibold outline-none text-xs shadow-xs"
+              />
             </div>
 
             {/* Action buttons */}
@@ -229,7 +215,7 @@ export default function AdminFaqsPage() {
               <button
                 type="button"
                 onClick={handleCancel}
-                className="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-600 text-xs font-bold transition-all shadow-sm"
+                className="px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 text-xs font-bold transition-all shadow-sm"
               >
                 Cancel
               </button>
@@ -238,60 +224,56 @@ export default function AdminFaqsPage() {
         </div>
 
         {/* List Column (8 cols) */}
-        <div className="lg:col-span-8 bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
+        <div className="lg:col-span-8 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden shadow-sm">
           {loading ? (
             <div className="p-12 flex justify-center items-center gap-2">
               <span className="w-6 h-6 border-4 border-teal-500/20 border-t-teal-600 rounded-full animate-spin" />
               <span className="text-xs text-slate-400 font-bold uppercase tracking-wider font-mono">Syncing FAQs...</span>
             </div>
           ) : faqs.length === 0 ? (
-            <div className="p-12 text-center text-slate-450 text-sm">
-              No FAQ items registered. Add some to display on target pages.
+            <div className="p-12 text-center text-slate-450 dark:text-slate-500 text-sm">
+              Belum ada data FAQ terdaftar. Tambahkan FAQ untuk ditampilkan pada direktori layanan dan dokter.
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse">
+              <table className="w-full text-left border-collapse table-fixed">
                 <thead>
-                  <tr className="border-b border-slate-100 bg-slate-50/50 text-[10px] font-bold text-slate-400 uppercase font-mono">
-                    <th className="p-4 pl-6">Order</th>
-                    <th className="p-4">Question</th>
-                    <th className="p-4">Answer</th>
-                    <th className="p-4">Target Page</th>
-                    <th className="p-4 pr-6 text-right">Actions</th>
+                  <tr className="border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 text-[10px] font-bold text-slate-400 dark:text-slate-400 uppercase font-mono">
+                    <th className="p-4 pl-6 w-16">Order</th>
+                    <th className="p-4 w-5/12">Pertanyaan (Question)</th>
+                    <th className="p-4 w-5/12">Jawaban (Answer)</th>
+                    <th className="p-4 pr-6 w-24 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 text-xs font-semibold">
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-xs font-semibold">
                   {faqs.map(item => (
-                    <tr key={item.id} className="hover:bg-slate-50/40 transition-colors">
-                      <td className="p-4 pl-6 text-slate-450 font-mono text-[11px] font-bold">
-                        {item.order || 0}
+                    <tr key={item.id} className="hover:bg-slate-50/40 dark:hover:bg-slate-800/40 transition-colors">
+                      <td className="p-4 pl-6 text-slate-450 dark:text-slate-400 font-mono text-[11px] font-bold align-top">
+                        #{item.order || 0}
                       </td>
-                      <td className="p-4 max-w-[200px]">
-                        <span className="block font-outfit text-sm font-extrabold text-slate-800 leading-snug">
+                      <td className="p-4 align-top">
+                        <span className="block font-outfit text-sm font-extrabold text-slate-850 dark:text-slate-100 leading-snug break-words [overflow-wrap:anywhere] whitespace-pre-wrap">
                           {item.question}
                         </span>
                       </td>
-                      <td className="p-4 max-w-[250px]">
-                        <p className="text-slate-500 font-normal leading-normal text-[11px] line-clamp-3">
+                      <td className="p-4 align-top">
+                        <p className="text-slate-600 dark:text-slate-300 font-normal leading-relaxed text-[11px] break-words [overflow-wrap:anywhere] whitespace-pre-wrap">
                           {item.answer}
                         </p>
                       </td>
-                      <td className="p-4">
-                        <span className="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200">
-                          {item.page_slug}
-                        </span>
-                      </td>
-                      <td className="p-4 pr-6 text-right">
+                      <td className="p-4 pr-6 text-right align-top">
                         <div className="flex items-center justify-end gap-1.5">
                           <button
                             onClick={() => handleEdit(item)}
-                            className="p-2 text-slate-500 hover:text-teal-700 hover:bg-teal-50 rounded-lg transition-colors border border-slate-100"
+                            className="p-2 text-slate-500 dark:text-slate-400 hover:text-teal-700 dark:hover:text-teal-300 hover:bg-teal-50 dark:hover:bg-teal-950/50 rounded-lg transition-colors border border-slate-100 dark:border-slate-800"
+                            title="Edit FAQ"
                           >
                             <Edit3 className="w-4 h-4" />
                           </button>
                           <button
                             onClick={() => handleDelete(item.id)}
-                            className="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors border border-slate-100"
+                            className="p-2 text-slate-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/50 rounded-lg transition-colors border border-slate-100 dark:border-slate-800"
+                            title="Delete FAQ"
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
