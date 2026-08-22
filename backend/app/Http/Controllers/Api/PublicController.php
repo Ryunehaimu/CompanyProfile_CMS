@@ -159,7 +159,12 @@ class PublicController extends Controller
     public function getFaqs(Request $request): JsonResponse
     {
         $pageSlug = $request->query('page_slug', 'services');
-        $faqs = Faq::where('page_slug', $pageSlug)->orderBy('order', 'asc')->get();
+        $faqs = Faq::where('page_slug', $pageSlug)
+            ->orWhereNull('page_slug')
+            ->orWhere('page_slug', '')
+            ->orWhere('page_slug', 'services')
+            ->orderBy('order', 'asc')
+            ->get();
         return response()->json([
             'success' => true,
             'data' => $faqs

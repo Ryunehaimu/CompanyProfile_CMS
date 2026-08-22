@@ -19,9 +19,107 @@ import {
   Users,
   Newspaper,
   Layers,
-  HeartHandshake
+  HeartHandshake,
+  Plus,
+  Trash2,
 } from "lucide-react";
 import ImageInputWithUpload from "@/app/admin/components/ImageInputWithUpload";
+
+interface PointListBuilderProps {
+  label: string;
+  description?: string;
+  items: string[];
+  onChange: (items: string[]) => void;
+  placeholder?: string;
+  addButtonText?: string;
+  accentColor?: "teal" | "rose" | "purple";
+}
+
+function PointListBuilder({
+  label,
+  description,
+  items,
+  onChange,
+  placeholder = "Tulis poin di sini...",
+  addButtonText = "+ Tambah Poin Baru",
+  accentColor = "teal",
+}: PointListBuilderProps) {
+  const handleItemChange = (index: number, val: string) => {
+    const updated = [...items];
+    updated[index] = val;
+    onChange(updated);
+  };
+
+  const handleAddItem = () => {
+    onChange([...items, ""]);
+  };
+
+  const handleRemoveItem = (index: number) => {
+    const updated = items.filter((_, i) => i !== index);
+    onChange(updated);
+  };
+
+  const isRose = accentColor === "rose";
+  const isPurple = accentColor === "purple";
+  const badgeBg = isRose
+    ? "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/50 dark:text-rose-300 dark:border-rose-800"
+    : isPurple
+    ? "bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-950/50 dark:text-purple-300 dark:border-purple-800"
+    : "bg-teal-50 text-teal-700 border-teal-200 dark:bg-teal-950/50 dark:text-teal-300 dark:border-teal-800";
+
+  return (
+    <div className="space-y-3">
+      <div>
+        <label className="text-xs font-bold text-slate-700 dark:text-slate-200 uppercase tracking-wider block">
+          {label}
+        </label>
+        {description && (
+          <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">{description}</p>
+        )}
+      </div>
+
+      <div className="space-y-2">
+        {items.map((item, index) => (
+          <div key={index} className="flex items-center gap-2 group">
+            <span className={`w-6 h-6 shrink-0 rounded-lg border text-[11px] font-mono font-bold flex items-center justify-center ${badgeBg}`}>
+              {index + 1}
+            </span>
+            <input
+              type="text"
+              value={item}
+              onChange={(e) => handleItemChange(index, e.target.value)}
+              placeholder={placeholder}
+              className="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 focus:border-teal-500 focus:ring-1 focus:ring-teal-500/20 text-slate-800 dark:text-slate-100 font-medium outline-none text-xs transition-all"
+            />
+            <button
+              type="button"
+              onClick={() => handleRemoveItem(index)}
+              className="p-2 text-slate-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/50 rounded-xl transition-colors border border-transparent hover:border-red-200 dark:hover:border-red-800 shrink-0"
+              title="Hapus poin ini"
+            >
+              <Trash2 className="w-4 h-4" />
+            </button>
+          </div>
+        ))}
+
+        {items.length === 0 && (
+          <div className="py-4 px-3 text-center border border-dashed border-slate-200 dark:border-slate-800 rounded-xl text-xs text-slate-400">
+            Belum ada poin terdaftar. Klik tombol di bawah untuk menambahkan.
+          </div>
+        )}
+
+        <button
+          type="button"
+          onClick={handleAddItem}
+          className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border text-xs font-bold transition-all shadow-2xs ${badgeBg} hover:opacity-90 active:scale-[0.98]`}
+        >
+          <Plus className="w-3.5 h-3.5" />
+          <span>{addButtonText}</span>
+        </button>
+      </div>
+    </div>
+  );
+}
 
 export default function AdminSettingsPage() {
   const [settings, setSettings] = useState<Record<string, string>>({});
@@ -30,6 +128,51 @@ export default function AdminSettingsPage() {
   const [saving, setSaving] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
   const [successMsg, setSuccessMsg] = useState("");
+
+  const getAboutBenefitsList = () => {
+    if (settings["about_benefits"] !== undefined) {
+      return settings["about_benefits"]
+        ? settings["about_benefits"].split("\n").map((s) => s.trim()).filter(Boolean)
+        : [];
+    }
+    return [
+      "Perawat Tersertifikasi Kemenkes RI",
+      "Peralatan & Obat-obatan Higienis",
+      "Koordinasi & Rujukan Terintegrasi",
+      "Layanan Siaga Respon Cepat",
+    ];
+  };
+
+  const getProblemList = () => {
+    if (settings["problem_items"] !== undefined) {
+      return settings["problem_items"]
+        ? settings["problem_items"].split("\n").map((s) => s.trim()).filter(Boolean)
+        : [];
+    }
+    return [
+      "Ingin berobat tapi tidak punya waktu ke Rumah Sakit / Klinik?",
+      "Pernah dirawat di Rumah Sakit / Klinik tapi tidak nyaman?",
+      "Sedang sakit dan ingin segera konsultasi?",
+      "Sakit tapi sulit ke Rumah Sakit / Klinik?",
+      "Sudah beli obat tapi lama sembuh?",
+    ];
+  };
+
+  const getSolutionList = () => {
+    if (settings["solution_items"] !== undefined) {
+      return settings["solution_items"]
+        ? settings["solution_items"].split("\n").map((s) => s.trim()).filter(Boolean)
+        : [];
+    }
+    return [
+      "Dapatkan layanan nyaman dan terpercaya",
+      "Kami menyediakan jasa layanan ke tempat Anda",
+      "Tenaga kesehatan yang ahli dan profesional",
+      "Fasilitas lengkap sesuai dengan kebutuhan Anda",
+      "Konsultasi gratis sepuasnya pasca layanan",
+      "Cepat dan sigap langsung ke tempat Anda",
+    ];
+  };
 
   useEffect(() => {
     loadSettings();
@@ -619,16 +762,15 @@ export default function AdminSettingsPage() {
                 </div>
 
                 {/* Poin Keunggulan (Checklist) */}
-                <div className="space-y-1.5 pt-2 border-t border-slate-100">
-                  <label className="text-xs font-bold text-slate-600 uppercase tracking-wider block">
-                    Daftar Poin Keunggulan (Tulis 1 poin per baris)
-                  </label>
-                  <textarea
-                    value={settings["about_benefits"] || ""}
-                    onChange={(e) => handleChange("about_benefits", e.target.value)}
-                    placeholder="Perawat Tersertifikasi Kemenkes RI&#10;Peralatan & Obat-obatan Higienis&#10;Koordinasi & Rujukan Terintegrasi&#10;Layanan Siaga Respon Cepat"
-                    rows={4}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-teal-500 focus:ring-1 focus:ring-teal-500/20 text-slate-800 font-normal outline-none text-xs leading-relaxed font-mono"
+                <div className="pt-4 border-t border-slate-100">
+                  <PointListBuilder
+                    label="Daftar Poin Keunggulan Tentang Kami"
+                    description="Kelola poin-poin keunggulan layanan klinik dengan tanda centang hijau."
+                    items={getAboutBenefitsList()}
+                    onChange={(newItems) => handleChange("about_benefits", newItems.join("\n"))}
+                    placeholder="Tulis poin keunggulan..."
+                    addButtonText="Tambah Poin Keunggulan"
+                    accentColor="teal"
                   />
                 </div>
               </div>
@@ -679,16 +821,15 @@ export default function AdminSettingsPage() {
                     />
                   </div>
 
-                  <div className="md:col-span-2 space-y-1.5">
-                    <label className="text-xs font-bold text-slate-600 uppercase tracking-wider block">
-                      Daftar Pertanyaan / Keluhan (Tulis 1 pertanyaan per baris)
-                    </label>
-                    <textarea
-                      value={settings["problem_items"] || ""}
-                      onChange={(e) => handleChange("problem_items", e.target.value)}
-                      placeholder="Ingin berobat tapi tidak punya waktu ke Rumah Sakit / Klinik?&#10;Pernah dirawat di Rumah Sakit / Klinik tapi tidak nyaman?&#10;Sedang sakit dan ingin segera konsultasi?&#10;Sakit tapi sulit ke Rumah Sakit / Klinik?&#10;Sudah beli obat tapi lama sembuh?"
-                      rows={5}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-teal-500 focus:ring-1 focus:ring-teal-500/20 text-slate-800 font-normal outline-none text-xs leading-relaxed font-mono"
+                  <div className="md:col-span-2">
+                    <PointListBuilder
+                      label="Daftar Pertanyaan / Keluhan Pasien"
+                      description="Kelola poin-poin keluhan pasien yang ditampilkan pada baris pertama."
+                      items={getProblemList()}
+                      onChange={(newItems) => handleChange("problem_items", newItems.join("\n"))}
+                      placeholder="Tulis keluhan pasien..."
+                      addButtonText="Tambah Pertanyaan / Keluhan"
+                      accentColor="teal"
                     />
                   </div>
                 </div>
@@ -748,16 +889,15 @@ export default function AdminSettingsPage() {
                     />
                   </div>
 
-                  <div className="md:col-span-2 space-y-1.5">
-                    <label className="text-xs font-bold text-slate-600 uppercase tracking-wider block">
-                      Daftar Poin Solusi (Tulis 1 poin per baris)
-                    </label>
-                    <textarea
-                      value={settings["solution_items"] || ""}
-                      onChange={(e) => handleChange("solution_items", e.target.value)}
-                      placeholder="Dapatkan layanan nyaman dan terpercaya&#10;Kami menyediakan jasa layanan ke tempat Anda&#10;Tenaga kesehatan yang ahli dan profesional&#10;Fasilitas lengkap sesuai dengan kebutuhan Anda&#10;Konsultasi gratis sepuasnya pasca layanan&#10;Cepat dan sigap langsung ke tempat Anda"
-                      rows={6}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-teal-500 focus:ring-1 focus:ring-teal-500/20 text-slate-800 font-normal outline-none text-xs leading-relaxed font-mono"
+                  <div className="md:col-span-2">
+                    <PointListBuilder
+                      label="Daftar Poin Solusi Layanan"
+                      description="Kelola poin-poin solusi keunggulan yang ditampilkan pada baris kedua."
+                      items={getSolutionList()}
+                      onChange={(newItems) => handleChange("solution_items", newItems.join("\n"))}
+                      placeholder="Tulis poin solusi..."
+                      addButtonText="Tambah Poin Solusi"
+                      accentColor="rose"
                     />
                   </div>
                 </div>
