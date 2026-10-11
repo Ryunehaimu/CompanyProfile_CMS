@@ -5,6 +5,7 @@ import Link from "next/link";
 import * as Lucide from "lucide-react";
 import { fetchPublicPage, fetchPublicServices, fetchPublicSettings, Service } from "@/lib/api";
 import Header from "@/app/components/Header";
+import { AnalyticsHead, AnalyticsBody } from "@/app/components/Analytics";
 
 export const dynamic = "force-dynamic";
 
@@ -18,9 +19,29 @@ const inter = Inter({
   variable: "--font-inter"
 });
 
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://klinikameliamedika.com";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: "Klinik Amelia Medica | Layanan Perawatan Kesehatan & Klinik Pratama",
   description: "Menghadirkan layanan medis, perawat visit ke rumah, dokter spesialis, dan klinik pratama untuk keluarga tercinta Anda secara praktis dan berlisensi resmi.",
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    type: "website",
+    locale: "id_ID",
+    siteName: "Klinik Amelia Medica",
+    title: "Klinik Amelia Medica | Layanan Perawatan Kesehatan & Klinik Pratama",
+    description: "Menghadirkan layanan medis, perawat visit ke rumah, dokter spesialis, dan klinik pratama untuk keluarga tercinta Anda secara praktis dan berlisensi resmi.",
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
+  ...(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION && {
+    verification: { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION },
+  }),
 };
 
 export default async function RootLayout({
@@ -68,7 +89,8 @@ export default async function RootLayout({
   return (
     <html lang="id" className={`${outfit.variable} ${inter.variable}`}>
       <body className="bg-slate-50 text-slate-900 antialiased min-h-screen flex flex-col font-sans">
-        
+        <AnalyticsBody />
+
         {/* Soft layout backdrop decoration */}
         <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-teal-500/5 rounded-full blur-3xl pointer-events-none -z-10" />
 
@@ -104,6 +126,8 @@ export default async function RootLayout({
             <p className="text-xs">&copy; {new Date().getFullYear()} {companyName}. Hak Cipta Dilindungi.</p>
           </div>
         </footer>
+
+        <AnalyticsHead />
       </body>
     </html>
   );
