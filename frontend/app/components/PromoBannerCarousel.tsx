@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
+import Link from "next/link";
 import * as Lucide from "lucide-react";
 import { PromoBanner, fetchPublicPromoBanners } from "@/lib/api";
 
@@ -213,12 +214,12 @@ export default function PromoBannerCarousel() {
                   >
                     {buttonText}
                   </button>
-                  <a
-                    href="#doctor-directory"
+                  <Link
+                    href={slide.service?.slug ? `/services/${slide.service.slug}` : "#doctor-directory"}
                     className="flex-1 sm:flex-none text-center px-4 py-2.5 sm:px-5 sm:py-3 rounded-xl bg-teal-900/40 dark:bg-teal-900/40 hover:bg-teal-950/40 dark:hover:bg-teal-950/40 border border-white/20 text-white dark:text-white font-bold text-xs md:text-sm hover:scale-[1.02] active:scale-[0.98] transition-all"
                   >
                     Pelajari Detil
-                  </a>
+                  </Link>
                 </div>
               </div>
 

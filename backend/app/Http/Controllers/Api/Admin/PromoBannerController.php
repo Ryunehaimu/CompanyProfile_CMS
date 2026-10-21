@@ -11,7 +11,7 @@ class PromoBannerController extends Controller
 {
     public function index(): JsonResponse
     {
-        $banners = PromoBanner::orderBy('created_at', 'desc')->get();
+        $banners = PromoBanner::with('service:id,name,slug')->orderBy('created_at', 'desc')->get();
         return response()->json([
             'success' => true,
             'data' => $banners
@@ -32,6 +32,7 @@ class PromoBannerController extends Controller
             'icon' => 'nullable|string|max:255',
             'button_text' => 'nullable|string|max:255',
             'image_url' => 'nullable|string|max:1000',
+            'service_id' => 'nullable|exists:services,id',
         ]);
 
         $banner = PromoBanner::create($validated);
@@ -83,6 +84,7 @@ class PromoBannerController extends Controller
             'icon' => 'nullable|string|max:255',
             'button_text' => 'nullable|string|max:255',
             'image_url' => 'nullable|string|max:1000',
+            'service_id' => 'nullable|exists:services,id',
         ]);
 
         $banner->update($validated);

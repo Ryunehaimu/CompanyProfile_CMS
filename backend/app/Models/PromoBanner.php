@@ -21,9 +21,15 @@ class PromoBanner extends Model
         'icon',
         'button_text',
         'image_url',
+        'service_id',
     ];
 
     protected $casts = [
         'benefits' => 'array',
     ];
+
+    public function service()
+    {
+        return $this->belongsTo(Service::class);
+    }
 }
