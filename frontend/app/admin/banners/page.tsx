@@ -4,10 +4,12 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   PromoBanner,
+  Service,
   fetchAdminPromoBanners,
   createAdminPromoBanner,
   updateAdminPromoBanner,
   deleteAdminPromoBanner,
+  fetchAdminServices,
 } from "@/lib/api";
 import {
   AlertCircle,
@@ -44,6 +46,7 @@ const ICON_MAP: Record<string, any> = {
 export default function AdminBannersPage() {
   const router = useRouter();
   const [banners, setBanners] = useState<PromoBanner[]>([]);
+  const [services, setServices] = useState<Service[]>([]);
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState("");
   const [successMsg, setSuccessMsg] = useState("");
@@ -60,12 +63,16 @@ export default function AdminBannersPage() {
   const [formIcon, setFormIcon] = useState("Sparkles");
   const [formButtonText, setFormButtonText] = useState("Daftar Sekarang");
   const [formImageUrl, setFormImageUrl] = useState("");
+  const [formServiceId, setFormServiceId] = useState<string>("");
   const [formBenefits, setFormBenefits] = useState<string[]>([]);
   const [benefitInput, setBenefitInput] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
     loadBanners();
+    fetchAdminServices()
+      .then((data) => setServices(Array.isArray(data) ? data : []))
+      .catch(() => setServices([]));
   }, []);
 
   const loadBanners = async () => {
@@ -104,6 +111,7 @@ export default function AdminBannersPage() {
     setFormIcon(banner.icon || "Sparkles");
     setFormButtonText(banner.button_text || "Daftar Sekarang");
     setFormImageUrl(banner.image_url || "");
+    setFormServiceId(banner.service_id ? String(banner.service_id) : "");
 
     let benefitsList: string[] = [];
     if (Array.isArray(banner.benefits)) {
@@ -156,6 +164,7 @@ export default function AdminBannersPage() {
     setFormIcon("Sparkles");
     setFormButtonText("Daftar Sekarang");
     setFormImageUrl("");
+    setFormServiceId("");
     setFormBenefits([]);
     setBenefitInput("");
   };
@@ -199,6 +208,7 @@ export default function AdminBannersPage() {
       icon: formIcon || "Sparkles",
       button_text: formButtonText || "Daftar Sekarang",
       image_url: formImageUrl || undefined,
+      service_id: formServiceId ? parseInt(formServiceId, 10) : null,
       benefits: formBenefits,
     };
 
@@ -415,6 +425,21 @@ export default function AdminBannersPage() {
                   <option value="ShieldCheck">Shield Verified</option>
                 </select>
               </div>
+            </div>
+
+            {/* Linked Service */}
+            <div className="space-y-1">
+              <label className="text-xs font-bold text-slate-500 uppercase tracking-wider block">Layanan Tujuan (Tombol &quot;Pelajari Detil&quot;)</label>
+              <select
+                value={formServiceId}
+                onChange={e => setFormServiceId(e.target.value)}
+                className="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:border-teal-500 focus:ring-1 focus:ring-teal-500/20 text-slate-800 font-semibold outline-none text-xs"
+              >
+                <option value="">— Default (Doctor Directory) —</option>
+                {services.map((s) => (
+                  <option key={s.id} value={s.id}>{s.name} (/services/{s.slug})</option>
+                ))}
+              </select>
             </div>
 
             {/* Benefits builder */}
