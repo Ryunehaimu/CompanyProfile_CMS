@@ -95,6 +95,8 @@ export interface PromoBanner {
   icon?: string;
   button_text?: string;
   image_url?: string;
+  service_id?: number | null;
+  service?: { id: number; name: string; slug: string } | null;
   created_at?: string;
   updated_at?: string;
 }

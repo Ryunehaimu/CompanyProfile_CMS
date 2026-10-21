@@ -134,7 +134,7 @@ class PublicController extends Controller
      */
     public function getPromoBanners(): JsonResponse
     {
-        $banners = PromoBanner::all();
+        $banners = PromoBanner::with('service:id,name,slug')->get();
         return response()->json([
             'success' => true,
             'data' => $banners
